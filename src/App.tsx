@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Header, type WorkspaceMode } from './components/Header';
@@ -10,81 +10,143 @@ import { ModuleTakeaways } from './components/ModuleTakeaways';
 import { GlossaryTipProvider } from './components/GlossaryTip';
 import { GuidedScenario } from './components/GuidedScenario';
 import { LearningHub } from './components/LearningHub';
-import { UnifiedSandbox } from './components/UnifiedSandbox';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { useTheme } from './hooks/useTheme';
-import { ConceptSection } from './components/module1/ConceptSection';
-import { HashSimulator } from './components/module1/HashSimulator';
-import { ByteHexVisualizer } from './components/module1/ByteHexVisualizer';
+
+
+
 import { GlossarySection } from './components/module1/GlossarySection';
-import { CodeComparison } from './components/module1/CodeComparison';
-import { QuizSection } from './components/module1/QuizSection';
-import { CalculatorSectionM1 } from './components/module1/CalculatorSectionM1';
-import { ConceptSectionM2 } from './components/module2/ConceptSectionM2';
-import { KeyCurveSimulator } from './components/module2/KeyCurveSimulator';
-import { CalculatorSectionM2 } from './components/module2/CalculatorSectionM2';
+
+
+
+
+
+
 import { GlossarySectionM2 } from './components/module2/GlossarySectionM2';
-import { CodeComparisonM2 } from './components/module2/CodeComparisonM2';
-import { QuizSectionM2 } from './components/module2/QuizSectionM2';
-import { ConceptSectionM3 } from './components/module3/ConceptSectionM3';
-import { AddressSimulator } from './components/module3/AddressSimulator';
-import { CalculatorSectionM3 } from './components/module3/CalculatorSectionM3';
+
+
+
+
+
 import { GlossarySectionM3 } from './components/module3/GlossarySectionM3';
-import { CodeComparisonM3 } from './components/module3/CodeComparisonM3';
-import { QuizSectionM3 } from './components/module3/QuizSectionM3';
-import { ConceptSectionM4 } from './components/module4/ConceptSectionM4';
-import { TxSimulator } from './components/module4/TxSimulator';
-import { CalculatorSectionM4 } from './components/module4/CalculatorSectionM4';
+
+
+
+
+
 import { GlossarySectionM4 } from './components/module4/GlossarySectionM4';
-import { CodeComparisonM4 } from './components/module4/CodeComparisonM4';
-import { QuizSectionM4 } from './components/module4/QuizSectionM4';
-import { ConceptSectionM5 } from './components/module5/ConceptSectionM5';
-import { ScriptStackSimulator } from './components/module5/ScriptStackSimulator';
+
+
+
+
 import { GlossarySectionM5 } from './components/module5/GlossarySectionM5';
-import { CodeComparisonM5 } from './components/module5/CodeComparisonM5';
-import { QuizSectionM5 } from './components/module5/QuizSectionM5';
-import { ConceptSectionM6 } from './components/module6/ConceptSectionM6';
-import { SignatureSimulator } from './components/module6/SignatureSimulator';
+
+
+
+
 import { GlossarySectionM6 } from './components/module6/GlossarySectionM6';
-import { CodeComparisonM6 } from './components/module6/CodeComparisonM6';
-import { QuizSectionM6 } from './components/module6/QuizSectionM6';
-import { CalculatorSectionM6 } from './components/module6/CalculatorSectionM6';
-import { ConceptSectionM7 } from './components/module7/ConceptSectionM7';
-import { SegwitTaprootSimulator } from './components/module7/SegwitTaprootSimulator';
-import { CalculatorSectionM7 } from './components/module7/CalculatorSectionM7';
+
+
+
+
+
+
 import { GlossarySectionM7 } from './components/module7/GlossarySectionM7';
-import { CodeComparisonM7 } from './components/module7/CodeComparisonM7';
-import { QuizSectionM7 } from './components/module7/QuizSectionM7';
-import { ConceptSectionM8 } from './components/module8/ConceptSectionM8';
-import { MempoolFeeSimulator } from './components/module8/MempoolFeeSimulator';
-import { CalculatorSectionM8 } from './components/module8/CalculatorSectionM8';
+
+
+
+
+
 import { GlossarySectionM8 } from './components/module8/GlossarySectionM8';
-import { CodeComparisonM8 } from './components/module8/CodeComparisonM8';
-import { QuizSectionM8 } from './components/module8/QuizSectionM8';
-import { ConceptSectionM9 } from './components/module9/ConceptSectionM9';
-import { PowMiningSimulator } from './components/module9/PowMiningSimulator';
-import { CalculatorSectionM9 } from './components/module9/CalculatorSectionM9';
+
+
+
+
+
 import { GlossarySectionM9 } from './components/module9/GlossarySectionM9';
-import { CodeComparisonM9 } from './components/module9/CodeComparisonM9';
-import { QuizSectionM9 } from './components/module9/QuizSectionM9';
-import { ConceptSectionM10 } from './components/module10/ConceptSectionM10';
-import { BlockConsensusSimulator } from './components/module10/BlockConsensusSimulator';
-import { CalculatorSectionM10 } from './components/module10/CalculatorSectionM10';
+
+
+
+
+
 import { GlossarySectionM10 } from './components/module10/GlossarySectionM10';
-import { CodeComparisonM10 } from './components/module10/CodeComparisonM10';
-import { QuizSectionM10 } from './components/module10/QuizSectionM10';
-import { ConceptSectionM11 } from './components/module11/ConceptSectionM11';
-import { P2pNetworkSimulator } from './components/module11/P2pNetworkSimulator';
-import { CalculatorSectionM11 } from './components/module11/CalculatorSectionM11';
+
+
+
+
+
 import { GlossarySectionM11 } from './components/module11/GlossarySectionM11';
-import { CodeComparisonM11 } from './components/module11/CodeComparisonM11';
-import { QuizSectionM11 } from './components/module11/QuizSectionM11';
-import { ConceptSectionM12 } from './components/module12/ConceptSectionM12';
-import { LightningSimulator } from './components/module12/LightningSimulator';
-import { CalculatorSectionM12 } from './components/module12/CalculatorSectionM12';
+
+
+
+
+
 import { GlossarySectionM12 } from './components/module12/GlossarySectionM12';
-import { CodeComparisonM12 } from './components/module12/CodeComparisonM12';
-import { QuizSectionM12 } from './components/module12/QuizSectionM12';
+
+
+const ConceptSection = lazy(() => import('./components/module1/ConceptSection').then((m) => ({ default: m.ConceptSection })));
+const HashSimulator = lazy(() => import('./components/module1/HashSimulator').then((m) => ({ default: m.HashSimulator })));
+const ByteHexVisualizer = lazy(() => import('./components/module1/ByteHexVisualizer').then((m) => ({ default: m.ByteHexVisualizer })));
+const CodeComparison = lazy(() => import('./components/module1/CodeComparison').then((m) => ({ default: m.CodeComparison })));
+const QuizSection = lazy(() => import('./components/module1/QuizSection').then((m) => ({ default: m.QuizSection })));
+const CalculatorSectionM1 = lazy(() => import('./components/module1/CalculatorSectionM1').then((m) => ({ default: m.CalculatorSectionM1 })));
+const ConceptSectionM2 = lazy(() => import('./components/module2/ConceptSectionM2').then((m) => ({ default: m.ConceptSectionM2 })));
+const KeyCurveSimulator = lazy(() => import('./components/module2/KeyCurveSimulator').then((m) => ({ default: m.KeyCurveSimulator })));
+const CalculatorSectionM2 = lazy(() => import('./components/module2/CalculatorSectionM2').then((m) => ({ default: m.CalculatorSectionM2 })));
+const CodeComparisonM2 = lazy(() => import('./components/module2/CodeComparisonM2').then((m) => ({ default: m.CodeComparisonM2 })));
+const QuizSectionM2 = lazy(() => import('./components/module2/QuizSectionM2').then((m) => ({ default: m.QuizSectionM2 })));
+const ConceptSectionM3 = lazy(() => import('./components/module3/ConceptSectionM3').then((m) => ({ default: m.ConceptSectionM3 })));
+const AddressSimulator = lazy(() => import('./components/module3/AddressSimulator').then((m) => ({ default: m.AddressSimulator })));
+const CalculatorSectionM3 = lazy(() => import('./components/module3/CalculatorSectionM3').then((m) => ({ default: m.CalculatorSectionM3 })));
+const CodeComparisonM3 = lazy(() => import('./components/module3/CodeComparisonM3').then((m) => ({ default: m.CodeComparisonM3 })));
+const QuizSectionM3 = lazy(() => import('./components/module3/QuizSectionM3').then((m) => ({ default: m.QuizSectionM3 })));
+const ConceptSectionM4 = lazy(() => import('./components/module4/ConceptSectionM4').then((m) => ({ default: m.ConceptSectionM4 })));
+const TxSimulator = lazy(() => import('./components/module4/TxSimulator').then((m) => ({ default: m.TxSimulator })));
+const CalculatorSectionM4 = lazy(() => import('./components/module4/CalculatorSectionM4').then((m) => ({ default: m.CalculatorSectionM4 })));
+const CodeComparisonM4 = lazy(() => import('./components/module4/CodeComparisonM4').then((m) => ({ default: m.CodeComparisonM4 })));
+const QuizSectionM4 = lazy(() => import('./components/module4/QuizSectionM4').then((m) => ({ default: m.QuizSectionM4 })));
+const ConceptSectionM5 = lazy(() => import('./components/module5/ConceptSectionM5').then((m) => ({ default: m.ConceptSectionM5 })));
+const ScriptStackSimulator = lazy(() => import('./components/module5/ScriptStackSimulator').then((m) => ({ default: m.ScriptStackSimulator })));
+const CodeComparisonM5 = lazy(() => import('./components/module5/CodeComparisonM5').then((m) => ({ default: m.CodeComparisonM5 })));
+const QuizSectionM5 = lazy(() => import('./components/module5/QuizSectionM5').then((m) => ({ default: m.QuizSectionM5 })));
+const ConceptSectionM6 = lazy(() => import('./components/module6/ConceptSectionM6').then((m) => ({ default: m.ConceptSectionM6 })));
+const SignatureSimulator = lazy(() => import('./components/module6/SignatureSimulator').then((m) => ({ default: m.SignatureSimulator })));
+const CodeComparisonM6 = lazy(() => import('./components/module6/CodeComparisonM6').then((m) => ({ default: m.CodeComparisonM6 })));
+const QuizSectionM6 = lazy(() => import('./components/module6/QuizSectionM6').then((m) => ({ default: m.QuizSectionM6 })));
+const CalculatorSectionM6 = lazy(() => import('./components/module6/CalculatorSectionM6').then((m) => ({ default: m.CalculatorSectionM6 })));
+const ConceptSectionM7 = lazy(() => import('./components/module7/ConceptSectionM7').then((m) => ({ default: m.ConceptSectionM7 })));
+const SegwitTaprootSimulator = lazy(() => import('./components/module7/SegwitTaprootSimulator').then((m) => ({ default: m.SegwitTaprootSimulator })));
+const CalculatorSectionM7 = lazy(() => import('./components/module7/CalculatorSectionM7').then((m) => ({ default: m.CalculatorSectionM7 })));
+const CodeComparisonM7 = lazy(() => import('./components/module7/CodeComparisonM7').then((m) => ({ default: m.CodeComparisonM7 })));
+const QuizSectionM7 = lazy(() => import('./components/module7/QuizSectionM7').then((m) => ({ default: m.QuizSectionM7 })));
+const ConceptSectionM8 = lazy(() => import('./components/module8/ConceptSectionM8').then((m) => ({ default: m.ConceptSectionM8 })));
+const MempoolFeeSimulator = lazy(() => import('./components/module8/MempoolFeeSimulator').then((m) => ({ default: m.MempoolFeeSimulator })));
+const CalculatorSectionM8 = lazy(() => import('./components/module8/CalculatorSectionM8').then((m) => ({ default: m.CalculatorSectionM8 })));
+const CodeComparisonM8 = lazy(() => import('./components/module8/CodeComparisonM8').then((m) => ({ default: m.CodeComparisonM8 })));
+const QuizSectionM8 = lazy(() => import('./components/module8/QuizSectionM8').then((m) => ({ default: m.QuizSectionM8 })));
+const ConceptSectionM9 = lazy(() => import('./components/module9/ConceptSectionM9').then((m) => ({ default: m.ConceptSectionM9 })));
+const PowMiningSimulator = lazy(() => import('./components/module9/PowMiningSimulator').then((m) => ({ default: m.PowMiningSimulator })));
+const CalculatorSectionM9 = lazy(() => import('./components/module9/CalculatorSectionM9').then((m) => ({ default: m.CalculatorSectionM9 })));
+const CodeComparisonM9 = lazy(() => import('./components/module9/CodeComparisonM9').then((m) => ({ default: m.CodeComparisonM9 })));
+const QuizSectionM9 = lazy(() => import('./components/module9/QuizSectionM9').then((m) => ({ default: m.QuizSectionM9 })));
+const ConceptSectionM10 = lazy(() => import('./components/module10/ConceptSectionM10').then((m) => ({ default: m.ConceptSectionM10 })));
+const BlockConsensusSimulator = lazy(() => import('./components/module10/BlockConsensusSimulator').then((m) => ({ default: m.BlockConsensusSimulator })));
+const CalculatorSectionM10 = lazy(() => import('./components/module10/CalculatorSectionM10').then((m) => ({ default: m.CalculatorSectionM10 })));
+const CodeComparisonM10 = lazy(() => import('./components/module10/CodeComparisonM10').then((m) => ({ default: m.CodeComparisonM10 })));
+const QuizSectionM10 = lazy(() => import('./components/module10/QuizSectionM10').then((m) => ({ default: m.QuizSectionM10 })));
+const ConceptSectionM11 = lazy(() => import('./components/module11/ConceptSectionM11').then((m) => ({ default: m.ConceptSectionM11 })));
+const P2pNetworkSimulator = lazy(() => import('./components/module11/P2pNetworkSimulator').then((m) => ({ default: m.P2pNetworkSimulator })));
+const CalculatorSectionM11 = lazy(() => import('./components/module11/CalculatorSectionM11').then((m) => ({ default: m.CalculatorSectionM11 })));
+const CodeComparisonM11 = lazy(() => import('./components/module11/CodeComparisonM11').then((m) => ({ default: m.CodeComparisonM11 })));
+const QuizSectionM11 = lazy(() => import('./components/module11/QuizSectionM11').then((m) => ({ default: m.QuizSectionM11 })));
+const ConceptSectionM12 = lazy(() => import('./components/module12/ConceptSectionM12').then((m) => ({ default: m.ConceptSectionM12 })));
+const LightningSimulator = lazy(() => import('./components/module12/LightningSimulator').then((m) => ({ default: m.LightningSimulator })));
+const CalculatorSectionM12 = lazy(() => import('./components/module12/CalculatorSectionM12').then((m) => ({ default: m.CalculatorSectionM12 })));
+const CodeComparisonM12 = lazy(() => import('./components/module12/CodeComparisonM12').then((m) => ({ default: m.CodeComparisonM12 })));
+const QuizSectionM12 = lazy(() => import('./components/module12/QuizSectionM12').then((m) => ({ default: m.QuizSectionM12 })));
+const UnifiedSandbox = lazy(() =>
+  import('./components/UnifiedSandbox').then((m) => ({ default: m.UnifiedSandbox })),
+);
 import { CURRICULUM_MODULES } from './data/curriculum';
 import { MODULE1_QUIZ } from './data/module1Content';
 import { MODULE2_QUIZ } from './data/module2Content';
@@ -503,10 +565,28 @@ export default function App() {
           />
 
           {workspaceMode === 'sandbox' ? (
-            <UnifiedSandbox onOpenModule={handleOpenModuleFromSandbox} />
+            <Suspense
+              fallback={
+                <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-10 sm:px-6" role="status">
+                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                    Memuat sandbox…
+                  </p>
+                </div>
+              }
+            >
+              <UnifiedSandbox onOpenModule={handleOpenModuleFromSandbox} />
+            </Suspense>
           ) : (
             <>
-
+              <Suspense
+                fallback={
+                  <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-10 sm:px-6" role="status">
+                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                      Memuat modul…
+                    </p>
+                  </div>
+                }
+              >
           {activeModuleId === 1 && (
             <>
               <BeginnerStoryCard moduleId={1} />
@@ -710,6 +790,8 @@ export default function App() {
               <QuizSectionM12 savedAnswers={m12QuizAnswers} onSaveAnswers={setM12QuizAnswers} />
             </>
           )}
+
+              </Suspense>
 
               {/* Bottom Prev/Next Module Navigation */}
               <section
