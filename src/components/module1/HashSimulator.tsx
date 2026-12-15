@@ -229,11 +229,11 @@ export function HashSimulator() {
                 )}
               </div>
 
-              <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
+              <div className="flex w-full items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => handleModeSwitch('text')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer sm:flex-none sm:px-3 ${
                     inputMode === 'text'
                       ? 'bg-slate-900 text-white'
                       : 'text-slate-600 hover:text-slate-900'
@@ -244,7 +244,7 @@ export function HashSimulator() {
                 <button
                   type="button"
                   onClick={() => handleModeSwitch('hex')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer sm:flex-none sm:px-3 ${
                     inputMode === 'hex'
                       ? 'bg-slate-900 text-white'
                       : 'text-slate-600 hover:text-slate-900'

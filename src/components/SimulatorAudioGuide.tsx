@@ -364,12 +364,12 @@ export function SimulatorAudioGuide({
     <div className="space-y-3">
       {/* Compact Trigger Button */}
       <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:gap-3 min-w-0">
+        <div className="flex min-w-0 flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <button
             type="button"
             onClick={handleOpenAndPlay}
             aria-expanded={isOpen}
-            className={`min-h-[40px] inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-center text-xs font-semibold transition-colors whitespace-normal sm:w-auto sm:whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[40px] inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-center text-xs font-semibold transition-colors whitespace-normal sm:w-auto shrink-0 cursor-pointer ${
               isPlaying || isLoadingAudio
                 ? 'bg-slate-900 text-white hover:bg-slate-800'
                 : 'bg-amber-700 text-white hover:bg-amber-800'

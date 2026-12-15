@@ -307,7 +307,7 @@ export function TxSimulator() {
                       key={preset.id}
                       type="button"
                       onClick={() => handleSelectPreset(preset)}
-                      className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`max-w-full rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors whitespace-normal cursor-pointer sm:whitespace-nowrap ${
                         activePresetId === preset.id
                           ? 'border-amber-700 bg-amber-50 text-amber-900'
                           : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'

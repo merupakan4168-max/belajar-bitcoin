@@ -204,7 +204,7 @@ export function GlossarySectionM5({ focusTerm }: GlossarySectionM5Props) {
               className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left hover:border-amber-600 hover:bg-amber-50/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 transition-colors cursor-pointer"
             >
               <div>
-                <h3 className="text-sm font-bold text-slate-900 group-hover:text-amber-900">
+                <h3 className="break-words text-sm font-bold text-slate-900 group-hover:text-amber-900">
                   {item.term}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">

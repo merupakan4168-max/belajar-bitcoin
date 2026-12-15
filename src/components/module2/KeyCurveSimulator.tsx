@@ -219,11 +219,11 @@ export function KeyCurveSimulator() {
                 )}
               </div>
 
-              <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
+              <div className="flex w-full items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => handleModeSwitch('decimal')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`flex-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer sm:flex-none sm:px-3 ${
                     inputMode === 'decimal'
                       ? 'bg-slate-900 text-white'
                       : 'text-slate-600 hover:text-slate-900'
@@ -234,7 +234,7 @@ export function KeyCurveSimulator() {
                 <button
                   type="button"
                   onClick={() => handleModeSwitch('hex')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`flex-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer sm:flex-none sm:px-3 ${
                     inputMode === 'hex'
                       ? 'bg-slate-900 text-white'
                       : 'text-slate-600 hover:text-slate-900'

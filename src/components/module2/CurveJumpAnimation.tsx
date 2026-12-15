@@ -245,8 +245,8 @@ export function CurveJumpAnimation() {
 
         {/* Playback Controls */}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <label htmlFor="toy-k-slider" className="text-xs font-semibold text-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="toy-k-slider" className="min-w-0 text-xs font-semibold text-slate-800">
               Lompatan k = <span className="font-mono text-amber-800">{toyK}</span> /{' '}
               {TOY_SUBGROUP.length}
             </label>

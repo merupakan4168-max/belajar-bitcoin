@@ -474,7 +474,7 @@ export function ScriptStackSimulator() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-slate-600">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                 <label className="inline-flex items-center gap-1.5">
                   <span>Kecepatan:</span>
                   <select
