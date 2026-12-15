@@ -11,6 +11,7 @@ import { ByteHexVisualizer } from './components/module1/ByteHexVisualizer';
 import { GlossarySection } from './components/module1/GlossarySection';
 import { CodeComparison } from './components/module1/CodeComparison';
 import { QuizSection } from './components/module1/QuizSection';
+import { CalculatorSectionM1 } from './components/module1/CalculatorSectionM1';
 import { ConceptSectionM2 } from './components/module2/ConceptSectionM2';
 import { KeyCurveSimulator } from './components/module2/KeyCurveSimulator';
 import { CalculatorSectionM2 } from './components/module2/CalculatorSectionM2';
@@ -39,6 +40,7 @@ import { SignatureSimulator } from './components/module6/SignatureSimulator';
 import { GlossarySectionM6 } from './components/module6/GlossarySectionM6';
 import { CodeComparisonM6 } from './components/module6/CodeComparisonM6';
 import { QuizSectionM6 } from './components/module6/QuizSectionM6';
+import { CalculatorSectionM6 } from './components/module6/CalculatorSectionM6';
 import { ConceptSectionM7 } from './components/module7/ConceptSectionM7';
 import { SegwitTaprootSimulator } from './components/module7/SegwitTaprootSimulator';
 import { CalculatorSectionM7 } from './components/module7/CalculatorSectionM7';
@@ -303,6 +305,7 @@ export default function App() {
               <ConceptSection />
               <HashSimulator />
               <ByteHexVisualizer />
+              <CalculatorSectionM1 />
               <GlossarySection
                 focusTerm={glossaryFocus?.moduleId === 1 ? glossaryFocus : null}
               />
@@ -371,6 +374,7 @@ export default function App() {
             <>
               <ConceptSectionM6 />
               <SignatureSimulator />
+              <CalculatorSectionM6 />
               <GlossarySectionM6
                 focusTerm={glossaryFocus?.moduleId === 6 ? glossaryFocus : null}
               />
