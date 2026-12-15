@@ -47,6 +47,36 @@ import { CalculatorSectionM7 } from './components/module7/CalculatorSectionM7';
 import { GlossarySectionM7 } from './components/module7/GlossarySectionM7';
 import { CodeComparisonM7 } from './components/module7/CodeComparisonM7';
 import { QuizSectionM7 } from './components/module7/QuizSectionM7';
+import { ConceptSectionM8 } from './components/module8/ConceptSectionM8';
+import { MempoolFeeSimulator } from './components/module8/MempoolFeeSimulator';
+import { CalculatorSectionM8 } from './components/module8/CalculatorSectionM8';
+import { GlossarySectionM8 } from './components/module8/GlossarySectionM8';
+import { CodeComparisonM8 } from './components/module8/CodeComparisonM8';
+import { QuizSectionM8 } from './components/module8/QuizSectionM8';
+import { ConceptSectionM9 } from './components/module9/ConceptSectionM9';
+import { PowMiningSimulator } from './components/module9/PowMiningSimulator';
+import { CalculatorSectionM9 } from './components/module9/CalculatorSectionM9';
+import { GlossarySectionM9 } from './components/module9/GlossarySectionM9';
+import { CodeComparisonM9 } from './components/module9/CodeComparisonM9';
+import { QuizSectionM9 } from './components/module9/QuizSectionM9';
+import { ConceptSectionM10 } from './components/module10/ConceptSectionM10';
+import { BlockConsensusSimulator } from './components/module10/BlockConsensusSimulator';
+import { CalculatorSectionM10 } from './components/module10/CalculatorSectionM10';
+import { GlossarySectionM10 } from './components/module10/GlossarySectionM10';
+import { CodeComparisonM10 } from './components/module10/CodeComparisonM10';
+import { QuizSectionM10 } from './components/module10/QuizSectionM10';
+import { ConceptSectionM11 } from './components/module11/ConceptSectionM11';
+import { P2pNetworkSimulator } from './components/module11/P2pNetworkSimulator';
+import { CalculatorSectionM11 } from './components/module11/CalculatorSectionM11';
+import { GlossarySectionM11 } from './components/module11/GlossarySectionM11';
+import { CodeComparisonM11 } from './components/module11/CodeComparisonM11';
+import { QuizSectionM11 } from './components/module11/QuizSectionM11';
+import { ConceptSectionM12 } from './components/module12/ConceptSectionM12';
+import { LightningSimulator } from './components/module12/LightningSimulator';
+import { CalculatorSectionM12 } from './components/module12/CalculatorSectionM12';
+import { GlossarySectionM12 } from './components/module12/GlossarySectionM12';
+import { CodeComparisonM12 } from './components/module12/CodeComparisonM12';
+import { QuizSectionM12 } from './components/module12/QuizSectionM12';
 import { CURRICULUM_MODULES } from './data/curriculum';
 import { MODULE1_QUIZ } from './data/module1Content';
 import { MODULE2_QUIZ } from './data/module2Content';
@@ -55,6 +85,11 @@ import { MODULE4_QUIZ } from './data/module4Content';
 import { MODULE5_QUIZ } from './data/module5Content';
 import { MODULE6_QUIZ } from './data/module6Content';
 import { MODULE7_QUIZ } from './data/module7Content';
+import { MODULE8_QUIZ } from './data/module8Content';
+import { MODULE9_QUIZ } from './data/module9Content';
+import { MODULE10_QUIZ } from './data/module10Content';
+import { MODULE11_QUIZ } from './data/module11Content';
+import { MODULE12_QUIZ } from './data/module12Content';
 
 const STORAGE_KEY_ACTIVE_MODULE = 'btc_lab_active_module_v1';
 const STORAGE_KEY_M1_QUIZ = 'btc_lab_module1_quiz_v1';
@@ -64,6 +99,11 @@ const STORAGE_KEY_M4_QUIZ = 'btc_lab_module4_quiz_v1';
 const STORAGE_KEY_M5_QUIZ = 'btc_lab_module5_quiz_v1';
 const STORAGE_KEY_M6_QUIZ = 'btc_lab_module6_quiz_v1';
 const STORAGE_KEY_M7_QUIZ = 'btc_lab_module7_quiz_v1';
+const STORAGE_KEY_M8_QUIZ = 'btc_lab_module8_quiz_v1';
+const STORAGE_KEY_M9_QUIZ = 'btc_lab_module9_quiz_v1';
+const STORAGE_KEY_M10_QUIZ = 'btc_lab_module10_quiz_v1';
+const STORAGE_KEY_M11_QUIZ = 'btc_lab_module11_quiz_v1';
+const STORAGE_KEY_M12_QUIZ = 'btc_lab_module12_quiz_v1';
 
 const UNLOCKED_MODULES = CURRICULUM_MODULES.filter((m) => m.status === 'active');
 
@@ -77,7 +117,7 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
-    return 7;
+    return 12;
   });
 
   useEffect(() => {
@@ -177,6 +217,51 @@ export default function App() {
     }
   });
 
+  const [m8QuizAnswers, setM8QuizAnswers] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_M8_QUIZ);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [m9QuizAnswers, setM9QuizAnswers] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_M9_QUIZ);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [m10QuizAnswers, setM10QuizAnswers] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_M10_QUIZ);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [m11QuizAnswers, setM11QuizAnswers] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_M11_QUIZ);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [m12QuizAnswers, setM12QuizAnswers] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_M12_QUIZ);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_M1_QUIZ, JSON.stringify(m1QuizAnswers));
@@ -233,6 +318,46 @@ export default function App() {
     }
   }, [m7QuizAnswers]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_M8_QUIZ, JSON.stringify(m8QuizAnswers));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [m8QuizAnswers]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_M9_QUIZ, JSON.stringify(m9QuizAnswers));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [m9QuizAnswers]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_M10_QUIZ, JSON.stringify(m10QuizAnswers));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [m10QuizAnswers]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_M11_QUIZ, JSON.stringify(m11QuizAnswers));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [m11QuizAnswers]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_M12_QUIZ, JSON.stringify(m12QuizAnswers));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [m12QuizAnswers]);
+
   const m1Score = MODULE1_QUIZ.every((q) => m1QuizAnswers[q.id] !== undefined)
     ? MODULE1_QUIZ.reduce((acc, q) => acc + (m1QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
     : null;
@@ -259,6 +384,26 @@ export default function App() {
 
   const m7Score = MODULE7_QUIZ.every((q) => m7QuizAnswers[q.id] !== undefined)
     ? MODULE7_QUIZ.reduce((acc, q) => acc + (m7QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
+    : null;
+
+  const m8Score = MODULE8_QUIZ.every((q) => m8QuizAnswers[q.id] !== undefined)
+    ? MODULE8_QUIZ.reduce((acc, q) => acc + (m8QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
+    : null;
+
+  const m9Score = MODULE9_QUIZ.every((q) => m9QuizAnswers[q.id] !== undefined)
+    ? MODULE9_QUIZ.reduce((acc, q) => acc + (m9QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
+    : null;
+
+  const m10Score = MODULE10_QUIZ.every((q) => m10QuizAnswers[q.id] !== undefined)
+    ? MODULE10_QUIZ.reduce((acc, q) => acc + (m10QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
+    : null;
+
+  const m11Score = MODULE11_QUIZ.every((q) => m11QuizAnswers[q.id] !== undefined)
+    ? MODULE11_QUIZ.reduce((acc, q) => acc + (m11QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
+    : null;
+
+  const m12Score = MODULE12_QUIZ.every((q) => m12QuizAnswers[q.id] !== undefined)
+    ? MODULE12_QUIZ.reduce((acc, q) => acc + (m12QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
     : null;
 
   const handleSelectModule = (id: number) => {
@@ -297,6 +442,11 @@ export default function App() {
               5: m5Score,
               6: m6Score,
               7: m7Score,
+              8: m8Score,
+              9: m9Score,
+              10: m10Score,
+              11: m11Score,
+              12: m12Score,
             }}
           />
 
@@ -398,6 +548,76 @@ export default function App() {
             </>
           )}
 
+          {activeModuleId === 8 && (
+            <>
+              <ConceptSectionM8 />
+              <MempoolFeeSimulator />
+              <CalculatorSectionM8 />
+              <GlossarySectionM8
+                focusTerm={glossaryFocus?.moduleId === 8 ? glossaryFocus : null}
+              />
+              <CodeComparisonM8 />
+              <TechnicalAccuracyPanel moduleId={8} />
+              <QuizSectionM8 savedAnswers={m8QuizAnswers} onSaveAnswers={setM8QuizAnswers} />
+            </>
+          )}
+
+          {activeModuleId === 9 && (
+            <>
+              <ConceptSectionM9 />
+              <PowMiningSimulator />
+              <CalculatorSectionM9 />
+              <GlossarySectionM9
+                focusTerm={glossaryFocus?.moduleId === 9 ? glossaryFocus : null}
+              />
+              <CodeComparisonM9 />
+              <TechnicalAccuracyPanel moduleId={9} />
+              <QuizSectionM9 savedAnswers={m9QuizAnswers} onSaveAnswers={setM9QuizAnswers} />
+            </>
+          )}
+
+          {activeModuleId === 10 && (
+            <>
+              <ConceptSectionM10 />
+              <BlockConsensusSimulator />
+              <CalculatorSectionM10 />
+              <GlossarySectionM10
+                focusTerm={glossaryFocus?.moduleId === 10 ? glossaryFocus : null}
+              />
+              <CodeComparisonM10 />
+              <TechnicalAccuracyPanel moduleId={10} />
+              <QuizSectionM10 savedAnswers={m10QuizAnswers} onSaveAnswers={setM10QuizAnswers} />
+            </>
+          )}
+
+          {activeModuleId === 11 && (
+            <>
+              <ConceptSectionM11 />
+              <P2pNetworkSimulator />
+              <CalculatorSectionM11 />
+              <GlossarySectionM11
+                focusTerm={glossaryFocus?.moduleId === 11 ? glossaryFocus : null}
+              />
+              <CodeComparisonM11 />
+              <TechnicalAccuracyPanel moduleId={11} />
+              <QuizSectionM11 savedAnswers={m11QuizAnswers} onSaveAnswers={setM11QuizAnswers} />
+            </>
+          )}
+
+          {activeModuleId === 12 && (
+            <>
+              <ConceptSectionM12 />
+              <LightningSimulator />
+              <CalculatorSectionM12 />
+              <GlossarySectionM12
+                focusTerm={glossaryFocus?.moduleId === 12 ? glossaryFocus : null}
+              />
+              <CodeComparisonM12 />
+              <TechnicalAccuracyPanel moduleId={12} />
+              <QuizSectionM12 savedAnswers={m12QuizAnswers} onSaveAnswers={setM12QuizAnswers} />
+            </>
+          )}
+
           {/* Bottom Prev/Next Module Navigation */}
           <section
             aria-label="Navigasi antar modul"
@@ -431,10 +651,8 @@ export default function App() {
                   <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
               ) : (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-950 text-center sm:text-right">
-                  Kamu sudah berada di modul terbaru (<strong>Modul 07</strong>). Ketik{' '}
-                  <span className="font-mono font-semibold">&ldquo;lanjut&rdquo;</span> di chat
-                  untuk membuka Modul 08.
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-950 text-center sm:text-right">
+                  Selamat! Seluruh kurikulum <strong>Modul 01–12</strong> telah terbuka dan siap dipelajari penuh.
                 </div>
               )}
             </div>
@@ -444,12 +662,12 @@ export default function App() {
         <footer className="border-t border-slate-200 bg-slate-50">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <span>
-              Laboratorium Bitcoin · Materi mandiri berbasis kode Bitcoin Core, libsecp256k1, dan
-              dokumen BIP.
+              Laboratorium Bitcoin · Materi mandiri berbasis kode Bitcoin Core, libsecp256k1, BOLTs,
+              dan dokumen BIP.
             </span>
             <span>
-              Modul terbuka: 01–07 dari 12 · Ketik &ldquo;lanjut&rdquo; di percakapan untuk membuka
-              Modul 08.
+              Kurikulum lengkap: 12 dari 12 modul aktif · Tersedia simulator, kalkulator, glosarium,
+              dan kuis interaktif.
             </span>
           </div>
         </footer>

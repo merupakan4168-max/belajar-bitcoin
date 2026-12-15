@@ -389,4 +389,264 @@ export const MODULE_TECHNICAL_NOTES: Record<number, ModuleTechnicalNote> = {
       'Aritmetika titik kurva (P + t·G) memakai BigInt tanpa proteksi constant-time seperti libsecp256k1, sehingga hanya aman untuk pembelajaran di browser.',
     ],
   },
+  8: {
+    moduleId: 8,
+    title: 'Referensi Bitcoin Core & Standar Resmi · Modul 8 (Mempool, Biaya & Weight)',
+    intro:
+      'Logika pemilihan blok, perhitungan fee rate sat/kvB, validasi 5 aturan BIP 125 Replace-By-Fee, dan skor paket ancestor CPFP mengikuti implementasi resmi Bitcoin Core.',
+    coreFunctions: [
+      {
+        symbol: 'CFeeRate::GetFee',
+        filePath: 'src/policy/feerate.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/policy/feerate.cpp',
+        role: 'Menghitung biaya satoshi dari ukuran transaksi (vByte) dan laju biaya per 1.000 vByte (sat/kvB), memastikan transaksi kecil ber-rate > 0 tidak bernilai 0 satoshi.',
+      },
+      {
+        symbol: 'IsRBFOptIn & PaysForRBF',
+        filePath: 'src/policy/rbf.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/policy/rbf.cpp',
+        role: 'Memverifikasi sinyal opt-in nSequence <= 0xfffffffd (BIP 125 Rule 1) serta memastikan biaya pengganti menutup total fee transaksi yang digusur ditambah incremental relay fee.',
+      },
+      {
+        symbol: 'CTxMemPoolEntry & BlockAssembler::addPackageTxs',
+        filePath: 'src/txmempool.cpp & src/node/miner.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/txmempool.cpp',
+        role: 'Melacak gabungan biaya dan ukuran seluruh induk belum terkonfirmasi (GetModFeesWithAncestors / GetSizeWithAncestors) agar CPFP dapat menaikkan prioritas paket transaksi.',
+      },
+    ],
+    standards: [
+      {
+        code: 'BIP 125',
+        title: 'Opt-in Full Replace-by-Fee Signaling',
+        summary:
+          'Menetapkan lima syarat resmi agar node mempool menerima penggantian transaksi yang belum terkonfirmasi, termasuk batas maksimal 100 transaksi terganti.',
+      },
+      {
+        code: 'BIP 141',
+        title: 'MAX_BLOCK_WEIGHT = 4.000.000 WU',
+        summary:
+          'Menetapkan batas kapasitas blok sebesar 4 juta Weight Unit (1 juta vByte) yang menjadi dasar persaingan fee rate di mempool.',
+      },
+    ],
+    exactMatches: [
+      'Rumus CFeeRate, batas MAX_BIP125_RBF_SEQUENCE = 0xfffffffd, maksimal 100 transaksi tergusur, serta pembulatan incremental relay fee per vByte mengikuti src/policy/rbf.cpp dan src/policy/feerate.cpp.',
+      'Pemilihan kandidat blok pada simulator memakai skor paket ancestor dinamis: (total fee rantai induk) dibagi (total vByte rantai induk) sebagaimana logika BlockAssembler.',
+    ],
+    learningAdjustments: [
+      'Tab Antrean Mempool memakai kapasitas mini-blok (400–1.600 vB) agar persaingan ruang blok dan efek CPFP dapat diamati dengan 6–7 transaksi tanpa harus membuat ribuan transaksi simulasi.',
+    ],
+  },
+  9: {
+    moduleId: 9,
+    title: 'Referensi Bitcoin Core & Standar Resmi · Modul 9 (Konsensus PoW & Penambangan)',
+    intro:
+      'Semua verifikasi header blok 80-byte, konversi format padat nBits (SetCompact / GetCompact), penyesuaian kesulitan 2.016 blok dengan pembatasan 4×, serta perhitungan subsidi halving mengikuti kode sumber asli Bitcoin Core.',
+    coreFunctions: [
+      {
+        symbol: 'CheckProofOfWork & CBlockHeader',
+        filePath: 'src/pow.cpp & src/primitives/block.h',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/pow.cpp',
+        role: 'Memvalidasi bahwa nBits bukan bilangan negatif/overflow maupun melebihi powLimit, lalu memastikan double-SHA256 header blok 80-byte bernilai <= target 256-bit.',
+      },
+      {
+        symbol: 'arith_uint256::SetCompact / GetCompact',
+        filePath: 'src/arith_uint256.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/arith_uint256.cpp',
+        role: 'Mengubah field nBits 32-bit menjadi bilangan bulat 256-bit (mantisa × 256^(eksponen − 3)) beserta pengecekan flag tanda negatif dan bit overflow.',
+      },
+      {
+        symbol: 'CalculateNextWorkRequired',
+        filePath: 'src/pow.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/pow.cpp',
+        role: 'Menghitung target baru setiap 2.016 blok berdasarkan rasio waktu aktual terhadap target 1.209.600 detik (2 minggu), dengan batas clamp [1/4×, 4×].',
+      },
+      {
+        symbol: 'GetBlockSubsidy',
+        filePath: 'src/validation.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp',
+        role: 'Menghitung imbalan blok baru dalam satuan satoshi memakai pergeseran bit bulat (50 * COIN) >> halvings dan mengembalikannya ke 0 setelah 64 kali halving.',
+      },
+    ],
+    standards: [
+      {
+        code: 'Consensus PoW',
+        title: '80-Byte Block Header & SHA-256d Target Check',
+        summary:
+          'Setiap header berisi 6 field little-endian (4B nVersion, 32B hashPrevBlock, 32B hashMerkleRoot, 4B nTime, 4B nBits, 4B nNonce) yang di-hash dua kali lalu dibandingkan sebagai uint256.',
+      },
+      {
+        code: 'Difficulty Retarget',
+        title: 'Epoch 2.016 Blok (nTargetTimespan = 1.209.600s)',
+        summary:
+          'Aturan Satoshi yang memakai selisih waktu blok n − 2016 hingga n − 1 (off-by-one 2.015 interval historis) dengan pembatasan perubahan maksimal 4× per epoch.',
+      },
+    ],
+    exactMatches: [
+      'Verifikasi Blok Genesis #0 pada simulator menggunakan 80 byte header asli (timestamp 1231006505, nBits 0x1d00ffff, nonce 2083236893) dan menghasilkan hash persis 000000000019d668...8ce26f.',
+      'Fungsi SetCompact/GetCompact, batas clamp [302.400, 4.838.400] detik pada CalculateNextWorkRequired, dan operasi right-shift integer pada GetBlockSubsidy identik dengan Bitcoin Core.',
+    ],
+    learningAdjustments: [
+      'Pada tab Penambangan Live di browser, mesin penambang menyediakan preset target Sandbox (nBits seperti 0x200fffff atau 0x1f0fffff) agar blok sah bisa ditemukan CPU browser dalam hitungan milidetik hingga detik, sementara target Mainnet modern membutuhkan miliaran triliun hash per detik oleh perangkat ASIC.',
+    ],
+  },
+  10: {
+    moduleId: 10,
+    title: 'Referensi Bitcoin Core & Standar Resmi · Modul 10 (Validasi Blok & Konsensus)',
+    intro:
+      'Pipeline audit blok tiga tahap (CheckBlock, ContextualCheckBlock, ConnectBlock), perhitungan Merkle root dengan deteksi mutasi CVE-2012-2459, serta pemilihan rantai terbaik berbasis nChainWork mengacu langsung pada kode sumber Bitcoin Core.',
+    coreFunctions: [
+      {
+        symbol: 'CheckBlock & ContextualCheckBlock',
+        filePath: 'src/validation.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp',
+        role: 'Memisahkan pemeriksaan struktur bebas konteks (bobot 4M WU, 80.000 SigOps, 1 coinbase, Merkle root) dari pemeriksaan kontekstual (BIP 113 Median-Time-Past, BIP 34 coinbase height, BIP 68/nLockTime).',
+      },
+      {
+        symbol: 'Chainstate::ConnectBlock & ActivateBestChain',
+        filePath: 'src/validation.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp',
+        role: 'Memvalidasi setiap input terhadap CCoinsViewCache UTXO aktif, menegakkan COINBASE_MATURITY (100 blok) dan batas reward coinbase, serta memindahkan tip rantai saat terjadi reorg.',
+      },
+      {
+        symbol: 'BlockMerkleRoot',
+        filePath: 'src/consensus/merkle.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/consensus/merkle.cpp',
+        role: 'Menghitung akar Merkle dari daftar TXID dan menandai flag mutated apabila ditemukan pasangan node identik berdampingan (mitigasi CVE-2012-2459).',
+      },
+      {
+        symbol: 'GetBlockProof',
+        filePath: 'src/chain.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/chain.cpp',
+        role: 'Menghitung ekspektasi jumlah hash per blok (~target / (target + 1)) + 1 untuk diakumulasikan ke nChainWork tiap blok.',
+      },
+    ],
+    standards: [
+      {
+        code: 'BIP 34 & BIP 113',
+        title: 'Coinbase Block Height & Median-Time-Past',
+        summary:
+          'Menetapkan kewajiban menyisipkan tinggi blok di awal scriptSig coinbase (BIP 34) serta menjadikan median 11 blok terakhir sebagai batas waktu konsensus (BIP 113).',
+      },
+      {
+        code: 'CVE-2012-2459',
+        title: 'Merkle Tree Duplicate-Hash Mutation Guard',
+        summary:
+          'Mencegah penyerang membuat dua blok berbeda dengan Merkle root identik lewat duplikasi transaksi terakhir sebelum di-hash.',
+      },
+    ],
+    exactMatches: [
+      'BlockMerkleRoot dijalankan memakai SHA-256d asli beserta deteksi node kembar berdampingan (mutated = true) persis seperti src/consensus/merkle.cpp.',
+      'Rumus GetBlockProof (~bnTarget / (bnTarget + 1)) + 1 memakai aritmetika BigInt 256-bit yang identik dengan src/chain.cpp.',
+      'Konstanta MAX_BLOCK_WEIGHT (4.000.000 WU), MAX_BLOCK_SIGOPS_COST (80.000), COINBASE_MATURITY (100), dan kode penolakan BlockValidationState mengikuti Bitcoin Core.',
+    ],
+    learningAdjustments: [
+      'Pada tab Pipeline Validasi, kondisi UTXO set dan transaksi dalam blok disimulasikan melalui parameter interaktif agar seluruh jenis penolakan konsensus (inflasi coinbase, maturitas < 100 blok, mutasi Merkle, MTP terlalu tua) dapat diuji instan di browser tanpa mengunduh blockchain 600+ GB.',
+    ],
+  },
+  11: {
+    moduleId: 11,
+    title: 'Referensi Bitcoin Core & Standar Resmi · Modul 11 (Jaringan P2P & Penemuan Peer)',
+    intro:
+      'Format framing pesan P2P v1 24-byte (magic bytes + checksum SHA-256d), pemetaan bucket AddrMan berbasis subnet /16, alokasi 10 outbound + 115 inbound, penghematan bandwidth BIP 152 Compact Blocks, serta spesifikasi Transport v2 BIP 324 mengikuti kode sumber Bitcoin Core.',
+    coreFunctions: [
+      {
+        symbol: 'V1Transport::SerializeMessage & CMessageHeader',
+        filePath: 'src/net.cpp & src/protocol.h',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/net.cpp',
+        role: 'Membungkus payload P2P dengan header 24 byte: magic bytes jaringan (0xf9beb4d9 Mainnet), 12 byte ASCII command, 4 byte panjang payload LE, dan 4 byte awal SHA-256d(payload).',
+      },
+      {
+        symbol: 'CAddrMan::GetNewBucket / GetTriedBucket',
+        filePath: 'src/addrman.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/addrman.cpp',
+        role: 'Mengelompokkan IP calon peer ke dalam 1.024 bucket New dan 256 bucket Tried memakai kunci rahasia node + grup subnet /16 untuk menangkal Eclipse Attack.',
+      },
+      {
+        symbol: 'CBlockHeaderAndShortTxIDs',
+        filePath: 'src/blockencodings.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/blockencodings.cpp',
+        role: 'Mengemas blok baru menjadi header 80-byte + daftar short TXID 6-byte berbasis SipHash-2-4 (BIP 152) guna memangkas bandwidth propagasi blok.',
+      },
+      {
+        symbol: 'V2Transport (ElligatorSwift + ChaCha20-Poly1305)',
+        filePath: 'src/net.cpp & src/bip324.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/bip324.cpp',
+        role: 'Menyediakan enkripsi oportunistik antar peer modern tanpa sertifikat terpusat sesuai BIP 324.',
+      },
+    ],
+    standards: [
+      {
+        code: 'BIP 152 & BIP 155',
+        title: 'Compact Block Relay & addrv2 Peer Addresses',
+        summary:
+          'BIP 152 menurunkan ukuran propagasi blok hingga ~98%, sementara BIP 155 memperluas format pesan addr untuk alamat Tor v3 dan I2P.',
+      },
+      {
+        code: 'BIP 324',
+        title: 'Version 2 P2P Encrypted Transport Protocol',
+        summary:
+          'Mengenkripsi dan menyamarkan seluruh lalu lintas P2P Bitcoin agar tahan penyadapan pasif dan serangan manipulasi paket.',
+      },
+    ],
+    exactMatches: [
+      'Magic bytes (Mainnet 0xf9beb4d9, Testnet3 0x0b110907, Signet 0x0a03cf40), panjang field header 24 byte, dan checksum 4 byte pertama SHA-256d(payload) dihitung 100% asli.',
+      'Konstanta pembagian koneksi Bitcoin Core (8 outbound full-relay + 2 block-relay-only + 115 inbound = 125 total) dan parameter ukuran BIP 152 sesuai kode resmi.',
+    ],
+    learningAdjustments: [
+      'Pemetaan bucket AddrMan pada simulator memakai SHA-256 atas subnet /16 dan alamat IP agar deterministik di browser (menggantikan hash SipHash/CHashWriter dengan nKey lokal di runtime Bitcoin Core).',
+    ],
+  },
+  12: {
+    moduleId: 12,
+    title: 'Referensi Spesifikasi BOLT & Bitcoin Core · Modul 12 (Lightning & Layer 2)',
+    intro:
+      'Mekanisme Payment Channel 2-of-2, Commitment Transaction yang dapat dicabut (LN-Penalty), HTLC berbasis SHA-256 + penurunan CLTV, serta evolusi Simple Taproot Channel mengikuti spesifikasi resmi Lightning BOLTs serta primitif Script/SegWit/Taproot Bitcoin Core.',
+    coreFunctions: [
+      {
+        symbol: 'BOLT #2 (Channel Establishment & Reserve)',
+        filePath: '02-peer-protocol.md',
+        githubUrl: 'https://github.com/lightning/bolts/blob/master/02-peer-protocol.md',
+        role: 'Mengatur protokol open_channel, accept_channel, funding_created, serta kewajiban menahan channel_reserve_satoshis (1%) guna mencegah kecurangan saldo nol.',
+      },
+      {
+        symbol: 'BOLT #3 (to_local CSV & Revocation Script)',
+        filePath: '03-transactions.md',
+        githubUrl: 'https://github.com/lightning/bolts/blob/master/03-transactions.md',
+        role: 'Mendefinisikan skrip asimetris OP_IF <revocationpubkey> OP_ELSE <to_self_delay> OP_CSV OP_DROP <local_delayedpubkey> OP_ENDIF OP_CHECKSIG sebagai fondasi LN-Penalty.',
+      },
+      {
+        symbol: 'BOLT #3 / #4 (HTLC & Sphinx Onion Routing)',
+        filePath: '03-transactions.md & 04-onion-routing.md',
+        githubUrl: 'https://github.com/lightning/bolts/blob/master/04-onion-routing.md',
+        role: 'Mengikat pembayaran multi-hop terhadap payment_hash = SHA256(preimage) dengan pengurangan cltv_expiry_delta per hop secara atomik.',
+      },
+      {
+        symbol: 'BIP 340 / 341 & Simple Taproot Channels',
+        filePath: '02-peer-protocol.md & BIP 341',
+        githubUrl: 'https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki',
+        role: 'Menggantikan output P2WSH multisig 2-of-2 menjadi alamat Taproot bc1p memakai MuSig2 sehingga penutupan kooperatif (~111 vB) menyatu dengan transaksi reguler.',
+      },
+    ],
+    standards: [
+      {
+        code: 'BOLT #2 & #3',
+        title: 'Lightning Network Channel & Transaction Formats',
+        summary:
+          'Menetapkan format Commitment Transaction, skrip pencabutan state lama, serta kontrak HTLC di atas SegWit Bitcoin.',
+      },
+      {
+        code: 'BOLT #11 & PTLC',
+        title: 'Lightning Invoices & Taproot Point Time-Locked Contracts',
+        summary:
+          'BOLT #11 membakukan invoice Bech32 (lnbc...), sedangkan PTLC memanfaatkan adaptor signature Schnorr untuk mencegah korelasi hash antar hop.',
+      },
+    ],
+    exactMatches: [
+      'Payment Hash H = SHA256(R) dan Commitment Revocation Hash pada simulator dihitung menggunakan implementasi SHA-256 asli (FIPS 180-4) di browser.',
+      'Kewajiban channel_reserve_satoshis 1%, arah penurunan batas blok CLTV per hop, dan ukuran transaksi SegWit/Taproot mengikuti BOLT #2 dan #3.',
+    ],
+    learningAdjustments: [
+      'Simulator mengabstraksikan pembuatan tanda tangan MuSig2/ECDSA antar-peer dan penyiaran raw tx hex lengkap agar perilaku state machine kanal, LN-Penalty Watchtower, serta alur HTLC multi-hop dapat diuji secara langsung.',
+    ],
+  },
 };

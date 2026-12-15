@@ -24,9 +24,9 @@ export function CurriculumMap({
   return (
     <section id="kurikulum" className="border-b border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        {/* Unlocked Module Switcher Bar: horizontally swipeable on Android, wraps cleanly on desktop */}
+        {/* Unlocked Module Switcher Bar: horizontally swipeable on smartphone, wraps cleanly on tablet/desktop */}
         <div className="mb-5 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-          <span className="text-xs font-medium text-slate-500 shrink-0">
+          <span className="text-xs font-medium text-slate-500 shrink-0 sm:hidden">
             Modul Aktif (geser ke samping di HP):
           </span>
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
