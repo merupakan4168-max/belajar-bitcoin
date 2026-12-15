@@ -6,7 +6,6 @@ export type WorkspaceMode = 'modules' | 'sandbox';
 
 interface HeaderProps {
   workspaceMode: WorkspaceMode;
-  onJumpToSimulator: () => void;
   onOpenGlossarySearch: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
@@ -24,7 +23,6 @@ const MOBILE_ANCHORS = [
 
 export function Header({
   workspaceMode,
-  onJumpToSimulator,
   onOpenGlossarySearch,
   theme,
   onToggleTheme,
@@ -144,15 +142,6 @@ export function Header({
             </kbd>
           </button>
 
-          {workspaceMode === 'modules' && (
-            <button
-              type="button"
-              onClick={onJumpToSimulator}
-              className="hidden lg:inline-flex min-h-[38px] rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Coba Simulasi
-            </button>
-          )}
         </div>
       </div>
 

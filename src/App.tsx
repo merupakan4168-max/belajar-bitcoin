@@ -421,10 +421,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleJumpToSimulator = () => {
-    document.getElementById('simulasi')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   const currentIdx = UNLOCKED_MODULES.findIndex((m) => m.id === activeModuleId);
   const prevModule = currentIdx > 0 ? UNLOCKED_MODULES[currentIdx - 1] : null;
   const nextModule =
@@ -443,7 +439,6 @@ export default function App() {
       <div className="min-h-screen overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
         <Header
           workspaceMode={workspaceMode}
-          onJumpToSimulator={handleJumpToSimulator}
           onOpenGlossarySearch={handleOpenGlossarySearch}
           theme={theme}
           onToggleTheme={toggleTheme}
