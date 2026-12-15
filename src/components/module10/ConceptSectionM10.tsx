@@ -1,4 +1,5 @@
 import { GitFork, Layers, Scale, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM10() {
   return (
@@ -25,7 +26,7 @@ export function ConceptSectionM10() {
             </p>
             <p>
               Tahap pertama adalah{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">CheckBlock()</strong> yang bersifat{' '}
+              <TermTip moduleId={10} termId="check-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">CheckBlock()</strong></TermTip> yang bersifat{' '}
               <em>bebas konteks</em>: node mengecek hal-hal yang hanya bergantung pada isi blok itu
               sendiri—bobot maksimal <code className="font-mono">4.000.000 WU</code>, batas{' '}
               <code className="font-mono">80.000 SigOps</code>, posisi transaksi coinbase tunggal di
@@ -35,7 +36,7 @@ export function ConceptSectionM10() {
             </p>
             <p>
               Tahap kedua adalah{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">ContextualCheckBlock()</strong> yang
+              <TermTip moduleId={10} termId="contextual-check-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">ContextualCheckBlock()</strong></TermTip> yang
               mengaitkan blok dengan rantai leluhurnya: timestamp wajib lebih baru dari{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">Median-Time-Past (MTP)</strong> 11
               blok sebelumnya (BIP 113), scriptSig coinbase harus diawali tinggi blok (BIP 34), dan
@@ -44,7 +45,7 @@ export function ConceptSectionM10() {
             </p>
             <p>
               Terakhir,{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">ConnectBlock()</strong> memverifikasi
+              <TermTip moduleId={10} termId="connect-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">ConnectBlock()</strong></TermTip> memverifikasi
               transaksi terhadap himpunan UTXO aktif (<code className="font-mono">CCoinsViewCache</code>):
               memastikan tidak ada <em>double-spend</em>, memvalidasi tanda tangan skrip, menahan
               coinbase selama <strong className="font-semibold text-slate-900 dark:text-slate-100">100 blok</strong>{' '}
@@ -143,7 +144,7 @@ export function ConceptSectionM10() {
             </div>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               Tidak semua penolakan di mempool berarti pelanggaran konsensus. Bitcoin Core
-              membedakan secara tegas antara <strong>aturan konsensus wajib seluruh jaringan</strong>{' '}
+              membedakan secara tegas antara <TermTip moduleId={10} termId="consensus-vs-policy"><strong>aturan konsensus wajib seluruh jaringan</strong></TermTip>{' '}
               dan <strong>aturan kebijakan lokal (standardness / policy)</strong> untuk mencegah
               serangan spam node:
             </p>

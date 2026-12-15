@@ -177,4 +177,119 @@ export const MODULE_BEGINNER_CONTENT: Record<number, BeginnerModuleContent> = {
       },
     ],
   },
+  8: {
+    storyBody:
+      'Bayangkan loket konser dengan jumlah kursi yang tetap setiap malam. Semua penonton mengantre di ruang tunggu (mempool) milik masing-masing node, bukan langsung duduk di aula blockchain. Karena kursi terbatas, panitia memanggil penonton yang menawarkan “uang parkir” per kursi paling tinggi — bukan yang membawa nominal tiket paling besar. Itulah fee rate: penambang memilih transaksi ber-sat/vB tertinggi. Jika antrian terlalu lama, pengirim dapat mengganti tawarannya lewat RBF, atau penerima membuat transaksi anak berfee tinggi (CPFP) agar paket keduanya ditarik bersama.',
+    storyTakeaway:
+      'Penambang memprioritaskan fee per vByte, bukan nominal koin — dan transaksi macet bisa diselamatkan lewat RBF atau CPFP.',
+    takeaways: [
+      'Satu blok maksimal 4.000.000 weight unit (≈1.000.000 vByte); ruang inilah yang diperebutkan semua transaksi di mempool.',
+      'Fee rate (sat/vB) menentukan prioritas masuk blok: fee dibayar per ukuran data, bukan per nilai yang dikirim.',
+      'RBF (pengirim menaikkan fee) dan CPFP (transaksi anak menarik induknya) adalah dua cara resmi menyelamatkan transaksi yang terjebak.',
+    ],
+    myths: [
+      {
+        myth: '“Fee mahal karena nilai yang saya kirim besar.”',
+        truth:
+          'Tidak. Fee = fee rate × ukuran transaksi dalam vByte. Mengirim 100 BTC dengan 1 input kecil biayanya sama dengan mengirim 0,001 BTC berukuran sama.',
+      },
+      {
+        myth: '“Untuk mempercepat transaksi, penerima bisa melakukan RBF.”',
+        truth:
+          'Tidak. RBF hanya bisa dilakukan pemilik kunci input (pengirim). Penerima yang ingin membantu memakai CPFP: membelanjakan output yang belum terkonfirmasi lewat transaksi anak berfee tinggi.',
+      },
+    ],
+  },
+  9: {
+    storyBody:
+      'Bayangkan undian tanpa henti: setiap peserta menebak angka acak (nonce) pada sebuah kartu ringkas 80 byte, lalu memeriksa apakah hasil hash kartu itu berada di bawah angka batas (target). Tidak ada rumus pintar untuk menebak angka berikutnya — satu-satunya cara adalah mencoba lagi. Ketika angka tembus ditemukan, semua orang cukup memeriksa satu kali untuk memastikan undiannya sah. Setiap 2.016 blok, batas undian disesuaikan otomatis agar hadiah tetap terbit sekitar 10 menit sekali, dan hadiah koin baru dipotong separuh (halving) setiap 210.000 blok.',
+    storyTakeaway:
+      'Mining adalah lotre hash yang mahal dibuat tetapi instan diverifikasi — cukup sekali CheckProofOfWork untuk memeriksanya.',
+    takeaways: [
+      'Penambang meng-hash header 80 byte berulang-ulang (SHA-256d) sambil mengganti nonce sampai hasilnya ≤ target 256-bit dari nBits.',
+      'Retarget setiap 2.016 blok menjaga ritme ±10 menit per blok, dengan perubahan dibatasi faktor 4× per periode.',
+      'Subsidi coinbase mulai 50 BTC dan halving setiap 210.000 blok (geser bit nSubsidy >>= halvings), menuju batas total 21 juta BTC.',
+    ],
+    myths: [
+      {
+        myth: '“Penambang memecahkan persamaan matematika yang sulit.”',
+        truth:
+          'Tidak ada persamaan yang dipecahkan. Ini lotre probabilistik murni: menebak nonce sampai hash kebetulan berada di bawah target — tidak ada jalan pintas algoritmik.',
+      },
+      {
+        myth: '“Mesin penambang paling cepat pasti selalu mendapat blok berikutnya.”',
+        truth:
+          'Peluang memang sebanding dengan share hashrate, tetapi hasilnya tetap acak per percobaan; mesin tercepat pun hanya memperbesar peluang, bukan menjamin kemenangan.',
+      },
+    ],
+  },
+  10: {
+    storyBody:
+      'Bayangkan barang masuk gudang melewati tiga petugas pemeriksa berurutan. Petugas pertama hanya memeriksa isi paket itu sendiri: labelnya lengkap, tidak melebihi ukuran rak, dan materai PoW-nya sah (CheckBlock). Petugas kedua mencocokkan paket dengan catatan gudang sebelumnya dan waktu kedatangannya (ContextualCheckBlock). Petugas ketiga baru membuka gudang UTXO: apakah barang yang diklaim benar-benar ada dan belum pernah dipakai (ConnectBlock). Hanya setelah lolos ketiganya saldo berubah — dan bila dua cabang gudang bersaing, yang dipilih adalah yang menimbun kerja PoW terbanyak (nChainWork), bukan sekadar yang bloknya terbanyak.',
+    storyTakeaway:
+      'Full node mengaudit blok dalam tiga gerbang — isi blok, konteks rantai, lalu UTXO — sebelum saldo mana pun berubah.',
+    takeaways: [
+      'CheckBlock bersifat bebas konteks; ContextualCheckBlock mengikat blok ke leluhurnya (MTP, BIP 34, timelock); ConnectBlock memverifikasi terhadap UTXO set.',
+      'Rantai pemenang ditentukan nChainWork (akumulasi GetBlockProof), bukan jumlah blok — sehingga reorg memutar lewat DisconnectBlock lalu ConnectBlock.',
+      'Aturan konsensus berlaku mutlak di seluruh jaringan, sedangkan policy (standardness) hanya preferensi lokal mempool node yang bersangkutan.',
+    ],
+    myths: [
+      {
+        myth: '“Rantai dengan blok terbanyak selalu menang saat terjadi fork.”',
+        truth:
+          'Tidak. Node memilih cabang dengan nChainWork terbesar; cabang yang lebih pendek tetapi ber-target lebih kecil (lebih sulit) dapat mengalahkan yang lebih panjang.',
+      },
+      {
+        myth: '“Transaksi yang ditolak mempool saya berarti ilegal di seluruh jaringan.”',
+        truth:
+          'Tidak selalu. Banyak penolakan mempool adalah aturan policy lokal (mis. dust atau fee di bawah minRelayTxFee); bila penambang tetap memasukkannya ke blok, full node lain tetap menerima blok itu selama aturan konsensusnya sah.',
+      },
+    ],
+  },
+  11: {
+    storyBody:
+      'Bayangkan pindah ke kota baru tanpa direktori kota. Anda menelepon beberapa agen tepercaya (DNS Seeds) hanya untuk mendapat nomor telepon awal, lalu menyimpan kenalan baru di dua buku alamat: buku “baru didengar” dan buku “pernah berhasil dihubungi” (AddrMan). Agar tidak dikepung satu geng dari subnet yang sama, buku alamat membatasi berapa kenalan dari satu blok /16. Saat berkenalan, Anda saling bertukar kartu nama (handshake version/verack), mengumumkan daftar isi tas sebelum menunjukkannya (inv/getdata), dan untuk blok baru cukup mengirim daftar isi singkat karena sebagian besar isinya sudah lebih dulu Anda dengar lewat mempool (Compact Blocks).',
+    storyTakeaway:
+      'Node menemukan peer secara terdesentralisasi lewat DNS Seeds dan AddrMan, lalu bertukar data sehemat mungkin antarpeer.',
+    takeaways: [
+      'AddrMan memisahkan tabel New (1.024 bucket) dan Tried (256 bucket) serta mengelompokkan per /16 untuk meredam Eclipse Attack.',
+      'Sesi P2P dibuka dengan handshake version/verack dalam framing header 24 byte; pengumuman inv hanya mengirim ringkasan hash, getdata meminta yang belum dimiliki.',
+      'Compact Blocks (BIP 152) mengirim header + short TXID 6 byte, dan Transport v2 (BIP 324) mengenkripsi lalu lintas P2P secara oportunistik.',
+    ],
+    myths: [
+      {
+        myth: '“Semua node Bitcoin terhubung ke satu server pusat.”',
+        truth:
+          'Tidak ada server pengarah pusat. Node adalah peer setara yang menemukan satu sama lain lewat DNS Seeds (hanya untuk bootstrap awal) lalu bertukar alamat langsung peer-to-peer.',
+      },
+      {
+        myth: '“Setiap blok baru dikirim utuh 1,5 MB ke semua peer.”',
+        truth:
+          'Tidak. Node mengumumkan inv (ringkasan hash) dan peer hanya meminta yang belum dimiliki; dengan Compact Blocks, node cukup mengirim short TXID karena kebanyakan transaksi sudah ada di mempool penerima.',
+      },
+    ],
+  },
+  12: {
+    storyBody:
+      'Bayangkan dua orang langganan kafe yang membuka tab bersama: mereka menitipkan uang jaminan di kasir (funding tx 2-of-2 di blockchain), lalu mencatat utang-piutang di kertas pribadi yang ditandatangani berdua setiap kali ada pembelian. Setiap catatan baru mencabut catatan lama, jadi tidak ada yang bisa membawa kertas lama ke kasir untuk menagih lebih banyak. Untuk membayar orang ketiga yang tidak punya tab bersama, kasir meneruskan catatan lewat perantara dengan kunci rahasia satu kali (HTLC): invoice berisi sidik jari H, dan siapa pun yang membuka R sebelum tenggat menerima dana. Di Lightning, “kertas pribadi” itu adalah commitment transaction yang ditandatangani di luar rantai — blockchain hanya disentuh saat kanal dibuka dan ditutup.',
+    storyTakeaway:
+      'Lightning memindahkan pembayaran ke luar rantai dengan kunci bersama 2-of-2, tanpa pernah menyerahkan koin ke pihak ketiga.',
+    takeaways: [
+      'Kanal dibuka dengan funding tx 2-of-2 (1 tx Layer 1); setiap pembayaran adalah commitment transaction baru di luar rantai yang mencabut state lama lewat revocation key.',
+      'Menyiar­kan commitment lama yang merugikan lawan memicu LN-Penalty: pihak jujur/watchtower menyapu 100% isi kanal selama jeda to_self_delay.',
+      'HTLC multi-hop mengunci dana dengan H = SHA256(R) dan CLTV yang menurun per hop, sehingga perantara aman meneruskan pembayaran tanpa kanal langsung.',
+    ],
+    myths: [
+      {
+        myth: '“Lightning adalah blockchain terpisah yang mencetak koin/token sendiri.”',
+        truth:
+          'Tidak. Setiap satoshi di Lightning adalah UTXO Bitcoin asli di Layer 1; kanal hanya mencatat pembagiannya di luar rantai, tanpa token baru dan tanpa blockchain kedua.',
+      },
+      {
+        myth: '“Setiap pembayaran Lightning tercatat satu transaksi di blockchain.”',
+        truth:
+          'Tidak. Pembayaran hanya memperbarui commitment di luar rantai. Blockchain hanya disentuh saat membuka kanal, menutupnya secara kooperatif/dipaksa, atau menangani sengketa.',
+      },
+    ],
+  },
 };

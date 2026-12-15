@@ -598,7 +598,9 @@ export default function App() {
 
           {activeModuleId === 8 && (
             <>
+              <BeginnerStoryCard moduleId={8} />
               <ConceptSectionM8 />
+              <GuidedScenario moduleId={8} />
               <MempoolFeeSimulator />
               <CalculatorSectionM8 />
               <GlossarySectionM8
@@ -606,13 +608,16 @@ export default function App() {
               />
               <CodeComparisonM8 />
               <TechnicalAccuracyPanel moduleId={8} />
+              <ModuleTakeaways moduleId={8} />
               <QuizSectionM8 savedAnswers={m8QuizAnswers} onSaveAnswers={setM8QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 9 && (
             <>
+              <BeginnerStoryCard moduleId={9} />
               <ConceptSectionM9 />
+              <GuidedScenario moduleId={9} />
               <PowMiningSimulator />
               <CalculatorSectionM9 />
               <GlossarySectionM9
@@ -620,13 +625,16 @@ export default function App() {
               />
               <CodeComparisonM9 />
               <TechnicalAccuracyPanel moduleId={9} />
+              <ModuleTakeaways moduleId={9} />
               <QuizSectionM9 savedAnswers={m9QuizAnswers} onSaveAnswers={setM9QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 10 && (
             <>
+              <BeginnerStoryCard moduleId={10} />
               <ConceptSectionM10 />
+              <GuidedScenario moduleId={10} />
               <BlockConsensusSimulator />
               <CalculatorSectionM10 />
               <GlossarySectionM10
@@ -634,13 +642,16 @@ export default function App() {
               />
               <CodeComparisonM10 />
               <TechnicalAccuracyPanel moduleId={10} />
+              <ModuleTakeaways moduleId={10} />
               <QuizSectionM10 savedAnswers={m10QuizAnswers} onSaveAnswers={setM10QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 11 && (
             <>
+              <BeginnerStoryCard moduleId={11} />
               <ConceptSectionM11 />
+              <GuidedScenario moduleId={11} />
               <P2pNetworkSimulator />
               <CalculatorSectionM11 />
               <GlossarySectionM11
@@ -648,13 +659,16 @@ export default function App() {
               />
               <CodeComparisonM11 />
               <TechnicalAccuracyPanel moduleId={11} />
+              <ModuleTakeaways moduleId={11} />
               <QuizSectionM11 savedAnswers={m11QuizAnswers} onSaveAnswers={setM11QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 12 && (
             <>
+              <BeginnerStoryCard moduleId={12} />
               <ConceptSectionM12 />
+              <GuidedScenario moduleId={12} />
               <LightningSimulator />
               <CalculatorSectionM12 />
               <GlossarySectionM12
@@ -662,6 +676,7 @@ export default function App() {
               />
               <CodeComparisonM12 />
               <TechnicalAccuracyPanel moduleId={12} />
+              <ModuleTakeaways moduleId={12} />
               <QuizSectionM12 savedAnswers={m12QuizAnswers} onSaveAnswers={setM12QuizAnswers} />
             </>
           )}

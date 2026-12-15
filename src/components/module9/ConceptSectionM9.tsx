@@ -1,4 +1,5 @@
 import { Coins, Cpu, Gauge, Hammer, ShieldCheck } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM9() {
   return (
@@ -19,7 +20,7 @@ export function ConceptSectionM9() {
               <strong className="font-semibold text-slate-900 dark:text-slate-100">lotre probabilistik</strong>{' '}
               memakai fungsi hash <code className="font-mono">SHA-256d</code> (Modul 01). Penambang
               mengambil ringkasan blok bernama{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">CBlockHeader</strong> yang ukurannya
+              <TermTip moduleId={9} termId="block-header-80"><strong className="font-semibold text-slate-900 dark:text-slate-100">CBlockHeader</strong></TermTip> yang ukurannya
               selalu tepat <strong className="font-semibold text-slate-900 dark:text-slate-100">80 byte</strong>, lalu
               mencari nilai <code className="font-mono">nNonce</code> 32-bit hingga hasil hash-nya
               lebih kecil atau sama dengan angka batas bernama{' '}
@@ -53,7 +54,7 @@ export function ConceptSectionM9() {
                   <code className="font-mono">hashPrevBlock</code> + 32 B{' '}
                   <code className="font-mono">hashMerkleRoot</code> + 4 B{' '}
                   <code className="font-mono">nTime</code> + 4 B{' '}
-                  <code className="font-mono">nBits</code> + 4 B{' '}
+                  <TermTip moduleId={9} termId="nbits-compact"><code className="font-mono">nBits</code></TermTip> + 4 B{' '}
                   <code className="font-mono">nNonce</code>.
                 </p>
               </div>
@@ -129,7 +130,7 @@ export function ConceptSectionM9() {
               <div className="flex items-center gap-2">
                 <Gauge className="h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden="true" />
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Retarget 2.016 Blok (CalculateNextWorkRequired)
+                  <TermTip moduleId={9} termId="retarget-2016">Retarget 2.016 Blok (CalculateNextWorkRequired)</TermTip>
                 </h3>
               </div>
               <span className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">
@@ -196,7 +197,7 @@ export function ConceptSectionM9() {
           <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Jika dua penambang menemukan blok sah hampir bersamaan, node tidak memilih rantai
             terpanjang berdasarkan jumlah blok, melainkan rantai dengan akumulasi{' '}
-            <strong>total kerja Proof-of-Work terbesar (nChainWork)</strong>—topik yang akan
+            <TermTip moduleId={9} termId="proof-of-work"><strong>total kerja Proof-of-Work terbesar (nChainWork)</strong></TermTip>—topik yang akan
             dibedah lebih lanjut di modul validasi &amp; reorg. Sekarang mari uji sendiri
             penambangan header 80-byte nyata di simulator bawah ini.
           </p>

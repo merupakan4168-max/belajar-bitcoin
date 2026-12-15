@@ -277,4 +277,199 @@ export const GUIDED_SCENARIOS: Record<number, GuidedScenarioContent> = {
       },
     ],
   },
+  8: {
+    title: 'Antrean yang Dipilih Harga Ruang, Bukan Nominal',
+    intro:
+      'Mempool bukan antrean siapa cepat dia dapat. Skenario ini menunjukkan bagaimana penambang mengurutkan transaksi dengan sat/vB, lalu dua cara resmi menyelamatkan transaksi yang terjebak.',
+    steps: [
+      {
+        id: 'm8-order',
+        title: 'Urutan blok ditentukan fee rate',
+        instruction:
+          'Di tab Antrean Mempool & Blok, bandingkan Tx A (cepat), Tx F (batch bursa), dan Tx C (parent macet). Perhatikan posisi dan sat/vB masing-masing.',
+        observe:
+          'Template blok memilih sat/vB tertinggi lebih dulu — nominal kirim tidak ikut menentukan urutan, ukuran vByte-lah yang dihitung.',
+      },
+      {
+        id: 'm8-cap',
+        title: 'Kecilkan kapasitas blok simulasi',
+        instruction:
+          'Masih di tab yang sama, turunkan slider Kapasitas blok simulasi dan lihat statistik Terpakai, Bobot Blok, dan Clearing Rate.',
+        observe:
+          'Hanya transaksi dengan skor antrean tertinggi yang muat; sisanya tertinggal di mempool — inilah yang terjadi saat jaringan sibuk.',
+      },
+      {
+        id: 'm8-rbf',
+        title: 'Bump fee lewat RBF',
+        instruction:
+          'Buka tab Simulasi RBF (BIP 125), pastikan opt-in RBF aktif, lalu naikkan fee transaksi pengganti hingga memenuhi syarat tambahan fee inkremental.',
+        observe:
+          'Versi baru membelanjakan input yang sama dengan fee lebih tinggi; transaksi lama tergusur dari mempool tanpa menambah ruang blok.',
+      },
+      {
+        id: 'm8-cpfp',
+        title: 'Tarik induk lewat anak (CPFP)',
+        instruction:
+          'Buka tab Simulasi CPFP, pasangkan Tx G (child berfee tinggi) dari Tx C, lalu naikkan fee child lewat slider yang tersedia.',
+        observe:
+          'Skor paket parent+child naik bersama: penambang menilai keduanya sebagai satu paket, sehingga Tx C yang macet ikut masuk blok.',
+      },
+    ],
+  },
+  9: {
+    title: 'Undi Hash Sampai Menembus Target',
+    intro:
+      'Penambangan terlihat seperti sulap sampai Anda menjalankannya sendiri. Empat percobaan ini memperlihatkan lotre nonce, arti nBits, dan termostat kesulitannya.',
+    steps: [
+      {
+        id: 'm9-lottery',
+        title: 'Mulai tambang nonce',
+        instruction:
+          'Di tab Penambang Header 80-Byte, tekan Mulai Tambang Nonce dan saksikan jumlah percobaan serta hash berubah setiap langkah.',
+        observe:
+          'Setiap percobaan hanya mengganti nNonce pada header 80 byte lalu meng-hash ulang — tidak ada pola yang bisa ditebak sebelumnya.',
+      },
+      {
+        id: 'm9-genesis',
+        title: 'Hash blok Genesis sebagai bukti',
+        instruction:
+          'Kembalikan nilai header ke bawaan Genesis (nonce 2083236893) dan bandingkan hash-nya yang diawali banyak angka nol dengan target dari nBits 0x1d00ffff.',
+        observe:
+          'Hash Genesis memenuhi syarat blockHash ≤ target — inilah bukti kerja yang diverifikasi semua orang hanya dengan satu kali hash.',
+      },
+      {
+        id: 'm9-nbits',
+        title: 'Dekode nBits menjadi target',
+        instruction:
+          'Buka tab Dekode nBits → Target 256-bit, lalu bergantian memilih preset Genesis (difficulty 1) dan Sandbox Mudah (0x200fffff).',
+        observe:
+          'nBits hanyalah target 256-bit dalam format ringkas 4 byte; exponent-nya menentukan seberapa kecil target dan seberapa besar kesulitan.',
+      },
+      {
+        id: 'm9-retarget',
+        title: 'Retarget dan halving, dua termostat',
+        instruction:
+          'Di tab Retarget 2.016 & Halving, ubah waktu rata-rata blok (bawaan 8 menit), lalu geser tinggi subsidi ke 840.000.',
+        observe:
+          'Target menyesuaikan diri (dijepit maksimal 4×) agar blok tetap ±10 menit; pada 840.000 subsidi berada di era 4, yaitu 3,125 BTC per blok.',
+      },
+    ],
+  },
+  10: {
+    title: 'Tiga Gerbang Audit Sebelum Saldo Berubah',
+    intro:
+      'Blok yang lolos PoW belum tentu sah. Skenario ini menjalankan pipeline validasi Bitcoin Core, mematahkannya dengan preset perangkap, lalu membandingkan fork dan kebijakan mempool.',
+    steps: [
+      {
+        id: 'm10-pipeline',
+        title: 'Jalankan preset blok sah',
+        instruction:
+          'Di tab Pipeline Validasi 3 Tahap, jalankan preset Blok Sah #840.005 dan ikuti hasil CheckBlock, ContextualCheckBlock, lalu ConnectBlock.',
+        observe:
+          'Ketiga gerbang lolos berurutan: isi blok, konteks rantai (MTP/BIP 34/timelock), dan verifikasi terhadap UTXO set.',
+      },
+      {
+        id: 'm10-coinbase',
+        title: 'Blok perangkap: coinbase +1 satoshi',
+        instruction:
+          'Pilih preset coinbase yang mengklaim 1 satoshi lebih banyak dari subsidy + fee, lalu jalankan kembali pipelinenya.',
+        observe:
+          'Blok ditolak di ConnectBlock — satu satoshi berlebih saja melanggar aturan ekonomi konsensus, tak peduli PoW-nya sah.',
+      },
+      {
+        id: 'm10-reorg',
+        title: 'Chainwork mengalahkan jumlah blok',
+        instruction:
+          'Buka tab Fork, nChainWork & Reorg, lalu ubah jumlah/nBits blok cabang B hingga nChainWork-nya melampaui cabang A.',
+        observe:
+          'Node melakukan reorg: DisconnectBlock memutar balik cabang lama, ConnectBlock menerapkan cabang pemenang — jumlah blok yang lebih sedikit pun bisa menang.',
+      },
+      {
+        id: 'm10-policy',
+        title: 'Ditolak mempool ≠ ilegal',
+        instruction:
+          'Di tab Consensus vs Policy Mempool, bandingkan pelanggaran policy (dust/non-standar) dengan pelanggaran konsensus (mis. signature buruk).',
+        observe:
+          'Blok berisi pelanggaran policy tetap diterima full node bila konsensusnya sah; pelanggaran konsensus ditolak permanen di mana pun.',
+      },
+    ],
+  },
+  11: {
+    title: 'Berkenalan Tanpa Direktur Pusat',
+    intro:
+      'Node Bitcoin menemukan temannya sendiri, menjaga buku alamatnya, dan bertukar data sehemat mungkin. Skenario ini menelusuri keempat proses itu di simulator.',
+    steps: [
+      {
+        id: 'm11-framing',
+        title: 'Bedah framing header 24 byte',
+        instruction:
+          'Di tab Framing 24-Byte & Handshake, pilih command version dan perhatikan rincian Magic, Command, Length, serta Checksum payload-nya.',
+        observe:
+          'Setiap pesan P2P v1 dibungkus header 24 byte; checksum-nya adalah 4 byte pertama SHA256d(payload), dengan magic berbeda per jaringan.',
+      },
+      {
+        id: 'm11-handshake',
+        title: 'Jalankan handshake version/verack',
+        instruction:
+          'Lanjutkan langkah-langkah handshake di tab yang sama sampai verack terkirim dan sesi dinyatakan terbentuk.',
+        observe:
+          'Kedua pihak saling menukar versi protokol, layanan (NODE_NETWORK/NODE_WITNESS), dan tinggi blok sebelum data apa pun mengalir.',
+      },
+      {
+        id: 'm11-addrman',
+        title: 'Uji anti-Eclipse di AddrMan',
+        instruction:
+          'Buka tab AddrMan /16 & Slot Peer. Masukkan IP dari ISP yang sama dalam satu /16 (mis. 185.22.99.8) versus subnet berbeda, dan bandingkan tabel NEW/TRIED.',
+        observe:
+          'Alamat dari /16 yang sama dikelompokkan dalam bucket yang sama — penyewa ribuan IP se-subnet tidak bisa mendominasi buku alamat Anda.',
+      },
+      {
+        id: 'm11-compact',
+        title: 'Compact Block: kirim short TXID saja',
+        instruction:
+          'Di tab Compact Block (BIP 152), naikkan/turunkan jumlah transaksi dan persentase hit mempool, lalu amati ukuran pesan cmpctblock.',
+        observe:
+          'Node hanya mengirim header 80 byte + short TXID 6 byte per transaksi; penerima meminta yang kurang saja via getblocktxn — hemat hingga ±98%.',
+      },
+    ],
+  },
+  12: {
+    title: 'Tab Pribadi di Atas Blockchain',
+    intro:
+      'Lightning tidak mengganti Bitcoin — ia mencatat janji pembayaran di luar rantai dengan pengaman yang sama. Skenario ini membuka kanal, menguji kecurangan, dan meneruskan HTLC multi-hop.',
+    steps: [
+      {
+        id: 'm12-transfer',
+        title: 'Transfer off-chain antarstate',
+        instruction:
+          'Di tab Payment Channel & LN-Penalty, ubah jumlah transfer lalu lakukan satu pembayaran dari Alice ke Bob; perhatikan saldo dan nomor commitment yang berubah.',
+        observe:
+          'Saldo berpindah di luar rantai: commitment baru menggantikan state lama, dan kunci pencabut (revocation) state lama sudah diserahkan lebih dulu.',
+      },
+      {
+        id: 'm12-penalty',
+        title: 'Siaran commitment lama = bangkrut',
+        instruction:
+          'Masih di tab yang sama, pilih siarkan commitment lama yang menguntungkan penyiar, lalu jalankan penyelesaiannya.',
+        observe:
+          'Pihak jujur/watchtower memakai revocation key selama jeda to_self_delay untuk menyapu 100% isi kanal — itulah LN-Penalty, bukan sekadar hukuman moral.',
+      },
+      {
+        id: 'm12-htlc',
+        title: 'Lalui rute multi-hop dengan H dan R',
+        instruction:
+          'Buka tab Rute Multi-Hop HTLC (SHA-256): jalankan fase 1 Buat Invoice (H), 2 Kunci HTLC Maju, lalu 3 Buka R & Cairkan.',
+        observe:
+          'Setiap hop mengunci dana dengan syarat “tunjukkan R sebelum CLTV”; hanya pembocoran R di hop terakhir yang menggerakkan rantai klaim mundur.',
+      },
+      {
+        id: 'm12-timeout',
+        title: 'Timeout mengembalikan dana',
+        instruction:
+          'Ulangi rute HTLC, tetapi kali ini jalankan fase 4 Simulasi Timeout tanpa membuka R.',
+        observe:
+          'Lewat batas CLTV, syarat hash kedaluwarsa dan dana otomatis kembali ke pengirim di setiap hop — tidak ada pihak perantara yang bisa menahan dana.',
+      },
+    ],
+  },
 };

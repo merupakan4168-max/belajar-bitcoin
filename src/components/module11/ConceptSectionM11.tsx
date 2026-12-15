@@ -1,4 +1,5 @@
 import { Globe2, Lock, Network, Radio, ShieldCheck } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM11() {
   return (
@@ -18,7 +19,7 @@ export function ConceptSectionM11() {
               Jaringan Bitcoin adalah jaringan <strong className="font-semibold text-slate-900 dark:text-slate-100">peer-to-peer (P2P)</strong>{' '}
               datar tanpa server pengarah pusat. Saat sebuah node baru pertama kali dinyalakan dengan
               daftar peer kosong, Bitcoin Core menghubungi beberapa{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">DNS Seeds</strong> tepercaya untuk
+              <TermTip moduleId={11} termId="dns-seeds"><strong className="font-semibold text-slate-900 dark:text-slate-100">DNS Seeds</strong></TermTip> tepercaya untuk
               memperoleh alamat IP awal node aktif, lalu beralih bertukar alamat langsung lewat
               pesan <code className="font-mono">addr</code> atau{' '}
               <code className="font-mono">addrv2</code> (BIP 155, mendukung IPv4, IPv6, Tor v3,
@@ -26,7 +27,7 @@ export function ConceptSectionM11() {
             </p>
             <p>
               Semua calon alamat peer dikelola oleh{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">AddrMan (Address Manager)</strong>{' '}
+              <TermTip moduleId={11} termId="addrman"><strong className="font-semibold text-slate-900 dark:text-slate-100">AddrMan (Address Manager)</strong></TermTip>{' '}
               dalam dua tabel: <strong className="font-semibold text-slate-900 dark:text-slate-100">New</strong> (1.024
               bucket untuk alamat yang baru didengar) dan{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">Tried</strong> (256 bucket untuk peer
@@ -110,7 +111,7 @@ export function ConceptSectionM11() {
               <code className="font-mono">version</code> (berisi tinggi blok, flag layanan seperti{' '}
               <code className="font-mono">NODE_NETWORK</code> &amp;{' '}
               <code className="font-mono">NODE_WITNESS</code>, serta versi protokol 70016) lalu
-              dikonfirmasi dengan <code className="font-mono">verack</code>. Agar tidak mengirim
+              dikonfirmasi dengan <TermTip moduleId={11} termId="version-verack"><code className="font-mono">verack</code></TermTip>. Agar tidak mengirim
               transaksi yang sudah dimiliki peer, node lebih dulu mengumumkan ringkasan hash lewat{' '}
               <code className="font-mono">inv</code>; peer hanya membalas{' '}
               <code className="font-mono">getdata</code> untuk item yang belum dimilikinya.
@@ -132,7 +133,7 @@ export function ConceptSectionM11() {
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               Karena mayoritas transaksi di dalam blok baru sudah lebih dulu tersebar di mempool
               setiap node, mengirim ulang seluruh 1,5 MB data transaksi adalah pemborosan besar.
-              Lewat <strong className="text-slate-900 dark:text-slate-100">BIP 152</strong> (pesan{' '}
+              Lewat <TermTip moduleId={11} termId="compact-blocks"><strong className="text-slate-900 dark:text-slate-100">BIP 152</strong></TermTip> (pesan{' '}
               <code className="font-mono">cmpctblock</code>), node cukup mengirim header 80-byte +
               daftar <em>short TXID</em> 6-byte (~18 KB total), lalu meminta transaksi yang kurang
               saja via <code className="font-mono">getblocktxn</code>.

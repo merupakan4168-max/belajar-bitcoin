@@ -1,4 +1,5 @@
 import { ArrowLeftRight, Layers, Lock, ShieldCheck, Zap } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM12() {
   return (
@@ -28,9 +29,9 @@ export function ConceptSectionM12() {
               kunci koin ke pihak ketiga. Di{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">Lightning Network</strong>, Alice dan
               Bob mengunci dana di sebuah alamat{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">multisig 2-of-2</strong> (Funding
+              <TermTip moduleId={12} termId="payment-channel"><strong className="font-semibold text-slate-900 dark:text-slate-100">multisig 2-of-2</strong></TermTip> (Funding
               Tx) di Layer 1, lalu menandatangani sepasang transaksi pembagian saldo privat bernama{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">Commitment Transaction</strong>{' '}
+              <TermTip moduleId={12} termId="commitment-tx"><strong className="font-semibold text-slate-900 dark:text-slate-100">Commitment Transaction</strong></TermTip>{' '}
               secara instan sebanyak jutaan kali tanpa menyentuh blockchain.
             </p>
             <p>
@@ -42,7 +43,7 @@ export function ConceptSectionM12() {
               <code className="font-mono">OP_CHECKSEQUENCEVERIFY</code> (<code className="font-mono">to_self_delay</code>),
               memberi waktu bagi lawan (atau <strong className="font-semibold text-slate-900 dark:text-slate-100">Watchtower</strong>)
               untuk menyapu <strong>100% isi kanal</strong> melalui{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">LN-Penalty</strong>.
+              <TermTip moduleId={12} termId="ln-penalty-revocation"><strong className="font-semibold text-slate-900 dark:text-slate-100">LN-Penalty</strong></TermTip>.
             </p>
           </div>
 
@@ -103,7 +104,7 @@ export function ConceptSectionM12() {
             <div className="flex items-center gap-2">
               <ArrowLeftRight className="h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden="true" />
               <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-                HTLC (Hash Time-Locked Contract) &amp; Penurunan CLTV
+                <TermTip moduleId={12} termId="htlc">HTLC (Hash Time-Locked Contract) &amp; Penurunan CLTV</TermTip>
               </h3>
             </div>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">

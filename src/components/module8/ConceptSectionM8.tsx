@@ -1,4 +1,5 @@
 import { ArrowUpRight, Cpu, Layers3, Replace, ShieldAlert } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM8() {
   return (
@@ -17,18 +18,18 @@ export function ConceptSectionM8() {
             <p>
               Saat Anda mengirim Bitcoin, transaksi Anda tidak langsung masuk ke blockchain. Ia
               dikirim ke jaringan P2P dan masuk ke ruang tunggu sementara milik tiap node bernama{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">mempool (memory pool)</strong>.
+              <TermTip moduleId={8} termId="mempool"><strong className="font-semibold text-slate-900 dark:text-slate-100">mempool (memory pool)</strong></TermTip>.
               Setiap node menjaga mempool masing-masing di RAM dengan batas default{' '}
               <code className="font-mono">300 MB</code>.
             </p>
             <p>
               Setiap sekitar 10 menit, penambang hanya bisa memilih maksimal{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">
+              <TermTip moduleId={8} termId="max-block-weight"><strong className="font-semibold text-slate-900 dark:text-slate-100">
                 4.000.000 Weight Unit (1.000.000 vByte)
-              </strong>{' '}
+              </strong></TermTip>{' '}
               untuk satu blok baru. Karena ruangnya terbatas sementara jumlah transaksi yang antre
               bisa jauh lebih banyak, penambang mengurutkan antrean berdasarkan{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">fee rate (sat/vB)</strong>—yaitu
+              <TermTip moduleId={8} termId="fee-rate-sat-vb"><strong className="font-semibold text-slate-900 dark:text-slate-100">fee rate (sat/vB)</strong></TermTip>—yaitu
               berapa satoshi yang Anda tawarkan untuk setiap 1 vByte ruang blok yang Anda pakai.
             </p>
             <p>
@@ -186,7 +187,7 @@ export function ConceptSectionM8() {
             <strong>seluruh</strong> transaksi anak yang ikut tergusur, pihak lawan pada kontrak
             bersama (seperti channel Lightning) bisa menempelkan transaksi anak berbiaya rendah tapi
             berukuran sangat besar untuk memblokir RBF—dikenal sebagai{' '}
-            <strong>transaction pinning</strong>. Simulator di bawah memperlihatkan langsung efek
+            <TermTip moduleId={8} termId="transaction-pinning"><strong>transaction pinning</strong></TermTip>. Simulator di bawah memperlihatkan langsung efek
             paket mempool, Rule 1–5 RBF, dan CPFP.
           </p>
         </div>
