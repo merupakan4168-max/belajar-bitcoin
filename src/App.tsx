@@ -8,6 +8,7 @@ import { TechnicalAccuracyPanel } from './components/TechnicalAccuracyPanel';
 import { BeginnerStoryCard } from './components/BeginnerStoryCard';
 import { ModuleTakeaways } from './components/ModuleTakeaways';
 import { GlossaryTipProvider } from './components/GlossaryTip';
+import { GuidedScenario } from './components/GuidedScenario';
 import { UnifiedSandbox } from './components/UnifiedSandbox';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { useTheme } from './hooks/useTheme';
@@ -480,6 +481,7 @@ export default function App() {
             <>
               <BeginnerStoryCard moduleId={1} />
               <ConceptSection />
+              <GuidedScenario moduleId={1} />
               <HashSimulator />
               <ByteHexVisualizer />
               <CalculatorSectionM1 />
@@ -497,6 +499,7 @@ export default function App() {
             <>
               <BeginnerStoryCard moduleId={2} />
               <ConceptSectionM2 />
+              <GuidedScenario moduleId={2} />
               <KeyCurveSimulator />
               <CalculatorSectionM2 />
               <GlossarySectionM2
@@ -513,6 +516,7 @@ export default function App() {
             <>
               <BeginnerStoryCard moduleId={3} />
               <ConceptSectionM3 />
+              <GuidedScenario moduleId={3} />
               <AddressSimulator />
               <CalculatorSectionM3 />
               <GlossarySectionM3
@@ -529,6 +533,7 @@ export default function App() {
             <>
               <BeginnerStoryCard moduleId={4} />
               <ConceptSectionM4 />
+              <GuidedScenario moduleId={4} />
               <TxSimulator />
               <CalculatorSectionM4 />
               <GlossarySectionM4
@@ -545,6 +550,7 @@ export default function App() {
             <>
               <BeginnerStoryCard moduleId={5} />
               <ConceptSectionM5 />
+              <GuidedScenario moduleId={5} />
               <ScriptStackSimulator />
               <GlossarySectionM5
                 focusTerm={glossaryFocus?.moduleId === 5 ? glossaryFocus : null}
@@ -560,6 +566,7 @@ export default function App() {
             <>
               <BeginnerStoryCard moduleId={6} />
               <ConceptSectionM6 />
+              <GuidedScenario moduleId={6} />
               <SignatureSimulator />
               <CalculatorSectionM6 />
               <GlossarySectionM6
@@ -576,6 +583,7 @@ export default function App() {
             <>
               <BeginnerStoryCard moduleId={7} />
               <ConceptSectionM7 />
+              <GuidedScenario moduleId={7} />
               <SegwitTaprootSimulator />
               <CalculatorSectionM7 />
               <GlossarySectionM7
