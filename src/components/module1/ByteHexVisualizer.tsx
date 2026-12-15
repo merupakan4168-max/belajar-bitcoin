@@ -199,7 +199,7 @@ export function ByteHexVisualizer() {
                               : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100'
                           }`}
                         >
-                          <div className="flex items-center justify-between">
+                          <div className="flex flex-wrap items-center justify-between gap-1">
                             <span className="text-[10px] text-slate-500">Desimal {b.decimal}</span>
                             <span className="font-mono text-sm font-bold text-amber-900">
                               0x{b.hex}

@@ -206,7 +206,7 @@ export function GlobalGlossarySearch({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-slate-950/55 p-3 backdrop-blur-[2px] sm:p-6 sm:pt-[8vh]"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-slate-950/55 p-2.5 backdrop-blur-[2px] sm:p-6 sm:pt-[8vh]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -216,9 +216,9 @@ export function GlobalGlossarySearch({
         role="dialog"
         aria-modal="true"
         aria-label="Pencarian glosarium global"
-        className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[88dvh]"
       >
-        <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5">
+        <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 px-3.5 py-3 sm:px-5 sm:py-3.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
             <BookMarked className="h-4.5 w-4.5" aria-hidden="true" />
           </div>
@@ -233,14 +233,14 @@ export function GlobalGlossarySearch({
             type="button"
             onClick={onClose}
             aria-label="Tutup pencarian glosarium"
-            className="min-h-[38px] inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="min-h-[40px] sm:min-h-[38px] inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Tutup</span>
           </button>
         </div>
 
-        <div className="shrink-0 space-y-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+        <div className="shrink-0 space-y-3 border-b border-slate-200 px-3.5 py-3 sm:px-5">
           <div className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -274,7 +274,7 @@ export function GlobalGlossarySearch({
             <button
               type="button"
               onClick={() => setModuleFilter('all')}
-              className={`min-h-[32px] shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold cursor-pointer ${
+              className={`min-h-[36px] sm:min-h-[32px] shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold cursor-pointer ${
                 moduleFilter === 'all'
                   ? 'border-amber-700 bg-amber-700 text-white'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -287,7 +287,7 @@ export function GlobalGlossarySearch({
                 key={filter.id}
                 type="button"
                 onClick={() => setModuleFilter(filter.id)}
-                className={`min-h-[32px] shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold cursor-pointer ${
+                className={`min-h-[36px] sm:min-h-[32px] shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold cursor-pointer ${
                   moduleFilter === filter.id
                     ? 'border-amber-700 bg-amber-700 text-white'
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -371,7 +371,7 @@ export function GlobalGlossarySearch({
             <strong className="font-semibold text-slate-800">{results.length}</strong> istilah
             ditemukan
           </span>
-          <span className="flex flex-wrap items-center gap-2.5">
+          <span className="hidden sm:flex flex-wrap items-center gap-2.5">
             <span>↑↓ pilih</span>
             <span className="inline-flex items-center gap-1">
               <CornerDownLeft className="h-3 w-3" aria-hidden="true" /> buka di modul

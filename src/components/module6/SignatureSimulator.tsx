@@ -328,10 +328,10 @@ export function SignatureSimulator() {
         {activeTab === 'sign-compare' && (
           <div className="space-y-6">
             {/* Controls Card */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="lg:col-span-6 space-y-2">
-                  <div className="flex items-center justify-between">
+                <div className="min-w-0 lg:col-span-6 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <label
                       htmlFor="m6-privkey"
                       className="text-xs font-semibold text-slate-900"

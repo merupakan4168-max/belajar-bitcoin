@@ -150,7 +150,7 @@ export function HashFlowAnimation({
       </div>
 
       {/* Stage Stepper Pills */}
-      <div className="grid grid-cols-5 gap-1.5">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5">
         {([0, 1, 2, 3, 4] as StageStep[]).map((idx) => (
           <button
             key={idx}
@@ -159,7 +159,7 @@ export function HashFlowAnimation({
               setIsPlaying(false);
               setStage(idx);
             }}
-            className={`rounded-lg border px-2 py-2 text-center text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`min-h-[38px] shrink-0 rounded-lg border px-3 py-2 text-center text-[11px] font-medium transition-colors cursor-pointer sm:px-2 ${
               stage === idx
                 ? 'border-amber-700 bg-amber-50 text-amber-900 font-semibold'
                 : stage > idx
@@ -173,7 +173,7 @@ export function HashFlowAnimation({
       </div>
 
       {/* Active Stage Canvas */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 min-h-[250px] flex flex-col justify-between space-y-4">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:p-5 min-h-[250px] flex flex-col justify-between space-y-4">
         <div>
           <div className="text-sm font-bold text-slate-900">{STAGE_TITLES[stage].title}</div>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -324,7 +324,7 @@ export function HashFlowAnimation({
               className="space-y-3"
             >
               <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <span className="font-semibold text-slate-900">
                     Perbandingan 32 Byte Hasil SHA-256 (Input A vs Input B)
                   </span>

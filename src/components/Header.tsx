@@ -18,7 +18,7 @@ const MOBILE_ANCHORS = [
 export function Header({ onJumpToSimulator, onOpenGlossarySearch }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
         <a
           href="#kurikulum"
           className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap"
@@ -28,7 +28,7 @@ export function Header({ onJumpToSimulator, onOpenGlossarySearch }: HeaderProps)
 
         <nav
           aria-label="Navigasi utama"
-          className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600"
+          className="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium text-slate-600"
         >
           <a
             href="#kurikulum"
@@ -47,6 +47,12 @@ export function Header({ onJumpToSimulator, onOpenGlossarySearch }: HeaderProps)
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             Simulasi
+          </a>
+          <a
+            href="#kalkulator"
+            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Hitung
           </a>
           <a
             href="#glosarium"

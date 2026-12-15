@@ -118,10 +118,10 @@ export function ConceptSectionM6() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900">
                 ECDSA (Legacy &amp; SegWit v0)
               </h3>
               <span className="font-mono text-xs font-semibold text-slate-600">
@@ -134,7 +134,7 @@ export function ConceptSectionM6() {
               satu tanda tangan saja), lalu mengambil koordinat <code className="font-mono">r = R.x mod n</code>{' '}
               dan menyelesaikan persamaan:
             </p>
-            <div className="rounded-lg border border-slate-200 bg-slate-900 px-4 py-3 font-mono text-xs text-slate-100">
+            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 px-3.5 py-3 font-mono text-[11px] sm:px-4 sm:text-xs text-slate-100 [overflow-wrap:anywhere]">
               s = k⁻¹ · (z + r · d) mod n
             </div>
             <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed">
@@ -158,9 +158,9 @@ export function ConceptSectionM6() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-amber-200 bg-amber-50/20 p-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900">
+          <div className="min-w-0 rounded-xl border border-amber-200 bg-amber-50/20 p-4 sm:p-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900">
                 Schnorr BIP 340 (Taproot v1)
               </h3>
               <span className="font-mono text-xs font-semibold text-amber-900">
@@ -172,7 +172,7 @@ export function ConceptSectionM6() {
               <em>x-only pubkey</em> yang memaksa koordinat <code className="font-mono">y</code>{' '}
               selalu genap) dan menghitung persamaan penjumlahan linear murni:
             </p>
-            <div className="rounded-lg border border-slate-200 bg-slate-900 px-4 py-3 font-mono text-xs text-amber-200">
+            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 px-3.5 py-3 font-mono text-[11px] sm:px-4 sm:text-xs text-amber-200 [overflow-wrap:anywhere]">
               e = H_tagged(&quot;BIP0340/challenge&quot;, R.x || P.x || m) mod n
               <br />s = (k + e · d) mod n &rarr; Verifikasi: s·G == R + e·P
             </div>

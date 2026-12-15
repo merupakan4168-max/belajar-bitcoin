@@ -4,16 +4,16 @@ export function ConceptSectionM7() {
   return (
     <section id="penjelasan" className="mx-auto max-w-6xl px-4 py-10 space-y-10 sm:px-6 sm:py-12">
       {/* Bagian 1: SegWit dan malleability */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8">
         <div className="text-xs font-medium text-amber-800">
           01. SegWit (BIP 141): Memindahkan Saksi Keluar dari TXID
         </div>
-        <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
           Mengapa Tanda Tangan Bisa Diubah Tanpa Mengubah Arti Transaksi, dan Bagaimana SegWit
           Menutup Celah Itu
         </h2>
 
-        <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7 space-y-4 text-[15px] leading-relaxed text-slate-700">
             <p>
               Sebelum tahun 2017, bukti kepemilikan koin ditaruh di{' '}
@@ -68,9 +68,9 @@ export function ConceptSectionM7() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between space-y-3">
+          <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 flex flex-col justify-between space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-              <Layers3 className="h-4 w-4 text-amber-800" aria-hidden="true" />
+              <Layers3 className="h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
               <span>Weight Unit: byte witness harga 1 WU, byte lain 4 WU</span>
             </div>
 
@@ -79,7 +79,7 @@ export function ConceptSectionM7() {
                 BIP 141 mengganti batas blok 1 MB dengan{' '}
                 <strong>4.000.000 Weight Unit (WU)</strong>. Rumusnya:
               </p>
-              <div className="rounded-lg border border-slate-200 bg-slate-900 px-3 py-3 font-mono text-[11px] leading-relaxed text-slate-100">
+              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 px-3 py-3 font-mono text-[11px] leading-relaxed text-slate-100 [overflow-wrap:anywhere]">
                 weight = baseBytes × 3 + totalBytes
                 <br />
                 vByte = ceil(weight / 4)
@@ -108,7 +108,7 @@ export function ConceptSectionM7() {
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>02. Taproot (BIP 341): Satu Alamat, Banyak Jalan Keluar</span>
           </div>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Kunci Tunggal di Depan, Pohon MAST di Belakang
           </h2>
           <p className="mt-1 text-sm text-slate-600">
@@ -118,10 +118,10 @@ export function ConceptSectionM7() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900">Jalur Kunci (Key-Path)</h3>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900">Jalur Kunci (Key-Path)</h3>
               <span className="font-mono text-xs font-semibold text-slate-600">1 item · 64 byte</span>
             </div>
             <p className="text-xs leading-relaxed text-slate-700">
@@ -129,7 +129,7 @@ export function ConceptSectionM7() {
               <code className="font-mono">Q = P + t·G</code> ditandatangani langsung dengan Schnorr.
               Di rantai hanya terlihat satu tanda tangan 64 byte.
             </p>
-            <div className="rounded-lg border border-slate-200 bg-slate-900 px-4 py-3 font-mono text-xs text-slate-100">
+            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 px-3.5 py-3 font-mono text-[11px] sm:px-4 sm:text-xs text-slate-100 [overflow-wrap:anywhere]">
               t = taggedHash(&quot;TapTweak&quot;, P || merkleRoot)
               <br />
               Q = P + t·G
@@ -143,9 +143,9 @@ export function ConceptSectionM7() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900">Jalur Script (Script-Path / MAST)</h3>
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900">Jalur Script (Script-Path / MAST)</h3>
               <span className="font-mono text-xs font-semibold text-slate-600">3 item witness</span>
             </div>
             <p className="text-xs leading-relaxed text-slate-700">
@@ -154,7 +154,7 @@ export function ConceptSectionM7() {
               <strong>control block</strong> berisi paritas kunci output, kunci internal, dan jalur
               saudara Merkle.
             </p>
-            <div className="rounded-lg border border-slate-200 bg-slate-900 px-4 py-3 font-mono text-xs text-slate-100">
+            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 px-3.5 py-3 font-mono text-[11px] sm:px-4 sm:text-xs text-slate-100 [overflow-wrap:anywhere]">
               TapLeaf = taggedHash(&quot;TapLeaf&quot;, 0xc0 || script)
               <br />
               TapBranch = taggedHash(&quot;TapBranch&quot;, sorted(A,B))

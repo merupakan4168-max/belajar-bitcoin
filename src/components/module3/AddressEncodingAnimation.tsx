@@ -200,7 +200,7 @@ export function AddressEncodingAnimation({ bundle }: AddressEncodingAnimationPro
       </div>
 
       {/* Step selector */}
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {([0, 1, 2, 3] as StepIdx[]).map((idx) => (
           <button
             key={idx}
@@ -209,7 +209,7 @@ export function AddressEncodingAnimation({ bundle }: AddressEncodingAnimationPro
               setIsPlaying(false);
               setStep(idx);
             }}
-            className={`rounded-lg border px-2 py-2 text-center text-[11px] font-medium cursor-pointer ${
+            className={`min-h-[38px] rounded-lg border px-2 py-2 text-center text-[11px] font-medium cursor-pointer ${
               step === idx
                 ? 'border-amber-700 bg-amber-50 text-amber-900 font-semibold'
                 : step > idx
@@ -223,7 +223,7 @@ export function AddressEncodingAnimation({ bundle }: AddressEncodingAnimationPro
       </div>
 
       {/* Animated Stage */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 min-h-[235px] flex flex-col justify-between space-y-4">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:p-5 min-h-[235px] flex flex-col justify-between space-y-4">
         <div>
           <div className="text-sm font-bold text-slate-900">{titles[step].title}</div>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">{titles[step].desc}</p>

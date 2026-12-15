@@ -132,7 +132,7 @@ export function UtxoFlowAnimation({ parsed, knownTotalInputSat }: UtxoFlowAnimat
       </div>
 
       {/* Stepper */}
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {([0, 1, 2, 3] as StageIdx[]).map((idx) => (
           <button
             key={idx}
@@ -141,7 +141,7 @@ export function UtxoFlowAnimation({ parsed, knownTotalInputSat }: UtxoFlowAnimat
               setIsPlaying(false);
               setStage(idx);
             }}
-            className={`rounded-lg border px-2 py-2 text-center text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`min-h-[38px] rounded-lg border px-2 py-2 text-center text-[11px] font-medium transition-colors cursor-pointer ${
               stage === idx
                 ? 'border-amber-700 bg-amber-50 text-amber-900 font-semibold'
                 : stage > idx
@@ -155,7 +155,7 @@ export function UtxoFlowAnimation({ parsed, knownTotalInputSat }: UtxoFlowAnimat
       </div>
 
       {/* Stage Canvas */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 min-h-[250px] flex flex-col justify-between space-y-4">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:p-5 min-h-[250px] flex flex-col justify-between space-y-4">
         <div>
           <div className="text-sm font-bold text-slate-900">{titles[stage].title}</div>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">{titles[stage].desc}</p>
@@ -180,7 +180,7 @@ export function UtxoFlowAnimation({ parsed, knownTotalInputSat }: UtxoFlowAnimat
                   transition={{ delay: idx * 0.08 }}
                   className="rounded-lg border border-amber-300 bg-white p-3.5 space-y-1.5"
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold text-amber-900">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold text-amber-900">
                     <span>Input #{inp.index} (Spent)</span>
                     <span className="font-mono text-[11px] text-slate-500">
                       vout #{inp.isCoinbase ? 'null' : inp.voutIndex}
@@ -217,7 +217,7 @@ export function UtxoFlowAnimation({ parsed, knownTotalInputSat }: UtxoFlowAnimat
                   transition={{ delay: idx * 0.1 }}
                   className="rounded-lg border border-emerald-300 bg-white p-3.5 space-y-1.5"
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold text-emerald-900">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold text-emerald-900">
                     <span>Output #{out.index} (UTXO Baru)</span>
                     <span className="font-mono text-xs">{out.valueBtc}</span>
                   </div>
