@@ -274,7 +274,7 @@ export function GlossarySectionM6({ focusTerm }: GlossarySectionM6Props) {
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200 px-4 py-3 sm:px-6 sm:py-3.5 bg-slate-50/70 rounded-b-2xl">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-3 py-3 sm:px-6 sm:py-3.5 bg-slate-50/70 rounded-b-2xl">
               <button
                 type="button"
                 onClick={() =>
@@ -282,7 +282,7 @@ export function GlossarySectionM6({ focusTerm }: GlossarySectionM6Props) {
                     (selectedIndex - 1 + MODULE6_GLOSSARY.length) % MODULE6_GLOSSARY.length
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer sm:px-3"
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sebelumnya</span>
@@ -297,7 +297,7 @@ export function GlossarySectionM6({ focusTerm }: GlossarySectionM6Props) {
               <button
                 type="button"
                 onClick={() => setSelectedIndex((selectedIndex + 1) % MODULE6_GLOSSARY.length)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer sm:px-3"
               >
                 <span>Berikutnya</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

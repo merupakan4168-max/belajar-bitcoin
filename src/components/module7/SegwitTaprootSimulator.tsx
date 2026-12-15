@@ -399,7 +399,7 @@ export function SegwitTaprootSimulator() {
                     <div className="rounded-lg bg-slate-950 p-3 break-all font-mono text-slate-400">
                       scriptPubKey = {scriptPath.outputScriptHex}
                     </div>
-                    <div className="rounded-lg bg-slate-950 p-3 font-mono text-slate-300">
+                    <div className="rounded-lg bg-slate-950 p-3 break-all font-mono text-slate-300">
                       tweak = {scriptPath.tweakHex}
                       <br />
                       Q = {scriptPath.tweakedPubkeyXOnlyHex}
@@ -524,7 +524,7 @@ export function SegwitTaprootSimulator() {
               )}
             </div>
 
-            <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 font-mono text-[11px] text-slate-300">
+            <div className="break-all rounded-xl border border-slate-700 bg-slate-900 p-4 font-mono text-[11px] text-slate-300">
               demoSchnorrSig ={' '}
               {bytesToHex(sha256(utf8ToBytes('taproot-demo-sig-a')))}
               {bytesToHex(sha256(utf8ToBytes('taproot-demo-sig-b')))}
