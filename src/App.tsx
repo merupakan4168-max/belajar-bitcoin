@@ -23,6 +23,7 @@ import { CodeComparisonM3 } from './components/module3/CodeComparisonM3';
 import { QuizSectionM3 } from './components/module3/QuizSectionM3';
 import { ConceptSectionM4 } from './components/module4/ConceptSectionM4';
 import { TxSimulator } from './components/module4/TxSimulator';
+import { CalculatorSectionM4 } from './components/module4/CalculatorSectionM4';
 import { GlossarySectionM4 } from './components/module4/GlossarySectionM4';
 import { CodeComparisonM4 } from './components/module4/CodeComparisonM4';
 import { QuizSectionM4 } from './components/module4/QuizSectionM4';
@@ -38,6 +39,7 @@ import { CodeComparisonM6 } from './components/module6/CodeComparisonM6';
 import { QuizSectionM6 } from './components/module6/QuizSectionM6';
 import { ConceptSectionM7 } from './components/module7/ConceptSectionM7';
 import { SegwitTaprootSimulator } from './components/module7/SegwitTaprootSimulator';
+import { CalculatorSectionM7 } from './components/module7/CalculatorSectionM7';
 import { GlossarySectionM7 } from './components/module7/GlossarySectionM7';
 import { CodeComparisonM7 } from './components/module7/CodeComparisonM7';
 import { QuizSectionM7 } from './components/module7/QuizSectionM7';
@@ -338,6 +340,7 @@ export default function App() {
             <>
               <ConceptSectionM4 />
               <TxSimulator />
+              <CalculatorSectionM4 />
               <GlossarySectionM4
                 focusTerm={glossaryFocus?.moduleId === 4 ? glossaryFocus : null}
               />
@@ -377,6 +380,7 @@ export default function App() {
             <>
               <ConceptSectionM7 />
               <SegwitTaprootSimulator />
+              <CalculatorSectionM7 />
               <GlossarySectionM7
                 focusTerm={glossaryFocus?.moduleId === 7 ? glossaryFocus : null}
               />

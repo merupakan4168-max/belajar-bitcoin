@@ -9,6 +9,7 @@ const MOBILE_ANCHORS = [
   { href: '#kurikulum', label: 'Kurikulum' },
   { href: '#penjelasan', label: 'Penjelasan' },
   { href: '#simulasi', label: 'Simulasi' },
+  { href: '#kalkulator', label: 'Hitung' },
   { href: '#glosarium', label: 'Glosarium' },
   { href: '#kode', label: 'Kode Asli' },
   { href: '#kuis', label: 'Kuis' },

@@ -534,6 +534,14 @@ export function SegwitTaprootSimulator() {
           </div>
         )}
       </div>
+      <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+        <a
+          href="#kalkulator"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
+        >
+          Buka lembar hitung: weight, vByte, dan pohon Taproot →
+        </a>
+      </div>
     </section>
   );
 }
