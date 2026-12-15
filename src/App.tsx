@@ -13,11 +13,13 @@ import { CodeComparison } from './components/module1/CodeComparison';
 import { QuizSection } from './components/module1/QuizSection';
 import { ConceptSectionM2 } from './components/module2/ConceptSectionM2';
 import { KeyCurveSimulator } from './components/module2/KeyCurveSimulator';
+import { CalculatorSectionM2 } from './components/module2/CalculatorSectionM2';
 import { GlossarySectionM2 } from './components/module2/GlossarySectionM2';
 import { CodeComparisonM2 } from './components/module2/CodeComparisonM2';
 import { QuizSectionM2 } from './components/module2/QuizSectionM2';
 import { ConceptSectionM3 } from './components/module3/ConceptSectionM3';
 import { AddressSimulator } from './components/module3/AddressSimulator';
+import { CalculatorSectionM3 } from './components/module3/CalculatorSectionM3';
 import { GlossarySectionM3 } from './components/module3/GlossarySectionM3';
 import { CodeComparisonM3 } from './components/module3/CodeComparisonM3';
 import { QuizSectionM3 } from './components/module3/QuizSectionM3';
@@ -314,6 +316,7 @@ export default function App() {
             <>
               <ConceptSectionM2 />
               <KeyCurveSimulator />
+              <CalculatorSectionM2 />
               <GlossarySectionM2
                 focusTerm={glossaryFocus?.moduleId === 2 ? glossaryFocus : null}
               />
@@ -327,6 +330,7 @@ export default function App() {
             <>
               <ConceptSectionM3 />
               <AddressSimulator />
+              <CalculatorSectionM3 />
               <GlossarySectionM3
                 focusTerm={glossaryFocus?.moduleId === 3 ? glossaryFocus : null}
               />
