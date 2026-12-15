@@ -76,8 +76,8 @@ export function CurveJumpAnimation() {
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-      <div className="lg:col-span-7">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="min-w-0 lg:col-span-7">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
           <svg
             viewBox="0 0 380 380"
             className="w-full max-w-[420px] mx-auto block"
@@ -230,24 +230,24 @@ export function CurveJumpAnimation() {
       </div>
 
       {/* Controls & Math Readout */}
-      <div className="lg:col-span-5 space-y-4">
+      <div className="min-w-0 lg:col-span-5 space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Animasi Lompatan Kurva: y² = x³ + 7 (mod 17)
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             Setiap penambahan <code className="font-mono">+1G</code> menarik garis antara titik
-            saat ini dan titik awal <strong className="text-sky-800">G</strong> (biru), memotong
+            saat ini dan titik awal <strong className="text-sky-800 dark:text-sky-300">G</strong> (biru), memotong
             titik antara (lingkaran biru), lalu memantulkannya melewati garis tengah{' '}
             <code className="font-mono">y = 8,5</code> ke titik hasil (oranye).
           </p>
         </div>
 
         {/* Playback Controls */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="toy-k-slider" className="min-w-0 text-xs font-semibold text-slate-800">
-              Lompatan k = <span className="font-mono text-amber-800">{toyK}</span> /{' '}
+            <label htmlFor="toy-k-slider" className="min-w-0 text-xs font-semibold text-slate-800 dark:text-slate-200">
+              Lompatan k = <span className="font-mono text-amber-800 dark:text-amber-300">{toyK}</span> /{' '}
               {TOY_SUBGROUP.length}
             </label>
             <div className="flex items-center gap-1">
@@ -258,7 +258,7 @@ export function CurveJumpAnimation() {
                   setIsPlaying(false);
                   setToyK(1);
                 }}
-                className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -269,7 +269,7 @@ export function CurveJumpAnimation() {
                   setIsPlaying(false);
                   setToyK((k) => Math.max(1, k - 1));
                 }}
-                className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <SkipBack className="h-3.5 w-3.5" />
               </button>
@@ -300,7 +300,7 @@ export function CurveJumpAnimation() {
                   setIsPlaying(false);
                   setToyK((k) => Math.min(TOY_SUBGROUP.length, k + 1));
                 }}
-                className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <SkipForward className="h-3.5 w-3.5" />
               </button>
@@ -322,13 +322,13 @@ export function CurveJumpAnimation() {
         </div>
 
         {/* Exact Math State Card */}
-        <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 text-xs leading-relaxed text-slate-700 space-y-2">
-          <div className="font-semibold text-amber-950">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/30 p-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300 space-y-2">
+          <div className="font-semibold text-amber-950 dark:text-amber-100">
             Posisi {toyK} × G = ({currentPt.x}, {currentPt.y})
           </div>
-          <p className="font-mono text-[11px] text-slate-700">{stepMath.label}</p>
+          <p className="font-mono text-[11px] text-slate-700 dark:text-slate-300">{stepMath.label}</p>
           {prevPt && (
-            <div className="pt-1 border-t border-amber-200/70 text-[11px] font-mono text-slate-600">
+            <div className="pt-1 border-t border-amber-200/70 text-[11px] font-mono text-slate-600 dark:text-slate-400">
               Kemiringan m ≡ {stepMath.slope} (mod 17) · Titik sebelum pantul: ({currentPt.x},{' '}
               {stepMath.negY}) → Pantul (17 - {stepMath.negY}) = {currentPt.y}
             </div>

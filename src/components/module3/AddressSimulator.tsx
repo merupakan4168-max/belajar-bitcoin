@@ -131,15 +131,15 @@ export function AddressSimulator() {
   };
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-white">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-8 sm:px-6 sm:py-12">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="text-xs font-medium text-amber-800">03. Simulasi Interaktif</div>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <div className="text-xs font-medium text-amber-800 dark:text-amber-300">03. Simulasi Interaktif</div>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
               Ubah Kunci Publik Menjadi 4 Jenis Alamat Bitcoin
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               Pilih contoh kunci publik di bawah (termasuk vektor uji resmi BIP 173 &amp; BIP 341)
               atau acak kunci latihan, lalu lihat bagaimana 4 alamat sekaligus dibuat dari satu kunci
               yang sama.
@@ -147,14 +147,14 @@ export function AddressSimulator() {
           </div>
 
           {/* Network Switch */}
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 self-start shrink-0">
+          <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-1 self-start shrink-0">
             <button
               type="button"
               onClick={() => setNetwork('mainnet')}
               className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 network === 'mainnet'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-slate-900 dark:bg-slate-950 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
               Mainnet (1 / 3 / bc1)
@@ -164,8 +164,8 @@ export function AddressSimulator() {
               onClick={() => setNetwork('testnet')}
               className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 network === 'testnet'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-slate-900 dark:bg-slate-950 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
               Testnet (m / 2 / tb1)
@@ -201,7 +201,7 @@ export function AddressSimulator() {
         />
 
         {/* Input & 4 Address Cards */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-6">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-5 sm:p-6 space-y-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {MODULE3_PRESETS.map((preset) => (
@@ -211,8 +211,8 @@ export function AddressSimulator() {
                   onClick={() => handleSelectPreset(preset)}
                   className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     activePresetId === preset.id
-                      ? 'border-amber-700 bg-amber-50 text-amber-900'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                      ? 'border-amber-700 bg-amber-50 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {preset.label}
@@ -223,9 +223,9 @@ export function AddressSimulator() {
             <button
               type="button"
               onClick={handleGenerateRandomPubkey}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 whitespace-nowrap shrink-0 self-start cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 self-start cursor-pointer"
             >
-              <Dices className="h-3.5 w-3.5 text-amber-800" aria-hidden="true" />
+              <Dices className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300" aria-hidden="true" />
               <span>Acak PubKey Latihan</span>
             </button>
           </div>
@@ -233,12 +233,12 @@ export function AddressSimulator() {
           <div>
             <label
               htmlFor="pubkey-addr-input"
-              className="block text-sm font-semibold text-slate-900"
+              className="block text-sm font-semibold text-slate-900 dark:text-slate-100"
             >
               Kunci Publik Terkompresi (33 byte / 66 karakter hex, awalan 02 atau 03)
             </label>
             {matchedPreset && (
-              <p className="text-xs text-slate-500 mt-0.5">{matchedPreset.shortDesc}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{matchedPreset.shortDesc}</p>
             )}
             <input
               id="pubkey-addr-input"
@@ -249,16 +249,16 @@ export function AddressSimulator() {
                 setPubkeyHex(e.target.value);
               }}
               spellCheck={false}
-              className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-xs sm:text-sm text-slate-900 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
+              className="mt-2 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
             />
             {!derived.valid && (
-              <div role="alert" className="mt-2 flex items-center gap-2 text-xs font-medium text-red-700">
+              <div role="alert" className="mt-2 flex items-center gap-2 text-xs font-medium text-red-700 dark:text-red-400">
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{derived.error}</span>
               </div>
             )}
             {matchedPreset && (
-              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 {matchedPreset.explanation}
               </p>
             )}
@@ -275,8 +275,8 @@ export function AddressSimulator() {
                     matchedPreset.expectedTaprootMain === derived.p2tr.bech32m.address)) ||
                   (network === 'testnet' &&
                     matchedPreset.expectedSegwitTest === derived.p2wpkh.address)) && (
-                  <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs font-semibold text-emerald-900">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                  <div className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 px-4 py-2.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                     <span>
                       Alamat yang dihasilkan cocok 100% dengan vektor uji resmi{' '}
                       {matchedPreset.id === 'bip341-taproot' ? 'BIP 341 & BIP 350' : 'BIP 173 & Puzzle #1'}.
@@ -286,28 +286,28 @@ export function AddressSimulator() {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* 1. Legacy P2PKH */}
-                <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-900">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       1. Legacy (P2PKH · Base58Check)
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy('p2pkh', derived.p2pkh.address)}
-                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
                     >
                       {copiedKey === 'p2pkh' ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
                       <span>{copiedKey === 'p2pkh' ? 'Tersalin' : 'Salin'}</span>
                     </button>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs break-all text-slate-900 font-semibold">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 font-mono text-xs break-all text-slate-900 dark:text-slate-100 font-semibold">
                     {derived.p2pkh.address}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                     <span>Prefix: 0x{derived.p2pkh.versionByteHex} · Checksum: 4 byte</span>
                     <button
                       type="button"
@@ -315,7 +315,7 @@ export function AddressSimulator() {
                         setCheckAddressInput(derived.p2pkh.address);
                         setActiveTab('typo-check');
                       }}
-                      className="text-amber-800 font-medium hover:underline cursor-pointer"
+                      className="text-amber-800 dark:text-amber-300 font-medium hover:underline cursor-pointer"
                     >
                       Uji typo
                     </button>
@@ -323,9 +323,9 @@ export function AddressSimulator() {
                 </div>
 
                 {/* 2. Nested SegWit P2SH */}
-                <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-900">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       2. P2SH-P2WPKH (Nested SegWit · Base58Check)
                     </span>
                     <button
@@ -333,20 +333,20 @@ export function AddressSimulator() {
                       onClick={() =>
                         handleCopy('p2sh', derived.p2shNestedSegwit.base58.address)
                       }
-                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
                     >
                       {copiedKey === 'p2sh' ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
                       <span>{copiedKey === 'p2sh' ? 'Tersalin' : 'Salin'}</span>
                     </button>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs break-all text-slate-900 font-semibold">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 font-mono text-xs break-all text-slate-900 dark:text-slate-100 font-semibold">
                     {derived.p2shNestedSegwit.base58.address}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                     <span>
                       Prefix: 0x{derived.p2shNestedSegwit.base58.versionByteHex} · Pembungkus SegWit
                     </span>
@@ -356,7 +356,7 @@ export function AddressSimulator() {
                         setCheckAddressInput(derived.p2shNestedSegwit.base58.address);
                         setActiveTab('typo-check');
                       }}
-                      className="text-amber-800 font-medium hover:underline cursor-pointer"
+                      className="text-amber-800 dark:text-amber-300 font-medium hover:underline cursor-pointer"
                     >
                       Uji typo
                     </button>
@@ -364,28 +364,28 @@ export function AddressSimulator() {
                 </div>
 
                 {/* 3. Native SegWit v0 */}
-                <div className="rounded-xl border border-sky-200 bg-white p-4 space-y-2">
+                <div className="rounded-xl border border-sky-200 dark:border-sky-800/70 bg-white dark:bg-slate-900 p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-sky-900">
+                    <span className="text-xs font-semibold text-sky-900 dark:text-sky-200">
                       3. Native SegWit v0 (P2WPKH · Bech32)
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy('p2wpkh', derived.p2wpkh.address)}
-                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
                     >
                       {copiedKey === 'p2wpkh' ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
                       <span>{copiedKey === 'p2wpkh' ? 'Tersalin' : 'Salin'}</span>
                     </button>
                   </div>
-                  <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 font-mono text-xs break-all text-slate-900 font-semibold">
+                  <div className="rounded-lg border border-sky-200 dark:border-sky-800/70 bg-sky-50/40 p-2.5 font-mono text-xs break-all text-slate-900 dark:text-slate-100 font-semibold">
                     {derived.p2wpkh.address}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                     <span>
                       HRP: {derived.p2wpkh.hrp} · Witness v0 · Checksum:{' '}
                       {derived.p2wpkh.checksumChars}
@@ -396,7 +396,7 @@ export function AddressSimulator() {
                         setCheckAddressInput(derived.p2wpkh.address);
                         setActiveTab('typo-check');
                       }}
-                      className="text-sky-800 font-medium hover:underline cursor-pointer"
+                      className="text-sky-800 dark:text-sky-300 font-medium hover:underline cursor-pointer"
                     >
                       Uji typo
                     </button>
@@ -404,28 +404,28 @@ export function AddressSimulator() {
                 </div>
 
                 {/* 4. Taproot v1 */}
-                <div className="rounded-xl border border-amber-200 bg-white p-4 space-y-2">
+                <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-white dark:bg-slate-900 p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-amber-900">
+                    <span className="text-xs font-semibold text-amber-900 dark:text-amber-200">
                       4. Taproot v1 (P2TR · Bech32m)
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy('p2tr', derived.p2tr.bech32m.address)}
-                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
                     >
                       {copiedKey === 'p2tr' ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
                       <span>{copiedKey === 'p2tr' ? 'Tersalin' : 'Salin'}</span>
                     </button>
                   </div>
-                  <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-2.5 font-mono text-xs break-all text-slate-900 font-semibold">
+                  <div className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/30 p-2.5 font-mono text-xs break-all text-slate-900 dark:text-slate-100 font-semibold">
                     {derived.p2tr.bech32m.address}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                     <span>
                       HRP: {derived.p2tr.bech32m.hrp} · Witness v1 · Checksum:{' '}
                       {derived.p2tr.bech32m.checksumChars}
@@ -436,7 +436,7 @@ export function AddressSimulator() {
                         setCheckAddressInput(derived.p2tr.bech32m.address);
                         setActiveTab('typo-check');
                       }}
-                      className="text-amber-800 font-medium hover:underline cursor-pointer"
+                      className="text-amber-800 dark:text-amber-300 font-medium hover:underline cursor-pointer"
                     >
                       Uji typo
                     </button>
@@ -448,9 +448,9 @@ export function AddressSimulator() {
         </div>
 
         {/* 3 Focused Experiment Tabs */}
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="border-b border-slate-200 bg-slate-50 px-4 pt-4 sm:px-5">
-            <div className="text-xs font-medium text-slate-500 mb-3">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 pt-4 sm:px-5">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
               Pilih Eksperimen Mekanisme Alamat (geser ke samping di HP):
             </div>
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible">
@@ -459,8 +459,8 @@ export function AddressSimulator() {
                 onClick={() => setActiveTab('animation')}
                 className={`rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'animation'
-                    ? 'border-slate-200 bg-white text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 1. Animasi Proses Encoding
@@ -470,8 +470,8 @@ export function AddressSimulator() {
                 onClick={() => setActiveTab('typo-check')}
                 className={`rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'typo-check'
-                    ? 'border-slate-200 bg-white text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 2. Uji Deteksi Salah Ketik (Checksum)
@@ -481,8 +481,8 @@ export function AddressSimulator() {
                 onClick={() => setActiveTab('anatomy')}
                 className={`rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'anatomy'
-                    ? 'border-slate-200 bg-white text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 3. Bedah Lapisan Pembuatan Alamat
@@ -492,8 +492,8 @@ export function AddressSimulator() {
                 onClick={() => setActiveTab('comparison')}
                 className={`rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'comparison'
-                    ? 'border-slate-200 bg-white text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 4. Tabel Perbandingan 4 Format
@@ -511,10 +511,10 @@ export function AddressSimulator() {
               <div className="space-y-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                       Bagaimana Checksum Menyelamatkan Bitcoin dari Salah Ketik?
                     </h3>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
                       Coba ubah 1 huruf saja pada alamat di bawah ini—wallet langsung mendeteksi
                       kesalahannya lewat checksum.
                     </p>
@@ -522,7 +522,7 @@ export function AddressSimulator() {
                   <button
                     type="button"
                     onClick={handleSimulateTypo}
-                    className="self-start rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="self-start rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Simulasi Salah Ketik 1 Huruf
                   </button>
@@ -534,16 +534,16 @@ export function AddressSimulator() {
                   value={checkAddressInput}
                   onChange={(e) => setCheckAddressInput(e.target.value)}
                   spellCheck={false}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-mono text-sm text-slate-900 focus:border-amber-700 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none"
                 />
 
                 {checkResult.status === 'valid' && (
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 flex items-start gap-3">
+                  <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 p-4 flex items-start gap-3">
                     <ShieldCheck
-                      className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5"
+                      className="h-5 w-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
-                    <div className="text-xs leading-relaxed text-emerald-950">
+                    <div className="text-xs leading-relaxed text-emerald-950 dark:text-emerald-100">
                       <div className="font-bold text-sm">
                         Alamat Sah ({checkResult.format})
                       </div>
@@ -553,9 +553,9 @@ export function AddressSimulator() {
                 )}
 
                 {checkResult.status === 'invalid' && (
-                  <div className="rounded-lg border border-red-200 bg-red-50/70 p-4 flex items-start gap-3">
-                    <XCircle className="h-5 w-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
-                    <div className="text-xs leading-relaxed text-red-950">
+                  <div className="rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/40 p-4 flex items-start gap-3">
+                    <XCircle className="h-5 w-5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="text-xs leading-relaxed text-red-950 dark:text-red-100">
                       <div className="font-bold text-sm">
                         Alamat Ditolak oleh Wallet!
                       </div>
@@ -571,16 +571,16 @@ export function AddressSimulator() {
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                       Isi Data Mentah di Balik Alamat Pilihan Anda
                     </h3>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
                       Pilih salah satu jenis alamat untuk melihat langkah penyusunannya dari byte
                       mentah hingga menjadi teks alamat.
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
+                  <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-1">
                     {(
                       [
                         ['p2pkh', 'Legacy'],
@@ -595,8 +595,8 @@ export function AddressSimulator() {
                         onClick={() => setAnatomyType(key)}
                         className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
                           anatomyType === key
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-slate-900 dark:bg-slate-950 text-white'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                         }`}
                       >
                         {label}
@@ -607,31 +607,31 @@ export function AddressSimulator() {
 
                 {anatomyType === 'p2pkh' && (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">1. Version Byte</div>
-                      <div className="mt-1 font-mono text-sm font-bold text-amber-800">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">1. Version Byte</div>
+                      <div className="mt-1 font-mono text-sm font-bold text-amber-800 dark:text-amber-300">
                         0x{derived.p2pkh.versionByteHex}
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         Menandakan P2PKH pada jaringan {network}.
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         2. HASH160(PubKey) · 20 Byte
                       </div>
-                      <div className="mt-1 font-mono text-xs break-all text-slate-800">
+                      <div className="mt-1 font-mono text-xs break-all text-slate-800 dark:text-slate-200">
                         {derived.p2pkh.payloadHex}
                       </div>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         3. Checksum SHA-256d (4 Byte)
                       </div>
-                      <div className="mt-1 font-mono text-sm font-bold text-emerald-800">
+                      <div className="mt-1 font-mono text-sm font-bold text-emerald-800 dark:text-emerald-300">
                         {derived.p2pkh.checksumHex}
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         Lalu ketiganya diubah ke teks Base58.
                       </p>
                     </div>
@@ -640,34 +640,34 @@ export function AddressSimulator() {
 
                 {anatomyType === 'p2sh' && (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         1. Redeem Script (22 Byte)
                       </div>
-                      <div className="mt-1 font-mono text-xs break-all text-slate-800">
-                        <span className="font-bold text-amber-800">0014</span>
+                      <div className="mt-1 font-mono text-xs break-all text-slate-800 dark:text-slate-200">
+                        <span className="font-bold text-amber-800 dark:text-amber-300">0014</span>
                         {derived.p2shNestedSegwit.redeemScriptHex.slice(4)}
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         OP_0 (00) + panjang 20 byte (14) + HASH160(pubkey).
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         2. HASH160(Redeem Script)
                       </div>
-                      <div className="mt-1 font-mono text-xs break-all text-slate-800">
+                      <div className="mt-1 font-mono text-xs break-all text-slate-800 dark:text-slate-200">
                         {derived.p2shNestedSegwit.scriptHashHex}
                       </div>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         3. Prefix 0x{derived.p2shNestedSegwit.base58.versionByteHex} + Checksum
                       </div>
-                      <div className="mt-1 font-mono text-sm font-bold text-emerald-800">
+                      <div className="mt-1 font-mono text-sm font-bold text-emerald-800 dark:text-emerald-300">
                         {derived.p2shNestedSegwit.base58.checksumHex}
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         Diubah ke Base58 menjadi awalan 3... (mainnet).
                       </p>
                     </div>
@@ -676,33 +676,33 @@ export function AddressSimulator() {
 
                 {anatomyType === 'p2wpkh' && (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         1. HRP &amp; Witness Version
                       </div>
-                      <div className="mt-1 font-mono text-sm font-bold text-sky-900">
+                      <div className="mt-1 font-mono text-sm font-bold text-sky-900 dark:text-sky-200">
                         {derived.p2wpkh.hrp}1 · v0 (q)
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         Memakai standar Bech32 (konstanta 1).
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         2. Witness Program (20 Byte → {derived.p2wpkh.fiveBitWordsCount} kata 5-bit)
                       </div>
-                      <div className="mt-1 font-mono text-xs break-all text-slate-800">
+                      <div className="mt-1 font-mono text-xs break-all text-slate-800 dark:text-slate-200">
                         {derived.p2wpkh.programHex}
                       </div>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         3. Checksum PolyMod (6 Huruf)
                       </div>
-                      <div className="mt-1 font-mono text-sm font-bold text-emerald-800">
+                      <div className="mt-1 font-mono text-sm font-bold text-emerald-800 dark:text-emerald-300">
                         {derived.p2wpkh.checksumChars}
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         Diletakkan di 6 karakter paling ujung alamat.
                       </p>
                     </div>
@@ -711,33 +711,33 @@ export function AddressSimulator() {
 
                 {anatomyType === 'p2tr' && (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         1. Internal x-only &amp; TapTweak
                       </div>
-                      <div className="mt-1 font-mono text-[11px] break-all text-slate-700">
+                      <div className="mt-1 font-mono text-[11px] break-all text-slate-700 dark:text-slate-300">
                         tweak: {derived.p2tr.tweak.tweakHex}
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         Tagged hash SHA-256(&ldquo;TapTweak&rdquo;).
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         2. Tweaked PubKey Q = P + t·G (32 Byte)
                       </div>
-                      <div className="mt-1 font-mono text-xs break-all text-amber-900">
+                      <div className="mt-1 font-mono text-xs break-all text-amber-900 dark:text-amber-200">
                         {derived.p2tr.tweak.tweakedPubkeyXOnlyHex}
                       </div>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                      <div className="text-xs font-semibold text-slate-900">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         3. Bech32m v1 · Checksum 6 Huruf
                       </div>
-                      <div className="mt-1 font-mono text-sm font-bold text-emerald-800">
+                      <div className="mt-1 font-mono text-sm font-bold text-emerald-800 dark:text-emerald-300">
                         {derived.p2tr.bech32m.checksumChars}
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         Konstanta Bech32m (0x2bc830a3), awalan bc1p...
                       </p>
                     </div>
@@ -751,7 +751,7 @@ export function AddressSimulator() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                       <th className="py-2.5 pr-4 font-semibold">Format</th>
                       <th className="py-2.5 pr-4 font-semibold">Awalan Mainnet</th>
                       <th className="py-2.5 pr-4 font-semibold">Encoding &amp; Checksum</th>
@@ -759,30 +759,30 @@ export function AddressSimulator() {
                       <th className="py-2.5 font-semibold">Catatan Praktis</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 text-slate-700">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                     <tr>
-                      <td className="py-3 pr-4 font-semibold text-slate-900">Legacy (P2PKH)</td>
+                      <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-slate-100">Legacy (P2PKH)</td>
                       <td className="py-3 pr-4 font-mono">1...</td>
                       <td className="py-3 pr-4">Base58Check (4 byte SHA-256d)</td>
                       <td className="py-3 pr-4 font-mono">20 byte</td>
                       <td className="py-3">Kompatibel di semua tempat, tetapi biaya transaksi termahal.</td>
                     </tr>
                     <tr>
-                      <td className="py-3 pr-4 font-semibold text-slate-900">Nested SegWit (P2SH)</td>
+                      <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-slate-100">Nested SegWit (P2SH)</td>
                       <td className="py-3 pr-4 font-mono">3...</td>
                       <td className="py-3 pr-4">Base58Check (4 byte SHA-256d)</td>
                       <td className="py-3 pr-4 font-mono">20 byte (script hash)</td>
                       <td className="py-3">Jembatan lama agar wallet tua bisa mengirim ke SegWit.</td>
                     </tr>
                     <tr>
-                      <td className="py-3 pr-4 font-semibold text-sky-900">Native SegWit (P2WPKH)</td>
+                      <td className="py-3 pr-4 font-semibold text-sky-900 dark:text-sky-200">Native SegWit (P2WPKH)</td>
                       <td className="py-3 pr-4 font-mono">bc1q...</td>
                       <td className="py-3 pr-4">Bech32 (BIP 173, 6 huruf)</td>
                       <td className="py-3 pr-4 font-mono">20 byte</td>
                       <td className="py-3">Standar populer saat ini: murah, huruf kecil, anti-typo kuat.</td>
                     </tr>
                     <tr>
-                      <td className="py-3 pr-4 font-semibold text-amber-900">Taproot (P2TR)</td>
+                      <td className="py-3 pr-4 font-semibold text-amber-900 dark:text-amber-200">Taproot (P2TR)</td>
                       <td className="py-3 pr-4 font-mono">bc1p...</td>
                       <td className="py-3 pr-4">Bech32m (BIP 350, 6 huruf)</td>
                       <td className="py-3 pr-4 font-mono">32 byte (tweaked key)</td>
@@ -798,7 +798,7 @@ export function AddressSimulator() {
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <a
           href="#kalkulator"
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/35 px-4 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-950/60"
         >
           Buka lembar hitung: payload, checksum, dan alamat →
         </a>

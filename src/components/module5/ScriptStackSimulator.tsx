@@ -140,18 +140,18 @@ export function ScriptStackSimulator() {
   };
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-white">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-6 sm:px-6 sm:py-12">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-amber-800">
+            <div className="flex items-center gap-2 text-xs font-medium text-amber-800 dark:text-amber-300">
               <Terminal className="h-4 w-4" aria-hidden="true" />
               <span>03. Simulator Eksekusi Stack Bitcoin Script</span>
             </div>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
               Jalankan Opcode Langkah Demi Langkah di Atas Stack
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               Pilih skenario skrip standar atau ubah langsung skripnya, lalu tekan{' '}
               <strong>Putar</strong> atau <strong>Maju 1 Langkah</strong> untuk melihat bagaimana
               setiap opcode mendorong, menyalin, meng-hash, atau mengambil data dari stack.
@@ -161,9 +161,9 @@ export function ScriptStackSimulator() {
           <button
             type="button"
             onClick={() => setShowEditor((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
           >
-            <Wrench className="h-3.5 w-3.5 text-amber-800" aria-hidden="true" />
+            <Wrench className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300" aria-hidden="true" />
             <span>{showEditor ? 'Sembunyikan Editor Kustom' : 'Edit / Tulis Skrip Kustom'}</span>
           </button>
         </div>
@@ -209,14 +209,14 @@ export function ScriptStackSimulator() {
                 onClick={() => handleSelectPreset(preset)}
                 className={`rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-slate-300 hover:bg-slate-100/70'
+                    ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 text-slate-800 dark:text-slate-200 hover:border-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/70'
                 }`}
               >
                 <div className="text-xs font-bold">{preset.label}</div>
                 <p
                   className={`mt-1 text-[11px] leading-relaxed ${
-                    isSelected ? 'text-slate-300' : 'text-slate-600'
+                    isSelected ? 'text-slate-300' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {preset.shortDesc}
@@ -228,12 +228,12 @@ export function ScriptStackSimulator() {
 
         {/* Interactive Script Editor (optional or always toggleable) */}
         {showEditor && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 space-y-4">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div>
                 <label
                   htmlFor="script-sig-input"
-                  className="block text-xs font-semibold text-amber-900"
+                  className="block text-xs font-semibold text-amber-900 dark:text-amber-200"
                 >
                   1. scriptSig / Unlocking Script (Data Pembuka dari Input)
                 </label>
@@ -247,7 +247,7 @@ export function ScriptStackSimulator() {
                     setUnlockingInput(e.target.value);
                   }}
                   spellCheck={false}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-amber-700 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none"
                   placeholder='Contoh: "satoshi" atau 3 4'
                 />
               </div>
@@ -255,7 +255,7 @@ export function ScriptStackSimulator() {
               <div>
                 <label
                   htmlFor="script-pubkey-input"
-                  className="block text-xs font-semibold text-sky-900"
+                  className="block text-xs font-semibold text-sky-900 dark:text-sky-200"
                 >
                   2. scriptPubKey / Locking Script (Syarat Pengunci di Output)
                 </label>
@@ -269,14 +269,14 @@ export function ScriptStackSimulator() {
                     setLockingInput(e.target.value);
                   }}
                   spellCheck={false}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-sky-700 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-sky-700 focus:outline-none"
                   placeholder="Contoh: OP_ADD 7 OP_NUMEQUAL"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-medium text-slate-600 mr-1">
+              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 mr-1">
                 Sisipkan ke scriptPubKey:
               </span>
               {QUICK_OPCODES.map((op) => (
@@ -284,7 +284,7 @@ export function ScriptStackSimulator() {
                   key={op}
                   type="button"
                   onClick={() => appendQuickOpcode(op)}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-[11px] text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-[11px] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   {op}
                 </button>
@@ -294,10 +294,10 @@ export function ScriptStackSimulator() {
         )}
 
         {/* Contextual Experiment Controls (Test Real Bitcoin Rules!) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-xs">
           <div className="flex flex-wrap items-center gap-3">
             {hasSigOpcode && (
-              <label className="inline-flex items-center gap-2 font-medium text-slate-800 cursor-pointer">
+              <label className="inline-flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={simulateValidSig}
@@ -305,11 +305,11 @@ export function ScriptStackSimulator() {
                     setIsPlaying(false);
                     setSimulateValidSig(e.target.checked);
                   }}
-                  className="h-4 w-4 rounded border-slate-300 text-amber-700 focus:ring-amber-700"
+                  className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-amber-700 dark:text-amber-400 focus:ring-amber-700"
                 />
                 <span>
                   Simulasi Verifikasi Tanda Tangan:{' '}
-                  <strong className={simulateValidSig ? 'text-emerald-800' : 'text-red-700'}>
+                  <strong className={simulateValidSig ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-700 dark:text-red-400'}>
                     {simulateValidSig ? 'Sah (True)' : 'Ditolak (False)'}
                   </strong>
                 </span>
@@ -318,7 +318,7 @@ export function ScriptStackSimulator() {
 
             {hasCltvOpcode && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium text-slate-700">nLockTime Transaksi:</span>
+                <span className="font-medium text-slate-700 dark:text-slate-300">nLockTime Transaksi:</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -328,8 +328,8 @@ export function ScriptStackSimulator() {
                   }}
                   className={`rounded-md border px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
                     locktime === 839999
-                      ? 'border-red-500 bg-red-50 text-red-900 font-semibold'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                      ? 'border-red-500 bg-red-50 dark:bg-red-950/35 text-red-900 dark:text-red-200 font-semibold'
+                      : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   Blok #839.999 (Belum Matang)
@@ -343,8 +343,8 @@ export function ScriptStackSimulator() {
                   }}
                   className={`rounded-md border px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
                     locktime >= 840000
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                      ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/35 text-emerald-900 dark:text-emerald-200 font-semibold'
+                      : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   Blok #840.000 (Sudah Matang)
@@ -356,7 +356,7 @@ export function ScriptStackSimulator() {
               <button
                 type="button"
                 onClick={toggleMultisigDummy}
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-800 hover:bg-slate-100 cursor-pointer"
+                className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 {/^OP_0\s+/i.test(unlockingInput.trim())
                   ? 'Uji Hapus Dummy OP_0 (Picu Error BIP 147)'
@@ -368,7 +368,7 @@ export function ScriptStackSimulator() {
               <button
                 type="button"
                 onClick={toggleHashPuzzleWrongGuess}
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-800 hover:bg-slate-100 cursor-pointer"
+                className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 {unlockingInput.trim() === '"satoshi"'
                   ? 'Uji Tebakan Salah ("budi")'
@@ -377,7 +377,7 @@ export function ScriptStackSimulator() {
             )}
 
             {!hasSigOpcode && !hasCltvOpcode && !hasMultisig && selectedPresetId !== 'hash-puzzle' && (
-              <span className="text-slate-600">
+              <span className="text-slate-600 dark:text-slate-400">
                 Tip: Klik <strong>Edit / Tulis Skrip Kustom</strong> di kanan atas untuk bereksperimen
                 bebas dengan opcode lain.
               </span>
@@ -385,7 +385,7 @@ export function ScriptStackSimulator() {
           </div>
 
           {activePreset && (
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
               {activePreset.notes}
             </span>
           )}
@@ -393,8 +393,8 @@ export function ScriptStackSimulator() {
 
         {/* Parse Error Alert */}
         {!execResult.validParse && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900">
-            <AlertTriangle className="h-4 w-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/35 p-4 text-xs text-red-900 dark:text-red-200">
+            <AlertTriangle className="h-4 w-4 text-red-700 dark:text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <div className="font-semibold">Kesalahan Penulisan Skrip</div>
               <p className="mt-0.5">{execResult.parseError}</p>
@@ -404,7 +404,7 @@ export function ScriptStackSimulator() {
 
         {/* Execution Token Tape + Playback Bar */}
         {execResult.validParse && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -432,7 +432,7 @@ export function ScriptStackSimulator() {
                     setIsPlaying(false);
                     setCurrentStepIdx((prev) => Math.max(0, prev - 1));
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Mundur</span>
@@ -445,7 +445,7 @@ export function ScriptStackSimulator() {
                     setIsPlaying(false);
                     setCurrentStepIdx((prev) => Math.min(maxStepIdx, prev + 1));
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <span>Maju 1 Langkah</span>
                   <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
@@ -458,7 +458,7 @@ export function ScriptStackSimulator() {
                     setIsPlaying(false);
                     setCurrentStepIdx(maxStepIdx);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Akhir</span>
@@ -467,27 +467,27 @@ export function ScriptStackSimulator() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset</span>
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
                 <label className="inline-flex items-center gap-1.5">
                   <span>Kecepatan:</span>
                   <select
                     value={speedMs}
                     onChange={(e) => setSpeedMs(Number(e.target.value))}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800"
+                    className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs text-slate-800 dark:text-slate-200"
                   >
                     <option value={1400}>Lambat (1,4 dtk)</option>
                     <option value={950}>Normal (0,95 dtk)</option>
                     <option value={500}>Cepat (0,5 dtk)</option>
                   </select>
                 </label>
-                <span className="font-mono font-semibold text-slate-900">
+                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
                   Langkah {safeStepIdx} / {maxStepIdx}
                 </span>
               </div>
@@ -495,7 +495,7 @@ export function ScriptStackSimulator() {
 
             {/* Token Ribbon */}
             <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
+              <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600 dark:text-slate-400">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-sm bg-amber-500 inline-block" />
                   <span>scriptSig / Unlocking ({execResult.unlockingByteLength} byte)</span>
@@ -516,8 +516,8 @@ export function ScriptStackSimulator() {
                   const isUnlocking = tok.section === 'unlocking';
 
                   let cardClass = isUnlocking
-                    ? 'border-amber-200 bg-amber-50/50 text-amber-950'
-                    : 'border-sky-200 bg-sky-50/50 text-sky-950';
+                    ? 'border-amber-200 dark:border-amber-800/70 bg-amber-50/50 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100'
+                    : 'border-sky-200 dark:border-sky-800/70 bg-sky-50/50 text-sky-950 dark:text-sky-100';
 
                   if (isErrorToken) {
                     cardClass = 'border-red-600 bg-red-600 text-white shadow-sm';
@@ -527,8 +527,8 @@ export function ScriptStackSimulator() {
                       : 'border-sky-700 bg-sky-700 text-white shadow-sm ring-2 ring-sky-300';
                   } else if (alreadyExecuted) {
                     cardClass = isUnlocking
-                      ? 'border-amber-300 bg-amber-100/70 text-amber-950'
-                      : 'border-sky-300 bg-sky-100/70 text-sky-950';
+                      ? 'border-amber-300 dark:border-amber-700 bg-amber-100/70 text-amber-950 dark:text-amber-100'
+                      : 'border-sky-300 dark:border-sky-700 bg-sky-100/70 text-sky-950 dark:text-sky-100';
                   }
 
                   const displayText =
@@ -552,7 +552,7 @@ export function ScriptStackSimulator() {
                       <span className="font-semibold">{displayText}</span>
                       <span
                         className={`ml-1.5 text-[10px] ${
-                          isCurrent ? 'text-white/80' : 'text-slate-500'
+                          isCurrent ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
                         {tok.kind === 'opcode'
@@ -568,21 +568,21 @@ export function ScriptStackSimulator() {
             {/* Live Stage: Stack Column (Left) + Step Explainer & Log (Right) */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 pt-1">
               {/* Left Column: Animated LIFO Stack */}
-              <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between min-h-[360px]">
+              <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between min-h-[360px]">
                 <div>
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                      <Layers className="h-4 w-4 text-amber-800" aria-hidden="true" />
+                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
+                      <Layers className="h-4 w-4 text-amber-800 dark:text-amber-300" aria-hidden="true" />
                       <span>Tumpukan Stack (LIFO)</span>
                     </div>
-                    <span className="font-mono text-xs text-slate-600">
+                    <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
                       {currentStep?.stackAfter.length ?? 0} elemen
                     </span>
                   </div>
 
-                  <div className="mt-4 flex flex-col gap-2 min-h-[220px] justify-end rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-3">
+                  <div className="mt-4 flex flex-col gap-2 min-h-[220px] justify-end rounded-lg border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-3">
                     {(!currentStep || currentStep.stackAfter.length === 0) && (
-                      <div className="my-auto text-center text-xs text-slate-500 py-8">
+                      <div className="my-auto text-center text-xs text-slate-500 dark:text-slate-400 py-8">
                         Stack masih kosong. Tekan <strong>Maju 1 Langkah</strong> atau{' '}
                         <strong>Putar Otomatis</strong>.
                       </div>
@@ -602,30 +602,30 @@ export function ScriptStackSimulator() {
                               transition={{ duration: 0.22 }}
                               className={`rounded-lg border p-3 ${
                                 isTop
-                                  ? 'border-amber-600 bg-amber-50/70 shadow-xs'
-                                  : 'border-slate-200 bg-white'
+                                  ? 'border-amber-600 bg-amber-50/70 dark:bg-amber-950/40 shadow-xs'
+                                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-slate-900">
+                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                                   {item.label}
                                 </span>
-                                <span className="font-mono text-[10px] font-semibold text-slate-500 shrink-0">
+                                <span className="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
                                   {isTop ? 'PUNCAK (TOP)' : `Indeks ${currentStep.stackAfter.length - 1 - revIdx}`}
                                 </span>
                               </div>
-                              <div className="mt-1 font-mono text-[11px] text-slate-600 break-all">
+                              <div className="mt-1 font-mono text-[11px] text-slate-600 dark:text-slate-400 break-all">
                                 {item.hex === ''
                                   ? '<0 byte kosong / FALSE>'
                                   : item.hex.length > 48
                                   ? `${item.hex.slice(0, 24)}…${item.hex.slice(-16)}`
                                   : item.hex}
                               </div>
-                              <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500">
+                              <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
                                 <span>{item.byteLength} byte</span>
                                 <span
                                   className={`font-mono font-semibold ${
-                                    item.isTruthy ? 'text-emerald-800' : 'text-red-700'
+                                    item.isTruthy ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-700 dark:text-red-400'
                                   }`}
                                 >
                                   CastToBool: {item.isTruthy ? 'TRUE' : 'FALSE'}
@@ -638,15 +638,15 @@ export function ScriptStackSimulator() {
                   </div>
 
                   {currentStep && currentStep.altStackAfter.length > 0 && (
-                    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                      <div className="text-[11px] font-semibold text-slate-700 mb-1.5">
+                    <div className="mt-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+                      <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                         Altstack ({currentStep.altStackAfter.length} elemen)
                       </div>
                       <div className="space-y-1">
                         {[...currentStep.altStackAfter].reverse().map((item) => (
                           <div
                             key={item.id}
-                            className="rounded border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-700"
+                            className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono text-[11px] text-slate-700 dark:text-slate-300"
                           >
                             {item.label}
                           </div>
@@ -661,19 +661,19 @@ export function ScriptStackSimulator() {
                   <div
                     className={`mt-4 rounded-lg border p-3.5 text-xs ${
                       execResult.success
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
-                        : 'border-red-300 bg-red-50 text-red-950'
+                        ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100'
+                        : 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/35 text-red-950 dark:text-red-100'
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold">
                       {execResult.success ? (
                         <>
-                          <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                           <span>SKRIP SAH · Transaksi Diizinkan Membelanjakan UTXO</span>
                         </>
                       ) : (
                         <>
-                          <XCircle className="h-4 w-4 text-red-700 shrink-0" />
+                          <XCircle className="h-4 w-4 text-red-700 dark:text-red-400 shrink-0" />
                           <span>SKRIP DITOLAK · {execResult.finalErrorCode}</span>
                         </>
                       )}
@@ -688,21 +688,21 @@ export function ScriptStackSimulator() {
               </div>
 
               {/* Right Column: Active Step Detail + Step History + Compiled Hex */}
-              <div className="lg:col-span-7 flex flex-col gap-4">
+              <div className="min-w-0 lg:col-span-7 flex flex-col gap-4">
                 {currentStep && (
                   <div
                     className={`rounded-xl border p-5 ${
                       currentStep.status === 'error'
-                        ? 'border-red-300 bg-red-50/70'
-                        : 'border-slate-200 bg-white'
+                        ? 'border-red-300 dark:border-red-700 bg-red-50/70 dark:bg-red-950/40'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-amber-800">
+                      <span className="font-mono text-xs font-semibold text-amber-800 dark:text-amber-300">
                         Langkah {currentStep.stepIndex} dari {maxStepIdx}
                       </span>
                       {currentStep.token && (
-                        <span className="font-mono text-[11px] text-slate-500">
+                        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                           {currentStep.token.section === 'unlocking'
                             ? 'scriptSig (Unlocking)'
                             : 'scriptPubKey (Locking)'}{' '}
@@ -711,18 +711,18 @@ export function ScriptStackSimulator() {
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-1 text-base font-bold text-slate-900">
+                    <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-slate-100">
                       {currentStep.actionTitle}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                       {currentStep.actionDetail}
                     </p>
                   </div>
                 )}
 
                 {/* Execution Log */}
-                <div className="rounded-xl border border-slate-200 bg-white p-4 flex-1">
-                  <div className="text-xs font-semibold text-slate-900 pb-2.5 border-b border-slate-200">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex-1">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 pb-2.5 border-b border-slate-200 dark:border-slate-800">
                     Jejak Langkah Eksekusi (Klik Langkah Mana Saja untuk Melompat)
                   </div>
                   <div className="mt-2.5 max-h-[210px] overflow-y-auto space-y-1.5 pr-1">
@@ -738,10 +738,10 @@ export function ScriptStackSimulator() {
                           }}
                           className={`flex w-full items-start justify-between gap-3 rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                             active
-                              ? 'border-slate-900 bg-slate-900 text-white'
+                              ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
                               : st.status === 'error'
-                              ? 'border-red-200 bg-red-50/70 text-red-950 hover:bg-red-100/70'
-                              : 'border-slate-200 bg-slate-50/60 text-slate-800 hover:bg-slate-100'
+                              ? 'border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/40 text-red-950 dark:text-red-100 hover:bg-red-100/70'
+                              : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                           }`}
                         >
                           <div className="flex items-start gap-2 min-w-0">
@@ -752,7 +752,7 @@ export function ScriptStackSimulator() {
                           </div>
                           <span
                             className={`font-mono text-[11px] shrink-0 ${
-                              active ? 'text-slate-300' : 'text-slate-500'
+                              active ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'
                             }`}
                           >
                             Stack: {st.stackAfter.length}
@@ -764,27 +764,27 @@ export function ScriptStackSimulator() {
                 </div>
 
                 {/* Compiled Script Bytes */}
-                <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
-                  <div className="flex items-center justify-between text-slate-900 font-semibold">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2 text-xs">
+                  <div className="flex items-center justify-between text-slate-900 dark:text-slate-100 font-semibold">
                     <span>Representasi Byte Biner di Transaksi (Hex Terkompilasi)</span>
-                    <span className="font-mono text-slate-500">
+                    <span className="font-mono text-slate-500 dark:text-slate-400">
                       Total: {execResult.unlockingByteLength + execResult.lockingByteLength} byte
                     </span>
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-2.5">
-                      <div className="text-[11px] font-semibold text-amber-900">
+                    <div className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/30 p-2.5">
+                      <div className="text-[11px] font-semibold text-amber-900 dark:text-amber-200">
                         scriptSig ({execResult.unlockingByteLength} byte)
                       </div>
-                      <div className="mt-1 font-mono text-[11px] text-slate-700 break-all">
+                      <div className="mt-1 font-mono text-[11px] text-slate-700 dark:text-slate-300 break-all">
                         {execResult.unlockingHex || '<kosong>'}
                       </div>
                     </div>
-                    <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-2.5">
-                      <div className="text-[11px] font-semibold text-sky-900">
+                    <div className="rounded-lg border border-sky-200 dark:border-sky-800/70 bg-sky-50/40 p-2.5">
+                      <div className="text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                         scriptPubKey ({execResult.lockingByteLength} byte)
                       </div>
-                      <div className="mt-1 font-mono text-[11px] text-slate-700 break-all">
+                      <div className="mt-1 font-mono text-[11px] text-slate-700 dark:text-slate-300 break-all">
                         {execResult.lockingHex || '<kosong>'}
                       </div>
                     </div>

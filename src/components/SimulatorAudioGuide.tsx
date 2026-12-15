@@ -363,7 +363,7 @@ export function SimulatorAudioGuide({
   return (
     <div className="space-y-3">
       {/* Compact Trigger Button */}
-      <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="flex min-w-0 flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <button
             type="button"
@@ -371,7 +371,7 @@ export function SimulatorAudioGuide({
             aria-expanded={isOpen}
             className={`min-h-[40px] inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-center text-xs font-semibold transition-colors whitespace-normal sm:w-auto shrink-0 cursor-pointer ${
               isPlaying || isLoadingAudio
-                ? 'bg-slate-900 text-white hover:bg-slate-800'
+                ? 'bg-slate-900 dark:bg-slate-800 text-white hover:bg-slate-800 dark:hover:bg-slate-700'
                 : 'bg-amber-700 text-white hover:bg-amber-800'
             }`}
           >
@@ -392,7 +392,7 @@ export function SimulatorAudioGuide({
               </>
             )}
           </button>
-          <span className="text-xs text-slate-700 leading-snug">
+          <span className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
             Membacakan alur simulasi yang sedang tampil di layar ({allSteps.length} langkah) dan
             membandingkannya dengan Bitcoin Core asli.
           </span>
@@ -402,7 +402,7 @@ export function SimulatorAudioGuide({
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="text-xs font-semibold text-amber-900 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-xs font-semibold text-amber-900 dark:text-amber-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             Lihat transkrip saja →
           </button>
@@ -414,7 +414,7 @@ export function SimulatorAudioGuide({
               setIsOpen(false);
             }}
             aria-label="Tutup pemandu suara"
-            className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Tutup</span>
@@ -424,26 +424,26 @@ export function SimulatorAudioGuide({
 
       {/* Expanded Step-by-Step Narration Panel */}
       {isOpen && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <div className="space-y-1">
-              <div className="text-[11px] font-mono font-semibold text-amber-800">
+              <div className="text-[11px] font-mono font-semibold text-amber-800 dark:text-amber-300">
                 Pemandu Suara &amp; Transkrip · {moduleLabel}
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <span>Sumber suara:</span>
                 <div
                   role="group"
                   aria-label="Pilih sumber suara"
-                  className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+                  className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-0.5"
                 >
                   <button
                     type="button"
                     onClick={() => handleEngineSwitch('natural')}
                     className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                       engine === 'natural'
-                        ? 'bg-white text-amber-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 shadow-2xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
                     Suara Natural (Indonesia)
@@ -453,15 +453,15 @@ export function SimulatorAudioGuide({
                     onClick={() => handleEngineSwitch('browser')}
                     className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                       engine === 'browser'
-                        ? 'bg-white text-amber-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 shadow-2xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
                     Suara Browser
                   </button>
                 </div>
                 {engine === 'browser' && (
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     {preferredBrowserVoice
                       ? hasIndonesianBrowserVoice
                         ? `(${preferredBrowserVoice.name})`
@@ -478,7 +478,7 @@ export function SimulatorAudioGuide({
                 disabled={safeActiveIdx <= 0}
                 onClick={() => playFromIndex(safeActiveIdx - 1, rate)}
                 aria-label="Langkah sebelumnya"
-                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -517,7 +517,7 @@ export function SimulatorAudioGuide({
                   type="button"
                   onClick={stopAllPlayback}
                   aria-label="Hentikan suara"
-                  className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <Square className="h-3.5 w-3.5" />
                 </button>
@@ -528,7 +528,7 @@ export function SimulatorAudioGuide({
                 disabled={safeActiveIdx >= allSteps.length - 1}
                 onClick={() => playFromIndex(safeActiveIdx + 1, rate)}
                 aria-label="Langkah berikutnya"
-                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -543,7 +543,7 @@ export function SimulatorAudioGuide({
                     playBrowserFromIndex(safeActiveIdx, nextRate);
                   }
                 }}
-                className="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-800"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs text-slate-800 dark:text-slate-200"
               >
                 <option value={0.85}>0,85x Lambat</option>
                 <option value={1.0}>1,0x Normal</option>
@@ -555,10 +555,13 @@ export function SimulatorAudioGuide({
           {errorMsg && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/35 px-3.5 py-2.5 text-xs text-rose-900 dark:text-rose-200"
             >
               <div className="flex items-start gap-2">
-                <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle
+                  className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>{errorMsg}</span>
               </div>
               {engine === 'natural' && speechSupported && (
@@ -592,21 +595,24 @@ export function SimulatorAudioGuide({
                   className={`w-full rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                     isActive
                       ? isComparison
-                        ? 'border-sky-600 bg-sky-50/70'
-                        : 'border-amber-600 bg-amber-50/70'
-                      : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100/70'
+                        ? 'border-sky-600 dark:border-sky-500 bg-sky-50/70 dark:bg-sky-950/35'
+                        : 'border-amber-600 dark:border-amber-500 bg-amber-50/70 dark:bg-amber-950/35'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
                       {isComparison ? (
-                        <GitCompare className="h-3.5 w-3.5 text-sky-700 shrink-0" aria-hidden="true" />
+                        <GitCompare
+                          className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400 shrink-0"
+                          aria-hidden="true"
+                        />
                       ) : (
                         <span
                           className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] ${
                             isActive
                               ? 'bg-amber-700 text-white'
-                              : 'bg-slate-200 text-slate-700'
+                              : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           {idx + 1}
@@ -614,7 +620,7 @@ export function SimulatorAudioGuide({
                       )}
                       <span>{step.title}</span>
                     </div>
-                    <span className="text-[11px] font-medium text-amber-800 shrink-0">
+                    <span className="text-[11px] font-medium text-amber-800 dark:text-amber-300 shrink-0">
                       {isActive && isLoadingAudio
                         ? 'Menyiapkan...'
                         : isActive && isPlaying
@@ -622,7 +628,7 @@ export function SimulatorAudioGuide({
                         : 'Klik untuk dengar'}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                     {step.spokenText}
                   </p>
                 </button>
