@@ -168,7 +168,7 @@ export function SegwitTaprootSimulator() {
   const activeMode = MODES.find((m) => m.id === mode)!;
 
   return (
-    <section id="simulator" className="border-y border-slate-200 bg-slate-950">
+    <section id="simulasi" className="border-y border-slate-200 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-xs font-medium text-amber-300">
           03. Simulator Interaktif (Data Byte Transaksi Riil)
