@@ -80,8 +80,8 @@ export function CodeComparisonM7() {
                 KODE ASLI ({activeExample.languageNote})
               </span>
             </div>
-            <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
-              <code>{activeExample.originalCode}</code>
+            <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-[10px] sm:text-xs leading-relaxed text-slate-100 break-all sm:break-normal">
+              <code className="whitespace-pre-wrap">{activeExample.originalCode}</code>
             </pre>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-600">{activeExample.originalSummary}</p>
@@ -94,8 +94,8 @@ export function CodeComparisonM7() {
                 VERSI EDUKATIF (TypeScript · src/crypto/segwitTaproot.ts)
               </span>
             </div>
-            <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-white p-4 font-mono text-xs leading-relaxed text-slate-800">
-              <code>{activeExample.simplifiedCode}</code>
+            <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-white p-4 font-mono text-[10px] sm:text-xs leading-relaxed text-slate-800 break-all sm:break-normal">
+              <code className="whitespace-pre-wrap">{activeExample.simplifiedCode}</code>
             </pre>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-600">{activeExample.simplifiedSummary}</p>
