@@ -166,8 +166,8 @@ export function QuizSectionM6({ savedAnswers, onSaveAnswers }: QuizSectionM6Prop
                 <span>Ulangi Kuis</span>
               </button>
               <span className="text-sm text-slate-600">
-                Siap melanjutkan ke Modul 7 (SegWit dan Taproot MAST)? Ketik{' '}
-                <strong className="font-mono text-slate-900">&quot;lanjut&quot;</strong> di chat.
+                Modul 7 (SegWit dan Taproot MAST) sudah tersedia — pilih di peta modul di atas
+                untuk melanjutkan.
               </span>
             </div>
           )}

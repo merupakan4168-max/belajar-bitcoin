@@ -36,6 +36,11 @@ import { SignatureSimulator } from './components/module6/SignatureSimulator';
 import { GlossarySectionM6 } from './components/module6/GlossarySectionM6';
 import { CodeComparisonM6 } from './components/module6/CodeComparisonM6';
 import { QuizSectionM6 } from './components/module6/QuizSectionM6';
+import { ConceptSectionM7 } from './components/module7/ConceptSectionM7';
+import { SegwitTaprootSimulator } from './components/module7/SegwitTaprootSimulator';
+import { GlossarySectionM7 } from './components/module7/GlossarySectionM7';
+import { CodeComparisonM7 } from './components/module7/CodeComparisonM7';
+import { QuizSectionM7 } from './components/module7/QuizSectionM7';
 import { CURRICULUM_MODULES } from './data/curriculum';
 import { MODULE1_QUIZ } from './data/module1Content';
 import { MODULE2_QUIZ } from './data/module2Content';
@@ -43,6 +48,7 @@ import { MODULE3_QUIZ } from './data/module3Content';
 import { MODULE4_QUIZ } from './data/module4Content';
 import { MODULE5_QUIZ } from './data/module5Content';
 import { MODULE6_QUIZ } from './data/module6Content';
+import { MODULE7_QUIZ } from './data/module7Content';
 
 const STORAGE_KEY_ACTIVE_MODULE = 'btc_lab_active_module_v1';
 const STORAGE_KEY_M1_QUIZ = 'btc_lab_module1_quiz_v1';
@@ -51,6 +57,7 @@ const STORAGE_KEY_M3_QUIZ = 'btc_lab_module3_quiz_v1';
 const STORAGE_KEY_M4_QUIZ = 'btc_lab_module4_quiz_v1';
 const STORAGE_KEY_M5_QUIZ = 'btc_lab_module5_quiz_v1';
 const STORAGE_KEY_M6_QUIZ = 'btc_lab_module6_quiz_v1';
+const STORAGE_KEY_M7_QUIZ = 'btc_lab_module7_quiz_v1';
 
 const UNLOCKED_MODULES = CURRICULUM_MODULES.filter((m) => m.status === 'active');
 
@@ -64,7 +71,7 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
-    return 6;
+    return 7;
   });
 
   useEffect(() => {
@@ -155,6 +162,15 @@ export default function App() {
     }
   });
 
+  const [m7QuizAnswers, setM7QuizAnswers] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_M7_QUIZ);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_M1_QUIZ, JSON.stringify(m1QuizAnswers));
@@ -203,6 +219,14 @@ export default function App() {
     }
   }, [m6QuizAnswers]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_M7_QUIZ, JSON.stringify(m7QuizAnswers));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [m7QuizAnswers]);
+
   const m1Score = MODULE1_QUIZ.every((q) => m1QuizAnswers[q.id] !== undefined)
     ? MODULE1_QUIZ.reduce((acc, q) => acc + (m1QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
     : null;
@@ -225,6 +249,10 @@ export default function App() {
 
   const m6Score = MODULE6_QUIZ.every((q) => m6QuizAnswers[q.id] !== undefined)
     ? MODULE6_QUIZ.reduce((acc, q) => acc + (m6QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
+    : null;
+
+  const m7Score = MODULE7_QUIZ.every((q) => m7QuizAnswers[q.id] !== undefined)
+    ? MODULE7_QUIZ.reduce((acc, q) => acc + (m7QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
     : null;
 
   const handleSelectModule = (id: number) => {
@@ -255,7 +283,15 @@ export default function App() {
           <CurriculumMap
             activeModuleId={activeModuleId}
             onSelectModule={handleSelectModule}
-            quizScores={{ 1: m1Score, 2: m2Score, 3: m3Score, 4: m4Score, 5: m5Score, 6: m6Score }}
+            quizScores={{
+              1: m1Score,
+              2: m2Score,
+              3: m3Score,
+              4: m4Score,
+              5: m5Score,
+              6: m6Score,
+              7: m7Score,
+            }}
           />
 
           {activeModuleId === 1 && (
@@ -337,6 +373,19 @@ export default function App() {
             </>
           )}
 
+          {activeModuleId === 7 && (
+            <>
+              <ConceptSectionM7 />
+              <SegwitTaprootSimulator />
+              <GlossarySectionM7
+                focusTerm={glossaryFocus?.moduleId === 7 ? glossaryFocus : null}
+              />
+              <CodeComparisonM7 />
+              <TechnicalAccuracyPanel moduleId={7} />
+              <QuizSectionM7 savedAnswers={m7QuizAnswers} onSaveAnswers={setM7QuizAnswers} />
+            </>
+          )}
+
           {/* Bottom Prev/Next Module Navigation */}
           <section
             aria-label="Navigasi antar modul"
@@ -371,9 +420,9 @@ export default function App() {
                 </button>
               ) : (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-950 text-center sm:text-right">
-                  Kamu sudah berada di modul terbaru (<strong>Modul 06</strong>). Ketik{' '}
+                  Kamu sudah berada di modul terbaru (<strong>Modul 07</strong>). Ketik{' '}
                   <span className="font-mono font-semibold">&ldquo;lanjut&rdquo;</span> di chat
-                  untuk membuka Modul 07.
+                  untuk membuka Modul 08.
                 </div>
               )}
             </div>
@@ -387,8 +436,8 @@ export default function App() {
               dokumen BIP.
             </span>
             <span>
-              Modul terbuka: 01–06 dari 12 · Ketik &ldquo;lanjut&rdquo; di percakapan untuk membuka
-              Modul 07.
+              Modul terbuka: 01–07 dari 12 · Ketik &ldquo;lanjut&rdquo; di percakapan untuk membuka
+              Modul 08.
             </span>
           </div>
         </footer>

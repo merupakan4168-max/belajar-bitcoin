@@ -71,7 +71,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     title: 'SegWit dan Taproot',
     shortTitle: 'SegWit & Taproot',
     summary: 'Pemisahan saksi (witness), penyelesaian masalah malleability, key-path, dan script-path MAST.',
-    status: 'upcoming',
+    status: 'active',
     references: ['BIP141', 'BIP341', 'BIP342'],
   },
   {

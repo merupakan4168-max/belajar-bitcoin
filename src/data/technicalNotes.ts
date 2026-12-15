@@ -333,4 +333,60 @@ export const MODULE_TECHNICAL_NOTES: Record<number, ModuleTechnicalNote> = {
       'Implementasi aritmetika BigInt di TypeScript ditujukan untuk belajar di browser sehingga tidak memiliki proteksi constant-time terhadap serangan timing CPU seperti library C libsecp256k1; jangan memakai kunci privat yang menyimpan aset asli.',
     ],
   },
+  7: {
+    moduleId: 7,
+    title: 'Referensi Bitcoin Core & Standar Resmi · Modul 7 (SegWit & Taproot)',
+    intro:
+      'Seluruh perhitungan di simulator mengikuti BIP 141 (pemisahan witness dan weight), BIP 341 (Taproot key-path, script-path, dan TapTweak), serta BIP 342 (Tapscript). Byte transaksi disusun ulang di browser lalu diparsing dengan aturan yang sama seperti Bitcoin Core.',
+    coreFunctions: [
+      {
+        symbol: 'GetTransactionWeight',
+        filePath: 'src/primitives/transaction.h',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/primitives/transaction.h',
+        role: 'Menghitung Weight Unit dengan konstanta WITNESS_SCALE_FACTOR = 4: byte non-witness bernilai 4 WU dan byte witness hanya 1 WU, lalu batas blok 4.000.000 WU.',
+      },
+      {
+        symbol: 'ComputeTaprootOutputKey',
+        filePath: 'src/script/taproot.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/script/taproot.cpp',
+        role: 'Menggabungkan kunci internal x-only dan akar MAST lewat tagged hash TapTweak, lalu menjalankan TweakAdd (Q = P + t·G) untuk menghasilkan kunci output 32 byte pada alamat bc1p.',
+      },
+      {
+        symbol: 'VerifyTaprootCommitment',
+        filePath: 'src/script/interpreter.cpp',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/script/interpreter.cpp',
+        role: 'Memverifikasi panjang control block (33 + 32·n byte), leaf version 0xc0, serta mencocokkan kembali TapLeaf/TapBranch dan TapTweak dengan scriptPubKey sebelum Tapscript dijalankan.',
+      },
+    ],
+    standards: [
+      {
+        code: 'BIP 141',
+        title: 'Segregated Witness (Consensus Layer)',
+        summary:
+          'Menambahkan marker 0x00 dan flag 0x01, memindahkan stack witness keluar dari TXID, serta menetapkan aturan diskon 75% untuk byte witness dan komitmen witness di header blok.',
+      },
+      {
+        code: 'BIP 341',
+        title: 'Taproot: SegWit Version 1 Spending Rules',
+        summary:
+          'Menetapkan jalur key-path (tanda tangan Schnorr atas kunci tweak) dan script-path (TapLeaf, TapBranch, control block), termasuk tagged hash TapLeaf, TapBranch, TapTweak, dan TapSighash.',
+      },
+      {
+        code: 'BIP 342',
+        title: 'Tapscript: SegWit Version 1 Scripting',
+        summary:
+          'Mendefinisikan ulang opcode dan verifikasi kunci x-only saat script-path dipakai, dengan tanda tangan Schnorr 64 byte dan default sighash 0x00 yang setara SIGHASH_ALL tanpa byte tambahan.',
+      },
+    ],
+    exactMatches: [
+      'TXID dihitung dari byte non-witness, WTXID dari seluruh byte: parser membuang marker, flag, dan witness sebelum double-SHA256 untuk TXID, persis seperti GetHash/GetWitnessHash di Bitcoin Core.',
+      'Rumus weight = baseBytes × 3 + totalBytes dan vByte = ceil(weight / 4) diterapkan langsung pada transaksi buatan, sehingga angka WU identik dengan GetTransactionWeight.',
+      'TapLeaf = taggedHash("TapLeaf", 0xc0 || CompactSize(panjang script) || script), TapBranch = taggedHash("TapBranch", hash terurut), dan TapTweak = taggedHash("TapTweak", internalKey || merkleRoot) mengikuti BIP 341 tanpa penyederhanaan.',
+      'Alamat bc1p dihasilkan melalui Bech32m witness version 1 dengan checksum BIP 350, sama seperti encodeSegwitAddress pada implementasi Bitcoin Core.',
+    ],
+    learningAdjustments: [
+      'Tanda tangan Schnorr dan ECDSA di simulator memakai byte deterministik contoh berbasis SHA-256, bukan kunci privat asli; tujuannya hanya menunjukkan ukuran dan struktur witness, bukan otorisasi dana sungguhan.',
+      'Aritmetika titik kurva (P + t·G) memakai BigInt tanpa proteksi constant-time seperti libsecp256k1, sehingga hanya aman untuk pembelajaran di browser.',
+    ],
+  },
 };

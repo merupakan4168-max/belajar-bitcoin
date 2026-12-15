@@ -4,6 +4,7 @@ import { MODULE3_GLOSSARY } from '../components/module3/GlossarySectionM3';
 import { MODULE4_GLOSSARY } from '../components/module4/GlossarySectionM4';
 import { MODULE5_GLOSSARY } from '../components/module5/GlossarySectionM5';
 import { MODULE6_GLOSSARY } from '../components/module6/GlossarySectionM6';
+import { MODULE7_GLOSSARY } from '../components/module7/GlossarySectionM7';
 import { CURRICULUM_MODULES } from './curriculum';
 
 export interface GlossaryEntry extends GlossaryTerm {
@@ -18,6 +19,7 @@ const MODULE_SOURCES: Array<{ moduleId: number; terms: GlossaryTerm[] }> = [
   { moduleId: 4, terms: MODULE4_GLOSSARY },
   { moduleId: 5, terms: MODULE5_GLOSSARY },
   { moduleId: 6, terms: MODULE6_GLOSSARY },
+  { moduleId: 7, terms: MODULE7_GLOSSARY },
 ];
 
 export const GLOSSARY_ENTRIES: GlossaryEntry[] = MODULE_SOURCES.flatMap(
