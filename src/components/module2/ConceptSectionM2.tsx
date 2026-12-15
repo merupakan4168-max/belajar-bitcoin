@@ -1,4 +1,5 @@
 import { ArrowRight, KeyRound, ShieldAlert } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM2() {
   return (
@@ -16,13 +17,17 @@ export function ConceptSectionM2() {
               Di Bitcoin, tidak ada akun dengan username dan password di server bank. Kepemilikan
               Bitcoin sepenuhnya bertumpu pada kriptografi asimetris (sistem keamanan dua kunci yang
               berbeda untuk mengunci dan membuka): sebuah{' '}
-              <strong className="font-semibold text-slate-900">
-                kunci privat (angka rahasia 256-bit pembuka hak belanja)
-              </strong>{' '}
+              <TermTip moduleId={2} termId="privkey">
+                <strong className="font-semibold text-slate-900">
+                  kunci privat (angka rahasia 256-bit pembuka hak belanja)
+                </strong>
+              </TermTip>{' '}
               dan pasangannya berupa{' '}
-              <strong className="font-semibold text-slate-900">
-                kunci publik (koordinat titik di kurva yang boleh diketahui publik)
-              </strong>
+              <TermTip moduleId={2} termId="pubkey">
+                <strong className="font-semibold text-slate-900">
+                  kunci publik (koordinat titik di kurva yang boleh diketahui publik)
+                </strong>
+              </TermTip>
               .
             </p>
             <p>
@@ -49,7 +54,10 @@ export function ConceptSectionM2() {
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                   Dihitung dari kunci privat melalui{' '}
                   <em>scalar multiplication</em> (perkalian titik pada kurva){' '}
-                  <strong>secp256k1</strong>. Dari kunci publik inilah alamat Bitcoin dibuat lewat
+                  <TermTip moduleId={2} termId="secp256k1">
+                    <strong>secp256k1</strong>
+                  </TermTip>
+                  . Dari kunci publik inilah alamat Bitcoin dibuat lewat
                   HASH160 (ringkasan 20 byte di Modul 1).
                 </p>
               </div>
@@ -139,7 +147,9 @@ export function ConceptSectionM2() {
             65 byte → 33 byte
           </div>
           <h3 className="mt-1.5 text-lg font-bold text-slate-900">
-            3. Compressed Key (02 / 03)
+            <TermTip moduleId={2} termId="compressed">
+              3. Compressed Key (02 / 03)
+            </TermTip>
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Format <em>uncompressed</em> (tak terkompresi) menyimpan <code className="font-mono">x</code>{' '}

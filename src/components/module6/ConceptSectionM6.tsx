@@ -1,4 +1,5 @@
 import { FileSignature, ShieldAlert, Sparkles } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM6() {
   return (
@@ -27,15 +28,19 @@ export function ConceptSectionM6() {
               Namun, apa sebenarnya yang ditandatangani? Dompet terlebih dahulu menyusun ulang bagian
               transaksi tertentu menjadi <em>preimage</em> (rangkaian byte bahan baku sebelum di-hash)
               lalu menghitung hash 32-byte bernama{' '}
-              <strong className="font-semibold text-slate-900">
-                Sighash / Signature Hash (ringkasan kriptografis isi transaksi yang menjadi pesan
-                resmi untuk ditandatangani)
-              </strong>
+              <TermTip moduleId={6} termId="sighash">
+                <strong className="font-semibold text-slate-900">
+                  Sighash / Signature Hash (ringkasan kriptografis isi transaksi yang menjadi pesan
+                  resmi untuk ditandatangani)
+                </strong>
+              </TermTip>
               . Bagian mana saja yang dikunci oleh sighash diatur oleh{' '}
-              <strong className="font-semibold text-slate-900">
-                Sighash Flag (kode penanda 1 byte di ujung tanda tangan yang memilih komponen input
-                dan output mana yang dikunci)
-              </strong>
+              <TermTip moduleId={6} termId="sighash-flags">
+                <strong className="font-semibold text-slate-900">
+                  Sighash Flag (kode penanda 1 byte di ujung tanda tangan yang memilih komponen input
+                  dan output mana yang dikunci)
+                </strong>
+              </TermTip>
               .
             </p>
 
@@ -130,7 +135,11 @@ export function ConceptSectionM6() {
             </div>
             <p className="text-xs leading-relaxed text-slate-700">
               Menghitung titik sementara <code className="font-mono">R = k · G</code> dari angka
-              rahasia sekali pakai bernama <strong>nonce k</strong> (angka acak rahasia unik untuk
+              rahasia sekali pakai bernama{' '}
+              <TermTip moduleId={6} termId="nonce-k">
+                <strong>nonce k</strong>
+              </TermTip>{' '}
+              (angka acak rahasia unik untuk
               satu tanda tangan saja), lalu mengambil koordinat <code className="font-mono">r = R.x mod n</code>{' '}
               dan menyelesaikan persamaan:
             </p>
@@ -139,7 +148,10 @@ export function ConceptSectionM6() {
             </div>
             <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed">
               <li>
-                <strong>Pengodean DER (Distinguished Encoding Rules):</strong> format pembungkus
+                <TermTip moduleId={6} termId="der-encoding">
+                  <strong>Pengodean DER (Distinguished Encoding Rules):</strong>
+                </TermTip>{' '}
+                format pembungkus
                 byte panjang variabel (<code className="font-mono">30 44 02 20 [r] 02 20 [s]</code>)
                 yang boros sekitar 6–8 byte tambahan.
               </li>

@@ -1,4 +1,5 @@
 import { GitBranch, Layers3, LockKeyhole, Sparkles } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM7() {
   return (
@@ -34,15 +35,19 @@ export function ConceptSectionM7() {
             </p>
             <p>
               BIP 141 memindahkan tanda tangan dan kunci publik ke struktur{' '}
-              <strong className="font-semibold text-slate-900">
-                witness (saksi)
-              </strong>{' '}
+              <TermTip moduleId={7} termId="segwit-witness">
+                <strong className="font-semibold text-slate-900">
+                  witness (saksi)
+                </strong>
+              </TermTip>{' '}
               yang ditempatkan setelah semua output, dengan penanda{' '}
               <code className="font-mono">0x00 0x01</code>. TXID sekarang dihitung dari versi
               transaksi tanpa witness, sedangkan{' '}
-              <strong className="font-semibold text-slate-900">
-                WTXID (witness TXID)
-              </strong>{' '}
+              <TermTip moduleId={7} termId="txid-wtxid">
+                <strong className="font-semibold text-slate-900">
+                  WTXID (witness TXID)
+                </strong>
+              </TermTip>{' '}
               menghitung seluruh byte termasuk witness.
             </p>
 
@@ -77,7 +82,9 @@ export function ConceptSectionM7() {
             <div className="space-y-2.5 text-xs leading-relaxed text-slate-700">
               <p>
                 BIP 141 mengganti batas blok 1 MB dengan{' '}
-                <strong>4.000.000 Weight Unit (WU)</strong>. Rumusnya:
+                <TermTip moduleId={7} termId="weight-vbyte">
+                  <strong>4.000.000 Weight Unit (WU)</strong>
+                </TermTip>. Rumusnya:
               </p>
               <div className="rounded-lg border border-slate-200 bg-slate-900 px-3 py-3 font-mono text-[11px] leading-relaxed text-slate-100">
                 weight = baseBytes × 3 + totalBytes
@@ -150,7 +157,10 @@ export function ConceptSectionM7() {
             </div>
             <p className="text-xs leading-relaxed text-slate-700">
               Jika salah satu kondisi gagal, pemilik memilih satu{' '}
-              <strong>TapLeaf</strong> dari pohon Merkle. Script yang dipilih diungkap bersama{' '}
+              <TermTip moduleId={7} termId="tapleaf">
+                <strong>TapLeaf</strong>
+              </TermTip>{' '}
+              dari pohon Merkle. Script yang dipilih diungkap bersama{' '}
               <strong>control block</strong> berisi paritas kunci output, kunci internal, dan jalur
               saudara Merkle.
             </p>

@@ -1,4 +1,5 @@
 import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM3() {
   return (
@@ -21,9 +22,11 @@ export function ConceptSectionM3() {
             </p>
             <p>
               Maka dibuatlah{' '}
-              <strong className="font-semibold text-slate-900">
-                alamat Bitcoin (kode instruksi tujuan pembayaran yang ringkas dan terproteksi)
-              </strong>
+              <TermTip moduleId={3} termId="alamat">
+                <strong className="font-semibold text-slate-900">
+                  alamat Bitcoin (kode instruksi tujuan pembayaran yang ringkas dan terproteksi)
+                </strong>
+              </TermTip>
               . Secara teknis, alamat membungkus{' '}
               <em>payload</em> (data inti berupa ringkasan kunci atau skrip) dengan tiga komponen
               utama:
@@ -49,7 +52,11 @@ export function ConceptSectionM3() {
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                <div className="text-sm font-semibold text-slate-900">3. Checksum (Anti-Typo)</div>
+                <div className="text-sm font-semibold text-slate-900">
+                  <TermTip moduleId={3} termId="checksum">
+                    3. Checksum (Anti-Typo)
+                  </TermTip>
+                </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   <em>Checksum</em> (kode penguji kecocokan di bagian ujung alamat) membuat wallet
                   otomatis menolak transaksi apabila ada satu huruf saja yang salah ketik.
@@ -118,7 +125,11 @@ export function ConceptSectionM3() {
               Format asli sejak 2009 yang mengunci koin ke hash kunci publik. Memakai{' '}
               <code className="font-mono text-xs">version byte 0x00</code> (1 byte penanda versi
               alamat) + <code className="font-mono text-xs">HASH160(pubkey)</code> + 4 byte checksum
-              SHA-256d, lalu dikodekan dengan <strong>Base58Check</strong> (pengodean 58 simbol
+              SHA-256d, lalu dikodekan dengan{' '}
+              <TermTip moduleId={3} termId="base58check">
+                <strong>Base58Check</strong>
+              </TermTip>{' '}
+              (pengodean 58 simbol
               tanpa karakter mirip <code className="font-mono text-xs">0, O, I, l</code>).
             </p>
             <div className="pt-1 text-xs text-slate-500">
@@ -161,7 +172,11 @@ export function ConceptSectionM3() {
               Native SegWit / P2WPKH (Pay-to-Witness-Public-Key-Hash)
             </h3>
             <p className="text-sm leading-relaxed text-slate-600">
-              Memakai standar <strong>Bech32</strong> (pengodean 32 huruf kecil dan angka yang
+              Memakai standar{' '}
+              <TermTip moduleId={3} termId="bech32">
+                <strong>Bech32</strong>
+              </TermTip>{' '}
+              (pengodean 32 huruf kecil dan angka yang
               mengonversi data 8-bit menjadi kelompok 5-bit): pemisah{' '}
               <code className="font-mono text-xs">1</code> setelah HRP{' '}
               <code className="font-mono text-xs">bc</code>, <em>witness version</em> (nomor versi

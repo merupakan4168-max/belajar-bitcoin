@@ -1,4 +1,5 @@
 import { ArrowRight, Layers, ShieldCheck } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM4() {
   return (
@@ -20,10 +21,12 @@ export function ConceptSectionM4() {
             </p>
             <p>
               Protokol Bitcoin mencatat daftar potongan nilai yang belum dibelanjakan, disebut{' '}
-              <strong className="font-semibold text-slate-900">
-                UTXO / Unspent Transaction Output (potongan koin keluaran transaksi sebelumnya yang
-                belum dibelanjakan)
-              </strong>
+              <TermTip moduleId={4} termId="utxo">
+                <strong className="font-semibold text-slate-900">
+                  UTXO / Unspent Transaction Output (potongan koin keluaran transaksi sebelumnya yang
+                  belum dibelanjakan)
+                </strong>
+              </TermTip>
               . Jika wallet menampilkan saldo <code className="font-mono text-xs">0,75 BTC</code>,
               sebenarnya ada beberapa catatan UTXO terpisah (misalnya{' '}
               <code className="font-mono text-xs">0,50 BTC</code> dan{' '}
@@ -58,7 +61,10 @@ export function ConceptSectionM4() {
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   Tidak ada kolom field khusus untuk biaya. Penambang otomatis mengambil selisihnya:{' '}
                   <code className="font-mono">Total Input − Total Output</code> dalam satuan{' '}
-                  <em>satoshi</em> (unit terkecil Bitcoin, 1 BTC = 100.000.000 satoshi).
+                  <TermTip moduleId={4} termId="satoshi">
+                    <em>satoshi</em>
+                  </TermTip>{' '}
+                  (unit terkecil Bitcoin, 1 BTC = 100.000.000 satoshi).
                 </p>
               </div>
             </div>
@@ -125,7 +131,11 @@ export function ConceptSectionM4() {
             <h3 className="text-base font-bold text-slate-900">nVersion + Marker/Flag</h3>
             <p className="text-xs leading-relaxed text-slate-600">
               4 byte <code className="font-mono">nVersion</code> (penanda versi aturan transaksi)
-              dalam format <em>little-endian</em> (urutan byte terbalik, byte terkecil di depan).
+              dalam format{' '}
+              <TermTip moduleId={4} termId="little-endian">
+                <em>little-endian</em>
+              </TermTip>{' '}
+              (urutan byte terbalik, byte terkecil di depan).
               Jika transaksi memakai format SegWit, disusul 2 byte{' '}
               <em>marker &amp; flag</em> (penanda khusus saksi):{' '}
               <code className="font-mono font-bold">00 01</code>.
@@ -138,7 +148,11 @@ export function ConceptSectionM4() {
             </div>
             <h3 className="text-base font-bold text-slate-900">Outpoint + scriptSig + nSequence</h3>
             <p className="text-xs leading-relaxed text-slate-600">
-              Diawali jumlah input format <em>CompactSize</em> (penulisan angka hemat ruang 1–9
+              Diawali jumlah input format{' '}
+              <TermTip moduleId={4} termId="compactsize">
+                <em>CompactSize</em>
+              </TermTip>{' '}
+              (penulisan angka hemat ruang 1–9
               byte). Tiap input memuat 32 byte TXID lama (dibalik), 4 byte indeks output,{' '}
               <em>scriptSig</em> (skrip pembuka kunci untuk transaksi Legacy), dan 4 byte{' '}
               <em>nSequence</em> (pengatur fitur penggantian biaya RBF &amp; batas waktu relatif).

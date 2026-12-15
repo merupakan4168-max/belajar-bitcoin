@@ -1,4 +1,5 @@
 import { Cpu, Layers, ShieldAlert } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 
 export function ConceptSectionM5() {
   return (
@@ -25,15 +26,19 @@ export function ConceptSectionM5() {
             <p>
               Berbeda dari bahasa pemrograman umum seperti JavaScript atau Python, Bitcoin Script
               bersifat{' '}
-              <strong className="font-semibold text-slate-900">
-                stack-based (bekerja dengan satu tumpukan data berprinsip LIFO / Last-In First-Out,
-                artinya data yang paling terakhir ditaruh di puncak adalah yang pertama diambil)
-              </strong>{' '}
+              <TermTip moduleId={5} termId="stack-lifo">
+                <strong className="font-semibold text-slate-900">
+                  stack-based (bekerja dengan satu tumpukan data berprinsip LIFO / Last-In First-Out,
+                  artinya data yang paling terakhir ditaruh di puncak adalah yang pertama diambil)
+                </strong>
+              </TermTip>{' '}
               dan{' '}
-              <strong className="font-semibold text-slate-900">
-                non-Turing-complete (sengaja tidak memiliki perintah perulangan berulang / loop tak
-                terbatas)
-              </strong>{' '}
+              <TermTip moduleId={5} termId="non-turing">
+                <strong className="font-semibold text-slate-900">
+                  non-Turing-complete (sengaja tidak memiliki perintah perulangan berulang / loop tak
+                  terbatas)
+                </strong>
+              </TermTip>{' '}
               agar mustahil ada transaksi yang menjebak seluruh node dalam proses hitung tanpa akhir.
             </p>
 
@@ -51,7 +56,11 @@ export function ConceptSectionM5() {
                   2. Opcode (1 Byte Instruksi)
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Setiap perintah—disebut <strong>opcode</strong> (kode operasi sepanjang 1 byte,
+                  Setiap perintah—disebut{' '}
+                  <TermTip moduleId={5} termId="opcode">
+                    <strong>opcode</strong>
+                  </TermTip>{' '}
+                  (kode operasi sepanjang 1 byte,
                   misal <code className="font-mono">0x76</code> untuk{' '}
                   <code className="font-mono">OP_DUP</code>)—mengambil data teratas stack, memprosesnya,
                   lalu menaruh hasilnya kembali ke puncak stack.
@@ -64,7 +73,11 @@ export function ConceptSectionM5() {
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   Setelah semua opcode selesai dijalankan, transaksi dianggap sah hanya jika eksekusi
                   tidak gagal di tengah jalan dan stack akhir menyisakan tepat 1 elemen bernilai{' '}
-                  <strong>TRUE</strong> (bukan nol / kosong—disebut aturan <em>CLEANSTACK</em>).
+                  <strong>TRUE</strong> (bukan nol / kosong—disebut aturan{' '}
+                  <TermTip moduleId={5} termId="cleanstack">
+                    <em>CLEANSTACK</em>
+                  </TermTip>
+                  ).
                 </p>
               </div>
             </div>

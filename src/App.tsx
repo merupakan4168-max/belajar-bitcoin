@@ -5,6 +5,9 @@ import { Header } from './components/Header';
 import { GlobalGlossarySearch } from './components/GlobalGlossarySearch';
 import { CurriculumMap } from './components/CurriculumMap';
 import { TechnicalAccuracyPanel } from './components/TechnicalAccuracyPanel';
+import { BeginnerStoryCard } from './components/BeginnerStoryCard';
+import { ModuleTakeaways } from './components/ModuleTakeaways';
+import { GlossaryTipProvider } from './components/GlossaryTip';
 import { ConceptSection } from './components/module1/ConceptSection';
 import { HashSimulator } from './components/module1/HashSimulator';
 import { ByteHexVisualizer } from './components/module1/ByteHexVisualizer';
@@ -286,6 +289,7 @@ export default function App() {
         />
 
         <main className="flex-1">
+          <GlossaryTipProvider onOpenGlossary={handleGlossaryNavigate}>
           <CurriculumMap
             activeModuleId={activeModuleId}
             onSelectModule={handleSelectModule}
@@ -302,6 +306,7 @@ export default function App() {
 
           {activeModuleId === 1 && (
             <>
+              <BeginnerStoryCard moduleId={1} />
               <ConceptSection />
               <HashSimulator />
               <ByteHexVisualizer />
@@ -311,12 +316,14 @@ export default function App() {
               />
               <CodeComparison />
               <TechnicalAccuracyPanel moduleId={1} />
+              <ModuleTakeaways moduleId={1} />
               <QuizSection savedAnswers={m1QuizAnswers} onSaveAnswers={setM1QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 2 && (
             <>
+              <BeginnerStoryCard moduleId={2} />
               <ConceptSectionM2 />
               <KeyCurveSimulator />
               <CalculatorSectionM2 />
@@ -325,12 +332,14 @@ export default function App() {
               />
               <CodeComparisonM2 />
               <TechnicalAccuracyPanel moduleId={2} />
+              <ModuleTakeaways moduleId={2} />
               <QuizSectionM2 savedAnswers={m2QuizAnswers} onSaveAnswers={setM2QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 3 && (
             <>
+              <BeginnerStoryCard moduleId={3} />
               <ConceptSectionM3 />
               <AddressSimulator />
               <CalculatorSectionM3 />
@@ -339,12 +348,14 @@ export default function App() {
               />
               <CodeComparisonM3 />
               <TechnicalAccuracyPanel moduleId={3} />
+              <ModuleTakeaways moduleId={3} />
               <QuizSectionM3 savedAnswers={m3QuizAnswers} onSaveAnswers={setM3QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 4 && (
             <>
+              <BeginnerStoryCard moduleId={4} />
               <ConceptSectionM4 />
               <TxSimulator />
               <CalculatorSectionM4 />
@@ -353,12 +364,14 @@ export default function App() {
               />
               <CodeComparisonM4 />
               <TechnicalAccuracyPanel moduleId={4} />
+              <ModuleTakeaways moduleId={4} />
               <QuizSectionM4 savedAnswers={m4QuizAnswers} onSaveAnswers={setM4QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 5 && (
             <>
+              <BeginnerStoryCard moduleId={5} />
               <ConceptSectionM5 />
               <ScriptStackSimulator />
               <GlossarySectionM5
@@ -366,12 +379,14 @@ export default function App() {
               />
               <CodeComparisonM5 />
               <TechnicalAccuracyPanel moduleId={5} />
+              <ModuleTakeaways moduleId={5} />
               <QuizSectionM5 savedAnswers={m5QuizAnswers} onSaveAnswers={setM5QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 6 && (
             <>
+              <BeginnerStoryCard moduleId={6} />
               <ConceptSectionM6 />
               <SignatureSimulator />
               <CalculatorSectionM6 />
@@ -380,12 +395,14 @@ export default function App() {
               />
               <CodeComparisonM6 />
               <TechnicalAccuracyPanel moduleId={6} />
+              <ModuleTakeaways moduleId={6} />
               <QuizSectionM6 savedAnswers={m6QuizAnswers} onSaveAnswers={setM6QuizAnswers} />
             </>
           )}
 
           {activeModuleId === 7 && (
             <>
+              <BeginnerStoryCard moduleId={7} />
               <ConceptSectionM7 />
               <SegwitTaprootSimulator />
               <CalculatorSectionM7 />
@@ -394,6 +411,7 @@ export default function App() {
               />
               <CodeComparisonM7 />
               <TechnicalAccuracyPanel moduleId={7} />
+              <ModuleTakeaways moduleId={7} />
               <QuizSectionM7 savedAnswers={m7QuizAnswers} onSaveAnswers={setM7QuizAnswers} />
             </>
           )}
@@ -439,6 +457,7 @@ export default function App() {
               )}
             </div>
           </section>
+          </GlossaryTipProvider>
         </main>
 
         <footer className="border-t border-slate-200 bg-slate-50">

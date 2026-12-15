@@ -1,4 +1,5 @@
 import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { TermTip } from '../GlossaryTip';
 import { bytesToHex, sha256, utf8ToBytes } from '../../crypto/hash';
 
 const SAMPLE_HASH_A = bytesToHex(sha256(utf8ToBytes('Kirim 1 BTC')));
@@ -19,10 +20,12 @@ export function ConceptSection() {
             <p>
               Saat komputer memverifikasi keaslian file unduhan, sistem menghitung sebuah{' '}
               <em>checksum</em> (kode penguji kecocokan data).{' '}
-              <strong className="font-semibold text-slate-900">
-                Fungsi hash (rumus satu arah yang mengubah data ukuran apa pun menjadi kode unik
-                berukuran tetap)
-              </strong>{' '}
+              <TermTip moduleId={1} termId="hash">
+                <strong className="font-semibold text-slate-900">
+                  Fungsi hash (rumus satu arah yang mengubah data ukuran apa pun menjadi kode unik
+                  berukuran tetap)
+                </strong>
+              </TermTip>{' '}
               bekerja dengan prinsip yang sama: ia menghasilkan sidik jari matematis dari suatu
               data—baik itu kalimat pendek, satu transaksi, maupun seluruh isi blok Bitcoin.
             </p>
@@ -51,7 +54,9 @@ export function ConceptSection() {
               </div>
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
                 <div className="text-sm font-semibold text-slate-900">
-                  3. Efek Avalanche (Perubahan Kecil Mengacak Total)
+                  <TermTip moduleId={1} termId="avalanche">
+                    3. Efek Avalanche (Perubahan Kecil Mengacak Total)
+                  </TermTip>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   Ubah satu karakter atau satu <em>bit</em> (unit terkecil bernilai 0 atau 1) saja,
@@ -132,7 +137,10 @@ export function ConceptSection() {
               <h3 className="mt-1.5 text-lg font-bold text-slate-900">1. SHA-256</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 Algoritma pengacak utama. Data masuk terlebih dahulu melewati proses{' '}
-                <em>padding</em> (penambahan byte penutup agar pas kelipatan 64 byte), lalu diolah
+                <TermTip moduleId={1} termId="padding">
+                  <em>padding</em>
+                </TermTip>{' '}
+                (penambahan byte penutup agar pas kelipatan 64 byte), lalu diolah
                 selama 64 putaran kompresi hingga keluar 32 byte <em>digest</em> (hasil ringkas hash).
               </p>
             </div>
@@ -204,7 +212,11 @@ export function ConceptSection() {
         <div className="rounded-xl border border-slate-200 bg-slate-100/70 px-5 py-4 text-xs leading-relaxed text-slate-700 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <strong className="text-slate-900">Catatan singkat format:</strong> Data mentah komputer
-            tersusun dari <strong>byte</strong> (1 byte = 8 bit angka biner). Agar ringkas dibaca di
+            tersusun dari{' '}
+            <TermTip moduleId={1} termId="bit-byte">
+              <strong>byte</strong>
+            </TermTip>{' '}
+            (1 byte = 8 bit angka biner). Agar ringkas dibaca di
             layar, tiap 1 byte ditulis memakai 2 karakter <strong>hex</strong> (heksadesimal: angka{' '}
             <code className="font-mono">0–9</code> dan huruf{' '}
             <code className="font-mono">a–f</code>). Jadi 32 byte tampil sebagai 64 karakter hex,
