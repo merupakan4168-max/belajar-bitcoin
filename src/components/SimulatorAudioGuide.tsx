@@ -369,7 +369,7 @@ export function SimulatorAudioGuide({
             type="button"
             onClick={handleOpenAndPlay}
             aria-expanded={isOpen}
-            className={`min-h-[40px] inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[40px] inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-center text-xs font-semibold transition-colors whitespace-normal sm:w-auto sm:whitespace-nowrap shrink-0 cursor-pointer ${
               isPlaying || isLoadingAudio
                 ? 'bg-slate-900 text-white hover:bg-slate-800'
                 : 'bg-amber-700 text-white hover:bg-amber-800'
