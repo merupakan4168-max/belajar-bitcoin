@@ -147,11 +147,11 @@ export function AddressSimulator() {
           </div>
 
           {/* Network Switch */}
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-1 self-start shrink-0">
+          <div className="flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-1 self-start sm:shrink-0">
             <button
               type="button"
               onClick={() => setNetwork('mainnet')}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-w-0 flex-1 rounded-md px-3 py-1.5 text-center text-xs leading-tight font-semibold transition-colors cursor-pointer sm:flex-none sm:whitespace-nowrap ${
                 network === 'mainnet'
                   ? 'bg-slate-900 dark:bg-slate-950 text-white'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -162,7 +162,7 @@ export function AddressSimulator() {
             <button
               type="button"
               onClick={() => setNetwork('testnet')}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-w-0 flex-1 rounded-md px-3 py-1.5 text-center text-xs leading-tight font-semibold transition-colors cursor-pointer sm:flex-none sm:whitespace-nowrap ${
                 network === 'testnet'
                   ? 'bg-slate-900 dark:bg-slate-950 text-white'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'

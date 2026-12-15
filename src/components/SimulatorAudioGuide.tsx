@@ -435,12 +435,12 @@ export function SimulatorAudioGuide({
                 <div
                   role="group"
                   aria-label="Pilih sumber suara"
-                  className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-0.5"
+                  className="inline-flex max-w-full flex-wrap rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-0.5"
                 >
                   <button
                     type="button"
                     onClick={() => handleEngineSwitch('natural')}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`min-w-0 rounded-md px-2.5 py-1 text-[11px] leading-tight font-semibold transition-colors cursor-pointer ${
                       engine === 'natural'
                         ? 'bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 shadow-2xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -451,7 +451,7 @@ export function SimulatorAudioGuide({
                   <button
                     type="button"
                     onClick={() => handleEngineSwitch('browser')}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`min-w-0 rounded-md px-2.5 py-1 text-[11px] leading-tight font-semibold transition-colors cursor-pointer ${
                       engine === 'browser'
                         ? 'bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 shadow-2xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'

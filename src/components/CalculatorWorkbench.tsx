@@ -309,7 +309,7 @@ export function CalculatorWorkbench({ definition }: CalculatorWorkbenchProps) {
                       {item.label}
                     </div>
                     <div className="mt-1 flex flex-wrap items-baseline gap-1">
-                      <span className="break-words [overflow-wrap:anywhere] font-mono text-base font-bold text-slate-900 dark:text-slate-100 sm:text-lg">
+                      <span className="min-w-0 max-w-full break-words [overflow-wrap:anywhere] font-mono text-base font-bold text-slate-900 dark:text-slate-100 sm:text-lg">
                         {item.value}
                       </span>
                       {item.unit && (

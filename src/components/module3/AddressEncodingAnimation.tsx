@@ -142,7 +142,7 @@ export function AddressEncodingAnimation({ bundle }: AddressEncodingAnimationPro
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex max-w-full flex-wrap items-center gap-1.5">
           <button
             type="button"
             aria-label="Reset animasi"
