@@ -27,7 +27,7 @@ export function Header({ onJumpToSimulator, onOpenGlossarySearch }: HeaderProps)
 
         <nav
           aria-label="Navigasi utama"
-          className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600"
+          className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600"
         >
           <a
             href="#kurikulum"
@@ -94,7 +94,7 @@ export function Header({ onJumpToSimulator, onOpenGlossarySearch }: HeaderProps)
       {/* Mobile / Android Quick-Jump Strip */}
       <nav
         aria-label="Navigasi cepat layar kecil"
-        className="md:hidden border-t border-slate-100 bg-slate-50/90 px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+        className="lg:hidden border-t border-slate-100 bg-slate-50/90 px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
       >
         <button
           type="button"
