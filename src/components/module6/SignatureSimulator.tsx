@@ -987,8 +987,8 @@ export function SignatureSimulator() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-slate-600">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
                 <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
                 <span>
                   Perhatikan nilai <code className="font-mono font-bold text-red-700">r1 == r2</code>{' '}
@@ -1016,7 +1016,7 @@ export function SignatureSimulator() {
                 <div className="font-mono text-amber-300 font-semibold">
                   Rumus Aljabar Penyerang (tanpa brute-force):
                 </div>
-                <div className="font-mono text-xs text-slate-300">
+                <div className="break-all font-mono text-xs text-slate-300">
                   1) k = (z1 − z2) · (s1 − s2)⁻¹ mod n &rarr;{' '}
                   <span className="text-emerald-300">
                     {nonceReuseDemo.recovered.ok ? nonceReuseDemo.recovered.recoveredKHex : '-'}
