@@ -9,6 +9,7 @@ import { BeginnerStoryCard } from './components/BeginnerStoryCard';
 import { ModuleTakeaways } from './components/ModuleTakeaways';
 import { GlossaryTipProvider } from './components/GlossaryTip';
 import { GuidedScenario } from './components/GuidedScenario';
+import { LearningHub } from './components/LearningHub';
 import { UnifiedSandbox } from './components/UnifiedSandbox';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { useTheme } from './hooks/useTheme';
@@ -465,6 +466,40 @@ export default function App() {
               11: m11Score,
               12: m12Score,
             }}
+          />
+
+          <LearningHub
+            quizScores={{
+              1: m1Score,
+              2: m2Score,
+              3: m3Score,
+              4: m4Score,
+              5: m5Score,
+              6: m6Score,
+              7: m7Score,
+              8: m8Score,
+              9: m9Score,
+              10: m10Score,
+              11: m11Score,
+              12: m12Score,
+            }}
+            quizAnswers={{
+              1: m1QuizAnswers,
+              2: m2QuizAnswers,
+              3: m3QuizAnswers,
+              4: m4QuizAnswers,
+              5: m5QuizAnswers,
+              6: m6QuizAnswers,
+              7: m7QuizAnswers,
+              8: m8QuizAnswers,
+              9: m9QuizAnswers,
+              10: m10QuizAnswers,
+              11: m11QuizAnswers,
+              12: m12QuizAnswers,
+            }}
+            activeModuleId={activeModuleId}
+            onSelectModule={handleSelectModule}
+            onOpenGlossary={handleGlossaryNavigate}
           />
 
           {workspaceMode === 'sandbox' ? (
