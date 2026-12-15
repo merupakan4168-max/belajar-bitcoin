@@ -17,10 +17,10 @@ const MOBILE_ANCHORS = [
 export function Header({ onJumpToSimulator, onOpenGlossarySearch }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-3.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
         <a
           href="#kurikulum"
-          className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+          className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap"
         >
           Laboratorium Bitcoin
         </a>
@@ -67,13 +67,13 @@ export function Header({ onJumpToSimulator, onOpenGlossarySearch }: HeaderProps)
           </a>
         </nav>
 
-        <div className="flex items-center shrink-0 gap-2">
+        <div className="flex items-center shrink-0 gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onOpenGlossarySearch}
             aria-label="Cari istilah di seluruh glosarium"
             title="Cari istilah (Ctrl+K atau /)"
-            className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs sm:px-3 font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs sm:px-3 font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Search className="h-4 w-4 text-amber-700" aria-hidden="true" />
             <span className="hidden sm:inline">Cari Istilah</span>
@@ -84,7 +84,7 @@ export function Header({ onJumpToSimulator, onOpenGlossarySearch }: HeaderProps)
           <button
             type="button"
             onClick={onJumpToSimulator}
-            className="min-h-[38px] rounded-lg bg-amber-700 px-3.5 py-2 text-xs sm:text-sm sm:px-4 font-medium text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[38px] rounded-lg bg-amber-700 px-2.5 py-2 text-xs sm:text-sm sm:px-4 font-medium text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Coba Simulasi
           </button>
