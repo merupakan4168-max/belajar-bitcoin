@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { DeepCodeToggle } from '../DeepCodeToggle';
 import { Code2, ExternalLink } from 'lucide-react';
 import { MODULE3_CODE_EXAMPLES } from '../../data/module3Content';
 
 export function CodeComparisonM3() {
   const [selectedId, setSelectedId] = useState<string>(MODULE3_CODE_EXAMPLES[0].id);
+  const [showOriginal, setShowOriginal] = useState<boolean>(false);
 
   const activeExample =
     MODULE3_CODE_EXAMPLES.find((ex) => ex.id === selectedId) ?? MODULE3_CODE_EXAMPLES[0];
@@ -74,7 +76,9 @@ export function CodeComparisonM3() {
         </a>
       </div>
 
-      <div className="grid grid-cols-1 divide-y divide-slate-200 dark:divide-slate-800 rounded-b-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+      <DeepCodeToggle expanded={showOriginal} onToggle={() => setShowOriginal((prev) => !prev)} />
+      <div className={`grid grid-cols-1 divide-y divide-slate-200 dark:divide-slate-800 rounded-b-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${showOriginal ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} lg:divide-x lg:divide-y-0`}>
+        {showOriginal && (
         <div className="min-w-0 p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="pb-3">
@@ -90,6 +94,7 @@ export function CodeComparisonM3() {
             {activeExample.originalSummary}
           </p>
         </div>
+        )}
 
         <div className="min-w-0 p-4 sm:p-5 flex flex-col justify-between bg-slate-50/50 dark:bg-slate-950/50">
           <div>
