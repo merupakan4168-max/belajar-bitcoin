@@ -295,7 +295,7 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
           title: 'Konversi 8-bit ke 5-bit',
           formula: 'words = convertBits(payload, 8, 5, pad=true)',
           substitution: `${payload.length} byte × 8 bit ÷ 5 bit`,
-          result: `${words.length} word 5-bit (${words.join(', ')})`,
+          result: `${words.length} word 5-bit (${words.slice(0, 8).join(', ')}${words.length > 8 ? ', …' : ''})`,
         },
         {
           title: `Susun data dan checksum ${encodingLabel}`,
@@ -307,7 +307,7 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
         {
           title: `Encode ${encodingLabel}`,
           formula: 'address = hrp || "1" || data5bit || checksum',
-          substitution: `${hrp}1${details.witnessVersion}${words.slice(0, 2).map((w) => w.toString(32)).join('')}…`,
+          substitution: `hrp = "${hrp}", version = ${details.witnessVersion}, ${details.fiveBitWordsCount} word data + 6 karakter checksum`,
           result: details.address,
           tone: 'good',
         },
