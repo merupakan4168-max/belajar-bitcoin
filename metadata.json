@@ -1,0 +1,6 @@
+{
+  "name": "Laboratorium Bitcoin — Belajar Cara Kerja Bitcoin dari Kode Asli",
+  "description": "Platform belajar mandiri interaktif berbahasa Indonesia untuk memahami arsitektur teknis Bitcoin berdasarkan kode Bitcoin Core, libsecp256k1, dan BIP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
