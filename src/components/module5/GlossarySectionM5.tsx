@@ -11,7 +11,7 @@ interface GlossaryTermM5 {
   example: string;
 }
 
-const MODULE5_GLOSSARY: GlossaryTermM5[] = [
+export const MODULE5_GLOSSARY: GlossaryTermM5[] = [
   {
     id: 'stack-lifo',
     term: 'Stack (LIFO) & Altstack',
@@ -134,8 +134,19 @@ const MODULE5_GLOSSARY: GlossaryTermM5[] = [
   },
 ];
 
-export function GlossarySectionM5() {
+interface GlossarySectionM5Props {
+  focusTerm?: { termId: string; nonce: number } | null;
+}
+
+export function GlossarySectionM5({ focusTerm }: GlossarySectionM5Props) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!focusTerm) return;
+    const idx = MODULE5_GLOSSARY.findIndex((item) => item.id === focusTerm.termId);
+    if (idx >= 0) setSelectedIndex(idx);
+  }, [focusTerm]);
+
   const activeTerm = selectedIndex !== null ? MODULE5_GLOSSARY[selectedIndex] : null;
 
   useEffect(() => {

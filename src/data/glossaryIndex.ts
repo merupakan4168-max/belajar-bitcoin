@@ -1,0 +1,37 @@
+import { MODULE1_GLOSSARY, type GlossaryTerm } from '../components/module1/GlossarySection';
+import { MODULE2_GLOSSARY } from '../components/module2/GlossarySectionM2';
+import { MODULE3_GLOSSARY } from '../components/module3/GlossarySectionM3';
+import { MODULE4_GLOSSARY } from '../components/module4/GlossarySectionM4';
+import { MODULE5_GLOSSARY } from '../components/module5/GlossarySectionM5';
+import { MODULE6_GLOSSARY } from '../components/module6/GlossarySectionM6';
+import { CURRICULUM_MODULES } from './curriculum';
+
+export interface GlossaryEntry extends GlossaryTerm {
+  moduleId: number;
+  moduleShortTitle: string;
+}
+
+const MODULE_SOURCES: Array<{ moduleId: number; terms: GlossaryTerm[] }> = [
+  { moduleId: 1, terms: MODULE1_GLOSSARY },
+  { moduleId: 2, terms: MODULE2_GLOSSARY },
+  { moduleId: 3, terms: MODULE3_GLOSSARY },
+  { moduleId: 4, terms: MODULE4_GLOSSARY },
+  { moduleId: 5, terms: MODULE5_GLOSSARY },
+  { moduleId: 6, terms: MODULE6_GLOSSARY },
+];
+
+export const GLOSSARY_ENTRIES: GlossaryEntry[] = MODULE_SOURCES.flatMap(
+  ({ moduleId, terms }) => {
+    const module = CURRICULUM_MODULES.find((item) => item.id === moduleId);
+    const moduleShortTitle = module?.shortTitle ?? `Modul ${moduleId}`;
+    return terms.map((term) => ({ ...term, moduleId, moduleShortTitle }));
+  }
+);
+
+export const GLOSSARY_MODULE_FILTERS = MODULE_SOURCES.map(({ moduleId }) => {
+  const module = CURRICULUM_MODULES.find((item) => item.id === moduleId);
+  return {
+    id: moduleId,
+    label: module?.shortTitle ?? `Modul ${moduleId}`,
+  };
+});

@@ -11,7 +11,7 @@ interface GlossaryTermM2 {
   example: string;
 }
 
-const MODULE2_GLOSSARY: GlossaryTermM2[] = [
+export const MODULE2_GLOSSARY: GlossaryTermM2[] = [
   {
     id: 'privkey',
     term: 'Kunci Privat & Skalar (k)',
@@ -110,8 +110,19 @@ const MODULE2_GLOSSARY: GlossaryTermM2[] = [
   },
 ];
 
-export function GlossarySectionM2() {
+interface GlossarySectionM2Props {
+  focusTerm?: { termId: string; nonce: number } | null;
+}
+
+export function GlossarySectionM2({ focusTerm }: GlossarySectionM2Props) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!focusTerm) return;
+    const idx = MODULE2_GLOSSARY.findIndex((item) => item.id === focusTerm.termId);
+    if (idx >= 0) setSelectedIndex(idx);
+  }, [focusTerm]);
+
   const activeTerm = selectedIndex !== null ? MODULE2_GLOSSARY[selectedIndex] : null;
 
   useEffect(() => {

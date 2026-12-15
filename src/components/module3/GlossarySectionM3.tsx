@@ -11,7 +11,7 @@ interface GlossaryTermM3 {
   example: string;
 }
 
-const MODULE3_GLOSSARY: GlossaryTermM3[] = [
+export const MODULE3_GLOSSARY: GlossaryTermM3[] = [
   {
     id: 'alamat',
     term: 'Alamat Bitcoin & Payload',
@@ -110,8 +110,19 @@ const MODULE3_GLOSSARY: GlossaryTermM3[] = [
   },
 ];
 
-export function GlossarySectionM3() {
+interface GlossarySectionM3Props {
+  focusTerm?: { termId: string; nonce: number } | null;
+}
+
+export function GlossarySectionM3({ focusTerm }: GlossarySectionM3Props) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!focusTerm) return;
+    const idx = MODULE3_GLOSSARY.findIndex((item) => item.id === focusTerm.termId);
+    if (idx >= 0) setSelectedIndex(idx);
+  }, [focusTerm]);
+
   const activeTerm = selectedIndex !== null ? MODULE3_GLOSSARY[selectedIndex] : null;
 
   useEffect(() => {

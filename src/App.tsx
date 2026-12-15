@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Header } from './components/Header';
+import { GlobalGlossarySearch } from './components/GlobalGlossarySearch';
 import { CurriculumMap } from './components/CurriculumMap';
 import { TechnicalAccuracyPanel } from './components/TechnicalAccuracyPanel';
 import { ConceptSection } from './components/module1/ConceptSection';
@@ -73,6 +74,32 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [activeModuleId]);
+
+  const [glossarySearchOpen, setGlossarySearchOpen] = useState(false);
+  const [glossaryFocus, setGlossaryFocus] = useState<{
+    moduleId: number;
+    termId: string;
+    nonce: number;
+  } | null>(null);
+
+  const handleOpenGlossarySearch = useCallback(() => setGlossarySearchOpen(true), []);
+  const handleCloseGlossarySearch = useCallback(() => setGlossarySearchOpen(false), []);
+
+  const handleGlossaryNavigate = useCallback((moduleId: number, termId: string) => {
+    setGlossarySearchOpen(false);
+    setActiveModuleId(moduleId);
+    setGlossaryFocus({ moduleId, termId, nonce: Date.now() });
+  }, []);
+
+  useEffect(() => {
+    if (!glossaryFocus) return;
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById('glosarium')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 90);
+    return () => window.clearTimeout(timer);
+  }, [glossaryFocus]);
 
   const [m1QuizAnswers, setM1QuizAnswers] = useState<Record<string, number>>(() => {
     try {
@@ -219,7 +246,10 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-        <Header onJumpToSimulator={handleJumpToSimulator} />
+        <Header
+          onJumpToSimulator={handleJumpToSimulator}
+          onOpenGlossarySearch={handleOpenGlossarySearch}
+        />
 
         <main className="flex-1">
           <CurriculumMap
@@ -233,7 +263,9 @@ export default function App() {
               <ConceptSection />
               <HashSimulator />
               <ByteHexVisualizer />
-              <GlossarySection />
+              <GlossarySection
+                focusTerm={glossaryFocus?.moduleId === 1 ? glossaryFocus : null}
+              />
               <CodeComparison />
               <TechnicalAccuracyPanel moduleId={1} />
               <QuizSection savedAnswers={m1QuizAnswers} onSaveAnswers={setM1QuizAnswers} />
@@ -244,7 +276,9 @@ export default function App() {
             <>
               <ConceptSectionM2 />
               <KeyCurveSimulator />
-              <GlossarySectionM2 />
+              <GlossarySectionM2
+                focusTerm={glossaryFocus?.moduleId === 2 ? glossaryFocus : null}
+              />
               <CodeComparisonM2 />
               <TechnicalAccuracyPanel moduleId={2} />
               <QuizSectionM2 savedAnswers={m2QuizAnswers} onSaveAnswers={setM2QuizAnswers} />
@@ -255,7 +289,9 @@ export default function App() {
             <>
               <ConceptSectionM3 />
               <AddressSimulator />
-              <GlossarySectionM3 />
+              <GlossarySectionM3
+                focusTerm={glossaryFocus?.moduleId === 3 ? glossaryFocus : null}
+              />
               <CodeComparisonM3 />
               <TechnicalAccuracyPanel moduleId={3} />
               <QuizSectionM3 savedAnswers={m3QuizAnswers} onSaveAnswers={setM3QuizAnswers} />
@@ -266,7 +302,9 @@ export default function App() {
             <>
               <ConceptSectionM4 />
               <TxSimulator />
-              <GlossarySectionM4 />
+              <GlossarySectionM4
+                focusTerm={glossaryFocus?.moduleId === 4 ? glossaryFocus : null}
+              />
               <CodeComparisonM4 />
               <TechnicalAccuracyPanel moduleId={4} />
               <QuizSectionM4 savedAnswers={m4QuizAnswers} onSaveAnswers={setM4QuizAnswers} />
@@ -277,7 +315,9 @@ export default function App() {
             <>
               <ConceptSectionM5 />
               <ScriptStackSimulator />
-              <GlossarySectionM5 />
+              <GlossarySectionM5
+                focusTerm={glossaryFocus?.moduleId === 5 ? glossaryFocus : null}
+              />
               <CodeComparisonM5 />
               <TechnicalAccuracyPanel moduleId={5} />
               <QuizSectionM5 savedAnswers={m5QuizAnswers} onSaveAnswers={setM5QuizAnswers} />
@@ -288,7 +328,9 @@ export default function App() {
             <>
               <ConceptSectionM6 />
               <SignatureSimulator />
-              <GlossarySectionM6 />
+              <GlossarySectionM6
+                focusTerm={glossaryFocus?.moduleId === 6 ? glossaryFocus : null}
+              />
               <CodeComparisonM6 />
               <TechnicalAccuracyPanel moduleId={6} />
               <QuizSectionM6 savedAnswers={m6QuizAnswers} onSaveAnswers={setM6QuizAnswers} />
@@ -350,6 +392,13 @@ export default function App() {
             </span>
           </div>
         </footer>
+
+        <GlobalGlossarySearch
+          open={glossarySearchOpen}
+          onOpen={handleOpenGlossarySearch}
+          onClose={handleCloseGlossarySearch}
+          onNavigate={handleGlossaryNavigate}
+        />
       </div>
     </MotionConfig>
   );

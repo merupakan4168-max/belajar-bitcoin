@@ -11,7 +11,7 @@ interface GlossaryTermM6 {
   example: string;
 }
 
-const MODULE6_GLOSSARY: GlossaryTermM6[] = [
+export const MODULE6_GLOSSARY: GlossaryTermM6[] = [
   {
     id: 'sighash',
     term: 'Sighash (Signature Hash)',
@@ -134,8 +134,19 @@ const MODULE6_GLOSSARY: GlossaryTermM6[] = [
   },
 ];
 
-export function GlossarySectionM6() {
+interface GlossarySectionM6Props {
+  focusTerm?: { termId: string; nonce: number } | null;
+}
+
+export function GlossarySectionM6({ focusTerm }: GlossarySectionM6Props) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!focusTerm) return;
+    const idx = MODULE6_GLOSSARY.findIndex((item) => item.id === focusTerm.termId);
+    if (idx >= 0) setSelectedIndex(idx);
+  }, [focusTerm]);
+
   const activeTerm = selectedIndex !== null ? MODULE6_GLOSSARY[selectedIndex] : null;
 
   useEffect(() => {

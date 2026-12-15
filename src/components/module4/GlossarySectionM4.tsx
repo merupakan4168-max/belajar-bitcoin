@@ -11,7 +11,7 @@ interface GlossaryTermM4 {
   example: string;
 }
 
-const MODULE4_GLOSSARY: GlossaryTermM4[] = [
+export const MODULE4_GLOSSARY: GlossaryTermM4[] = [
   {
     id: 'utxo',
     term: 'UTXO & UTXO Set (Chainstate)',
@@ -134,8 +134,19 @@ const MODULE4_GLOSSARY: GlossaryTermM4[] = [
   },
 ];
 
-export function GlossarySectionM4() {
+interface GlossarySectionM4Props {
+  focusTerm?: { termId: string; nonce: number } | null;
+}
+
+export function GlossarySectionM4({ focusTerm }: GlossarySectionM4Props) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!focusTerm) return;
+    const idx = MODULE4_GLOSSARY.findIndex((item) => item.id === focusTerm.termId);
+    if (idx >= 0) setSelectedIndex(idx);
+  }, [focusTerm]);
+
   const activeTerm = selectedIndex !== null ? MODULE4_GLOSSARY[selectedIndex] : null;
 
   useEffect(() => {

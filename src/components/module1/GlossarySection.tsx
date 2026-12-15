@@ -11,7 +11,7 @@ export interface GlossaryTerm {
   example: string;
 }
 
-const MODULE1_GLOSSARY: GlossaryTerm[] = [
+export const MODULE1_GLOSSARY: GlossaryTerm[] = [
   {
     id: 'hash',
     term: 'Fungsi Hash (Digest)',
@@ -134,8 +134,18 @@ const MODULE1_GLOSSARY: GlossaryTerm[] = [
   },
 ];
 
-export function GlossarySection() {
+interface GlossarySectionProps {
+  focusTerm?: { termId: string; nonce: number } | null;
+}
+
+export function GlossarySection({ focusTerm }: GlossarySectionProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!focusTerm) return;
+    const idx = MODULE1_GLOSSARY.findIndex((item) => item.id === focusTerm.termId);
+    if (idx >= 0) setSelectedIndex(idx);
+  }, [focusTerm]);
 
   const activeTerm = selectedIndex !== null ? MODULE1_GLOSSARY[selectedIndex] : null;
 
