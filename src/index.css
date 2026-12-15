@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -7,14 +8,27 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
   html {
     font-family: var(--font-sans);
     background-color: #f8fafc;
     color: #0f172a;
+    color-scheme: light;
     scroll-behavior: smooth;
     scroll-padding-top: 6.25rem;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    background-color: #020617;
+    color: #f1f5f9;
+    color-scheme: dark;
   }
 
   @media (min-width: 1024px) {

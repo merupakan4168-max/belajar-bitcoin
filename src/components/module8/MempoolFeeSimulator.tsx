@@ -198,7 +198,7 @@ export function MempoolFeeSimulator() {
   }, [cpfpParentVb, cpfpParentFee, cpfpChildVb, cpfpChildFeeInput, mempoolCutoff]);
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-slate-950">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-xs font-medium text-amber-300">
           03. Simulator Interaktif (Logika Kebijakan Bitcoin Core)
@@ -232,7 +232,7 @@ export function MempoolFeeSimulator() {
                 className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'border-amber-500 bg-amber-500 text-slate-950'
-                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-700 bg-slate-900 dark:bg-slate-950 text-slate-300 hover:bg-slate-800'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -246,7 +246,7 @@ export function MempoolFeeSimulator() {
         {activeTab === 'mempool' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-300">
                     Kontrol Kapasitas Mini-Blok &amp; Aksi
@@ -379,18 +379,18 @@ export function MempoolFeeSimulator() {
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-lg border border-slate-700 bg-slate-900 p-3.5"
+                    className="rounded-lg border border-slate-700 bg-slate-900 dark:bg-slate-950 p-3.5"
                   >
                     <div className="text-[11px] text-slate-400">{stat.label}</div>
                     <div className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-slate-50 [overflow-wrap:anywhere]">
                       {stat.value}
                     </div>
-                    <div className="text-[10px] text-slate-500">{stat.hint}</div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">{stat.hint}</div>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
                     <Cpu className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -468,7 +468,7 @@ export function MempoolFeeSimulator() {
         {activeTab === 'rbf' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Parameter Transaksi Awal &amp; Pengganti
                 </div>
@@ -611,7 +611,7 @@ export function MempoolFeeSimulator() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-2.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-2.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Evaluasi 5 Aturan Resmi BIP 125
                 </div>
@@ -650,7 +650,7 @@ export function MempoolFeeSimulator() {
         {activeTab === 'cpfp' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Paket Transaksi Induk (Parent) + Anak (Child)
                 </div>
@@ -722,19 +722,19 @@ export function MempoolFeeSimulator() {
 
             <div className="min-w-0 space-y-4 lg:col-span-7">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-lg border border-slate-700 bg-slate-900 p-4">
+                <div className="rounded-lg border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4">
                   <div className="text-[11px] text-slate-400">Rate Parent Awal</div>
                   <div className="mt-1 font-mono text-lg font-semibold text-slate-100">
                     {cpfpEval.parentFeeRate.toFixed(2)} sat/vB
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-700 bg-slate-900 p-4">
+                <div className="rounded-lg border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4">
                   <div className="text-[11px] text-slate-400">Rate Child Sendiri</div>
                   <div className="mt-1 font-mono text-lg font-semibold text-amber-300">
                     {cpfpEval.childFeeRate.toFixed(2)} sat/vB
                   </div>
                 </div>
-                <div className="rounded-lg border border-emerald-700/70 bg-slate-900 p-4">
+                <div className="rounded-lg border border-emerald-700/70 bg-slate-900 dark:bg-slate-950 p-4">
                   <div className="text-[11px] text-slate-400">Skor Efektif Paket</div>
                   <div className="mt-1 font-mono text-lg font-bold text-emerald-300">
                     {cpfpEval.effectiveFeeRate.toFixed(2)} sat/vB
@@ -776,7 +776,7 @@ export function MempoolFeeSimulator() {
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <a
           href="#kalkulator"
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
         >
           Buka lembar hitung: fee rate, syarat RBF, dan skor paket CPFP →
         </a>

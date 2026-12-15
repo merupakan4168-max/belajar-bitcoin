@@ -167,7 +167,7 @@ export function BlockConsensusSimulator() {
   };
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-slate-950">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-xs font-medium text-amber-300">
           03. Simulator Interaktif (Pipeline Validasi Bitcoin Core &amp; Chainwork Reorg)
@@ -200,7 +200,7 @@ export function BlockConsensusSimulator() {
                 className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'border-amber-500 bg-amber-500 text-slate-950'
-                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-700 bg-slate-900 dark:bg-slate-950 text-slate-300 hover:bg-slate-800'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -214,7 +214,7 @@ export function BlockConsensusSimulator() {
         {activeTab === 'pipeline' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-300">
                     Skenario Uji Blok ({activePresetLabel})
@@ -432,7 +432,7 @@ export function BlockConsensusSimulator() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-2.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-300">
                     Daftar Audit Konsensus (12 Pengecekan Berurutan)
@@ -490,7 +490,7 @@ export function BlockConsensusSimulator() {
         {activeTab === 'reorg' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                 <div className="text-xs font-semibold text-amber-300">
                   Simulasi Adu Dua Cabang Fork (nChainWork)
                 </div>
@@ -511,7 +511,7 @@ export function BlockConsensusSimulator() {
                         max={20}
                         value={blocksA}
                         onChange={(e) => setBlocksA(Math.max(1, Number(e.target.value) || 1))}
-                        className="mt-1 min-h-[38px] w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-100"
+                        className="mt-1 min-h-[38px] w-full rounded border border-slate-700 bg-slate-900 dark:bg-slate-950 px-2.5 py-1 font-mono text-xs text-slate-100"
                       />
                     </div>
                     <div>
@@ -522,7 +522,7 @@ export function BlockConsensusSimulator() {
                         id="m10-fa-bits"
                         value={bitsAHex}
                         onChange={(e) => setBitsAHex(e.target.value)}
-                        className="mt-1 min-h-[38px] w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-xs text-slate-100"
+                        className="mt-1 min-h-[38px] w-full rounded border border-slate-700 bg-slate-900 dark:bg-slate-950 px-2 py-1 font-mono text-xs text-slate-100"
                       >
                         <option value="0x1d00ffff">0x1d00ffff (Diff 1)</option>
                         <option value="0x1c7fffff">0x1c7fffff (Diff 2)</option>
@@ -548,7 +548,7 @@ export function BlockConsensusSimulator() {
                         max={20}
                         value={blocksB}
                         onChange={(e) => setBlocksB(Math.max(1, Number(e.target.value) || 1))}
-                        className="mt-1 min-h-[38px] w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-100"
+                        className="mt-1 min-h-[38px] w-full rounded border border-slate-700 bg-slate-900 dark:bg-slate-950 px-2.5 py-1 font-mono text-xs text-slate-100"
                       />
                     </div>
                     <div>
@@ -559,7 +559,7 @@ export function BlockConsensusSimulator() {
                         id="m10-fb-bits"
                         value={bitsBHex}
                         onChange={(e) => setBitsBHex(e.target.value)}
-                        className="mt-1 min-h-[38px] w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-xs text-slate-100"
+                        className="mt-1 min-h-[38px] w-full rounded border border-slate-700 bg-slate-900 dark:bg-slate-950 px-2 py-1 font-mono text-xs text-slate-100"
                       >
                         <option value="0x1d00ffff">0x1d00ffff (Diff 1)</option>
                         <option value="0x1c7fffff">0x1c7fffff (Diff 2)</option>
@@ -619,7 +619,7 @@ export function BlockConsensusSimulator() {
                 <p className="mt-2 text-xs leading-relaxed opacity-90">{forkResult.summary}</p>
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="text-xs font-semibold text-amber-300">
                   Perhitungan GetBlockProof() &amp; Total nChainWork
                 </div>
@@ -665,7 +665,7 @@ export function BlockConsensusSimulator() {
                     onClick={() => setSelectedPolicyId(sc.id)}
                     className={`w-full rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-amber-500 bg-slate-900'
+                        ? 'border-amber-500 bg-slate-900 dark:bg-slate-950'
                         : 'border-slate-800 bg-slate-900/60 hover:bg-slate-900'
                     }`}
                   >
@@ -679,7 +679,7 @@ export function BlockConsensusSimulator() {
             </div>
 
             <div className="min-w-0 space-y-4 lg:col-span-7">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                 <h3 className="text-base font-bold text-white">{activePolicyScenario.label}</h3>
 
                 <div
@@ -736,7 +736,7 @@ export function BlockConsensusSimulator() {
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <a
           href="#kalkulator"
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
         >
           Buka lembar hitung: audit batas coinbase, weight/sigops, &amp; chainwork reorg →
         </a>

@@ -199,18 +199,18 @@ export function SignatureSimulator() {
   }, [demoPrivNum, demoNonceK, reuseMsg1, reuseMsg2]);
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-white">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-6 sm:px-6 sm:py-12">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-amber-800">
+            <div className="flex items-center gap-2 text-xs font-medium text-amber-800 dark:text-amber-300">
               <FileSignature className="h-4 w-4" aria-hidden="true" />
               <span>03. Laboratorium Tanda Tangan &amp; Sighash Bitcoin</span>
             </div>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
               Uji Sighash, Bandingkan ECDSA vs Schnorr, dan Simulasikan Nonce Reuse
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               Seluruh perkalian kurva <code className="font-mono">secp256k1</code>, RFC 6979,
               BIP 340, dan <code className="font-mono">TapSighash</code> dihitung langsung secara
               matematis di browser.
@@ -288,14 +288,14 @@ export function SignatureSimulator() {
         />
 
         {/* Tab Selector */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-200 pb-4 sm:flex-wrap sm:overflow-visible">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800 pb-4 sm:flex-wrap sm:overflow-visible">
           <button
             type="button"
             onClick={() => setActiveTab('sign-compare')}
             className={`rounded-lg border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'sign-compare'
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             1. Tanda Tangan ECDSA vs Schnorr (BIP 340)
@@ -305,8 +305,8 @@ export function SignatureSimulator() {
             onClick={() => setActiveTab('sighash')}
             className={`rounded-lg border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'sighash'
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             2. Kalkulator Flag Sighash (BIP 143 &amp; TapSighash)
@@ -317,7 +317,7 @@ export function SignatureSimulator() {
             className={`rounded-lg border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === 'nonce-reuse'
                 ? 'border-red-700 bg-red-700 text-white'
-                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             3. Eksperimen Bahaya Nonce Reuse (Curi Kunci Privat)
@@ -328,13 +328,13 @@ export function SignatureSimulator() {
         {activeTab === 'sign-compare' && (
           <div className="space-y-6">
             {/* Controls Card */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-4">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="min-w-0 lg:col-span-6 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label
                       htmlFor="m6-privkey"
-                      className="text-xs font-semibold text-slate-900"
+                      className="text-xs font-semibold text-slate-900 dark:text-slate-100"
                     >
                       Kunci Privat Latihan (32 Byte Hex · Rentang 1 s/d n−1)
                     </label>
@@ -349,14 +349,14 @@ export function SignatureSimulator() {
                           setAuxZero(true);
                           setTamperMsg(false);
                         }}
-                        className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100 cursor-pointer"
+                        className="rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/35 px-2 py-0.5 text-[11px] font-medium text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950/60 cursor-pointer"
                       >
                         Vektor Uji BIP 340 #0 (k=3)
                       </button>
                       <button
                         type="button"
                         onClick={() => setPrivHexInput(generatePracticePrivateKeyHex())}
-                        className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                       >
                         <RefreshCw className="h-3 w-3" aria-hidden="true" />
                         <span>Acak</span>
@@ -369,17 +369,17 @@ export function SignatureSimulator() {
                     value={privHexInput}
                     onChange={(e) => setPrivHexInput(e.target.value)}
                     spellCheck={false}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-amber-700 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none"
                   />
                   {!parsedPrivBigInt && (
-                    <p className="text-[11px] text-red-700">
+                    <p className="text-[11px] text-red-700 dark:text-red-400">
                       Kunci privat harus hex valid 1–64 karakter dengan nilai antara 1 dan n−1.
                     </p>
                   )}
                 </div>
 
-                <div className="lg:col-span-6 space-y-2">
-                  <span className="block text-xs font-semibold text-slate-900">
+                <div className="min-w-0 lg:col-span-6 space-y-2">
+                  <span className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
                     Pesan / Digest 32-Byte yang Ditandatangani
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -391,8 +391,8 @@ export function SignatureSimulator() {
                       }}
                       className={`rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                         msgMode === 'zero32'
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-300 bg-white text-slate-700'
+                          ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       0x00…00 (BIP 340 Vektor #0)
@@ -405,8 +405,8 @@ export function SignatureSimulator() {
                       }}
                       className={`rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                         msgMode === 'text'
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-300 bg-white text-slate-700'
+                          ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       Teks (SHA-256)
@@ -419,8 +419,8 @@ export function SignatureSimulator() {
                       }}
                       className={`rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                         msgMode === 'sighash'
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-300 bg-white text-slate-700'
+                          ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       Pakai Sighash dari Tab 2
@@ -432,45 +432,45 @@ export function SignatureSimulator() {
                       type="text"
                       value={customTextMsg}
                       onChange={(e) => setCustomTextMsg(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-amber-700 focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none"
                       placeholder="Ketik pesan transaksi..."
                     />
                   )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs">
                 <div className="flex flex-wrap items-center gap-4">
-                  <label className="inline-flex items-center gap-2 text-slate-700 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={!auxZero}
                       onChange={(e) => setAuxZero(!e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-amber-700"
+                      className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-amber-700 dark:text-amber-400"
                     />
                     <span>Sertakan aux_rand32 acak pada Schnorr BIP 340</span>
                   </label>
 
-                  <label className="inline-flex items-center gap-2 font-medium text-red-900 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 font-medium text-red-900 dark:text-red-200 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tamperMsg}
                       onChange={(e) => setTamperMsg(e.target.checked)}
-                      className="h-4 w-4 rounded border-red-300 text-red-700"
+                      className="h-4 w-4 rounded border-red-300 dark:border-red-700 text-red-700 dark:text-red-400"
                     />
                     <span>Simulasi Penyerang Ubah 1 Bit Pesan Saat Verifikasi</span>
                   </label>
                 </div>
 
-                <div className="font-mono text-[11px] text-slate-600">
+                <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
                   Digest ({msg32Bytes.length}B): {bytesToHex(msg32Bytes).slice(0, 20)}…
                 </div>
               </div>
             </div>
 
             {isOfficialVector0 && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 px-4 py-3 text-xs text-emerald-950 dark:text-emerald-100">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>Cocok 100% dengan BIP 340 Test Vector #0 Resmi:</strong> Kunci privat{' '}
                   <code className="font-mono">k=3</code>, pesan nol, dan aux nol menghasilkan
@@ -486,43 +486,43 @@ export function SignatureSimulator() {
             {ecdsaResult?.valid && schnorrResult?.valid && verificationCheckAfterTamper && (
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {/* Left: ECDSA */}
-                <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                     <div>
-                      <div className="text-xs font-mono text-slate-500">
+                      <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                         Legacy &amp; SegWit v0
                       </div>
-                      <h3 className="text-lg font-bold text-slate-900">
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                         ECDSA (RFC 6979 + Low-S + DER)
                       </h3>
                     </div>
-                    <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-bold text-slate-800">
+                    <span className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2.5 py-1 font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
                       {ecdsaResult.derByteLengthWithSighash} byte
                     </span>
                   </div>
 
                   <div className="space-y-2.5 text-xs">
                     <div>
-                      <div className="text-slate-500 font-medium">
+                      <div className="text-slate-500 dark:text-slate-400 font-medium">
                         Kunci Publik Compressed (33 byte)
                       </div>
-                      <div className="mt-0.5 font-mono text-slate-900 break-all bg-slate-50 rounded p-2 border border-slate-200">
+                      <div className="mt-0.5 font-mono text-slate-900 dark:text-slate-100 break-all bg-slate-50 dark:bg-slate-950 rounded p-2 border border-slate-200 dark:border-slate-800">
                         {ecdsaResult.pubKeyCompressedHex}
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div>
-                        <div className="text-slate-500 font-medium">Nonce Deterministik k</div>
-                        <div className="mt-0.5 font-mono text-slate-800 break-all bg-slate-50 rounded p-2 border border-slate-200">
+                        <div className="text-slate-500 dark:text-slate-400 font-medium">Nonce Deterministik k</div>
+                        <div className="mt-0.5 font-mono text-slate-800 dark:text-slate-200 break-all bg-slate-50 dark:bg-slate-950 rounded p-2 border border-slate-200 dark:border-slate-800">
                           {ecdsaResult.nonceKHex.slice(0, 24)}…
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500 font-medium">
+                        <div className="text-slate-500 dark:text-slate-400 font-medium">
                           Normalisasi Low-S (BIP 146)
                         </div>
-                        <div className="mt-0.5 font-mono text-slate-800 bg-slate-50 rounded p-2 border border-slate-200">
+                        <div className="mt-0.5 font-mono text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-slate-950 rounded p-2 border border-slate-200 dark:border-slate-800">
                           {ecdsaResult.wasLowSNormApplied
                             ? 'Diubah menjadi n − s (High-S ditolak)'
                             : 'Sudah Low-S (s <= n/2)'}
@@ -531,26 +531,26 @@ export function SignatureSimulator() {
                     </div>
 
                     <div>
-                      <div className="text-slate-500 font-medium">
+                      <div className="text-slate-500 dark:text-slate-400 font-medium">
                         Komponen r (R.x mod n) &amp; s_low
                       </div>
-                      <div className="mt-1 space-y-1 font-mono text-[11px] bg-slate-50 rounded p-2.5 border border-slate-200 break-all">
+                      <div className="mt-1 space-y-1 font-mono text-[11px] bg-slate-50 dark:bg-slate-950 rounded p-2.5 border border-slate-200 dark:border-slate-800 break-all">
                         <div>
-                          <span className="text-amber-800 font-semibold">r =</span> {ecdsaResult.rHex}
+                          <span className="text-amber-800 dark:text-amber-300 font-semibold">r =</span> {ecdsaResult.rHex}
                         </div>
                         <div>
-                          <span className="text-sky-800 font-semibold">s =</span>{' '}
+                          <span className="text-sky-800 dark:text-sky-300 font-semibold">s =</span>{' '}
                           {ecdsaResult.sLowHex}
                         </div>
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-slate-500 font-medium">
+                      <div className="text-slate-500 dark:text-slate-400 font-medium">
                         Output Wire Format: ASN.1 DER + Sighash Byte (
                         {ecdsaResult.derByteLengthWithSighash} B)
                       </div>
-                      <div className="mt-1 font-mono text-[11px] text-slate-900 bg-slate-900/5 rounded p-2.5 border border-slate-200 break-all">
+                      <div className="mt-1 font-mono text-[11px] text-slate-900 dark:text-slate-100 bg-slate-900/5 rounded p-2.5 border border-slate-200 dark:border-slate-800 break-all">
                         {ecdsaResult.derWithSighashHex}
                       </div>
                     </div>
@@ -558,18 +558,18 @@ export function SignatureSimulator() {
                     <div
                       className={`flex items-center gap-2 rounded-lg border p-3 font-semibold ${
                         verificationCheckAfterTamper.ecdsaOk
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                          : 'border-red-200 bg-red-50 text-red-900'
+                          ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/35 text-emerald-900 dark:text-emerald-200'
+                          : 'border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/35 text-red-900 dark:text-red-200'
                       }`}
                     >
                       {verificationCheckAfterTamper.ecdsaOk ? (
                         <>
-                          <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                           <span>Verifikasi ECDSA SAH (R&apos;.x mod n == r)</span>
                         </>
                       ) : (
                         <>
-                          <XCircle className="h-4 w-4 text-red-700 shrink-0" />
+                          <XCircle className="h-4 w-4 text-red-700 dark:text-red-400 shrink-0" />
                           <span>
                             Verifikasi ECDSA DITOLAK! Hash pesan telah diubah sehingga R&apos;.x != r.
                           </span>
@@ -580,28 +580,28 @@ export function SignatureSimulator() {
                 </div>
 
                 {/* Right: Schnorr BIP 340 */}
-                <div className="rounded-xl border border-amber-200 bg-amber-50/15 p-5 space-y-4">
-                  <div className="flex items-center justify-between border-b border-amber-200 pb-3">
+                <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/15 p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-amber-200 dark:border-amber-800/70 pb-3">
                     <div>
-                      <div className="text-xs font-mono text-amber-800">Taproot v1 (BIP 340)</div>
-                      <h3 className="text-lg font-bold text-slate-900">
+                      <div className="text-xs font-mono text-amber-800 dark:text-amber-300">Taproot v1 (BIP 340)</div>
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                         Schnorr (64 Byte Tanpa DER)
                       </h3>
                     </div>
-                    <span className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-xs font-bold text-amber-900">
+                    <span className="rounded-md border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/35 px-2.5 py-1 font-mono text-xs font-bold text-amber-900 dark:text-amber-200">
                       64 byte tetap
                     </span>
                   </div>
 
                   <div className="space-y-2.5 text-xs">
                     <div>
-                      <div className="text-slate-500 font-medium">
+                      <div className="text-slate-500 dark:text-slate-400 font-medium">
                         x-only PubKey P.x (32 byte · y dipaksa genap)
                       </div>
-                      <div className="mt-0.5 font-mono text-slate-900 break-all bg-white rounded p-2 border border-slate-200">
+                      <div className="mt-0.5 font-mono text-slate-900 dark:text-slate-100 break-all bg-white dark:bg-slate-900 rounded p-2 border border-slate-200 dark:border-slate-800">
                         {schnorrResult.xOnlyPubKeyHex}
                         {schnorrResult.wasPrivNegatedForEvenY && (
-                          <div className="mt-1 text-[10px] text-amber-800">
+                          <div className="mt-1 text-[10px] text-amber-800 dark:text-amber-300">
                             Catatan: koordinat y(P) ganjil, sehingga kunci privat d dinegasi
                             menjadi n − d sebelum tanda tangan.
                           </div>
@@ -611,45 +611,45 @@ export function SignatureSimulator() {
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div>
-                        <div className="text-slate-500 font-medium">
+                        <div className="text-slate-500 dark:text-slate-400 font-medium">
                           Nonce R.x (y(R) genap)
                         </div>
-                        <div className="mt-0.5 font-mono text-slate-800 break-all bg-white rounded p-2 border border-slate-200">
+                        <div className="mt-0.5 font-mono text-slate-800 dark:text-slate-200 break-all bg-white dark:bg-slate-900 rounded p-2 border border-slate-200 dark:border-slate-800">
                           {schnorrResult.rPointXHex.slice(0, 24)}…
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500 font-medium">
+                        <div className="text-slate-500 dark:text-slate-400 font-medium">
                           Challenge e (BIP0340/challenge)
                         </div>
-                        <div className="mt-0.5 font-mono text-slate-800 break-all bg-white rounded p-2 border border-slate-200">
+                        <div className="mt-0.5 font-mono text-slate-800 dark:text-slate-200 break-all bg-white dark:bg-slate-900 rounded p-2 border border-slate-200 dark:border-slate-800">
                           {schnorrResult.challengeEHex.slice(0, 24)}…
                         </div>
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-slate-500 font-medium">
+                      <div className="text-slate-500 dark:text-slate-400 font-medium">
                         Komponen R.x (32B) &amp; s = k + e·d (32B)
                       </div>
-                      <div className="mt-1 space-y-1 font-mono text-[11px] bg-white rounded p-2.5 border border-slate-200 break-all">
+                      <div className="mt-1 space-y-1 font-mono text-[11px] bg-white dark:bg-slate-900 rounded p-2.5 border border-slate-200 dark:border-slate-800 break-all">
                         <div>
-                          <span className="text-amber-800 font-semibold">R.x =</span>{' '}
+                          <span className="text-amber-800 dark:text-amber-300 font-semibold">R.x =</span>{' '}
                           {schnorrResult.rPointXHex}
                         </div>
                         <div>
-                          <span className="text-sky-800 font-semibold">s =</span>{' '}
+                          <span className="text-sky-800 dark:text-sky-300 font-semibold">s =</span>{' '}
                           {schnorrResult.sHex}
                         </div>
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-slate-500 font-medium">
+                      <div className="text-slate-500 dark:text-slate-400 font-medium">
                         Output Wire Format: 64 Byte Langsung (Hemat{' '}
                         {ecdsaResult.derByteLengthWithSighash - 64} byte dari ECDSA!)
                       </div>
-                      <div className="mt-1 font-mono text-[11px] text-slate-900 bg-amber-50 rounded p-2.5 border border-amber-200 break-all">
+                      <div className="mt-1 font-mono text-[11px] text-slate-900 dark:text-slate-100 bg-amber-50 dark:bg-amber-950/35 rounded p-2.5 border border-amber-200 dark:border-amber-800/70 break-all">
                         {schnorrResult.signature64Hex}
                       </div>
                     </div>
@@ -657,18 +657,18 @@ export function SignatureSimulator() {
                     <div
                       className={`flex items-center gap-2 rounded-lg border p-3 font-semibold ${
                         verificationCheckAfterTamper.schnorrOk
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                          : 'border-red-200 bg-red-50 text-red-900'
+                          ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/35 text-emerald-900 dark:text-emerald-200'
+                          : 'border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/35 text-red-900 dark:text-red-200'
                       }`}
                     >
                       {verificationCheckAfterTamper.schnorrOk ? (
                         <>
-                          <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                           <span>Verifikasi Schnorr SAH (s·G == R + e·P)</span>
                         </>
                       ) : (
                         <>
-                          <XCircle className="h-4 w-4 text-red-700 shrink-0" />
+                          <XCircle className="h-4 w-4 text-red-700 dark:text-red-400 shrink-0" />
                           <span>
                             Verifikasi Schnorr DITOLAK! Titik s·G − e·P tidak sama dengan R.
                           </span>
@@ -685,10 +685,10 @@ export function SignatureSimulator() {
         {/* TAB 2: SIGHASH CALCULATOR */}
         {activeTab === 'sighash' && (
           <div className="space-y-6">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="lg:col-span-5 space-y-2">
-                  <span className="block text-xs font-semibold text-slate-900">
+                <div className="min-w-0 lg:col-span-5 space-y-2">
+                  <span className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
                     Skema Sighash Protokol
                   </span>
                   <div className="flex gap-2">
@@ -697,8 +697,8 @@ export function SignatureSimulator() {
                       onClick={() => setScheme('bip341')}
                       className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
                         scheme === 'bip341'
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-300 bg-white text-slate-700'
+                          ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       Taproot (BIP 341)
@@ -711,8 +711,8 @@ export function SignatureSimulator() {
                       }}
                       className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
                         scheme === 'bip143'
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-300 bg-white text-slate-700'
+                          ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       SegWit v0 (BIP 143)
@@ -720,8 +720,8 @@ export function SignatureSimulator() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 space-y-2">
-                  <span className="block text-xs font-semibold text-slate-900">
+                <div className="min-w-0 lg:col-span-7 space-y-2">
+                  <span className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
                     Pilih Flag Sighash (Mengatur Komponen yang Dikunci)
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -739,7 +739,7 @@ export function SignatureSimulator() {
                           className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold cursor-pointer ${
                             active
                               ? 'border-amber-700 bg-amber-700 text-white'
-                              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                              : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                           }`}
                         >
                           {flag === 'DEFAULT' ? 'DEFAULT (0x00)' : `SIGHASH_${flag}`}
@@ -750,8 +750,8 @@ export function SignatureSimulator() {
                     <label
                       className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-xs ${
                         baseFlag === 'DEFAULT'
-                          ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-                          : 'border-slate-300 bg-white text-slate-800 cursor-pointer'
+                          ? 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 cursor-pointer'
                       }`}
                     >
                       <input
@@ -759,7 +759,7 @@ export function SignatureSimulator() {
                         disabled={baseFlag === 'DEFAULT'}
                         checked={baseFlag !== 'DEFAULT' && anyoneCanPay}
                         onChange={(e) => setAnyoneCanPay(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded border-slate-300 text-amber-700"
+                        className="h-3.5 w-3.5 rounded border-slate-300 dark:border-slate-700 text-amber-700 dark:text-amber-400"
                       />
                       <span>+ ANYONECANPAY (0x80)</span>
                     </label>
@@ -768,9 +768,9 @@ export function SignatureSimulator() {
               </div>
 
               {/* Editable Tx Values to watch Sighash change or stay invariant! */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-slate-200 pt-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-slate-200 dark:border-slate-800 pt-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                     Output #0 Penerima (satoshi)
                   </label>
                   <input
@@ -779,11 +779,11 @@ export function SignatureSimulator() {
                     step={1000}
                     value={out1Amount}
                     onChange={(e) => setOut1Amount(Number(e.target.value) || 0)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                     Output #1 Kembalian (satoshi)
                   </label>
                   <input
@@ -792,14 +792,14 @@ export function SignatureSimulator() {
                     step={1000}
                     value={out2Amount}
                     onChange={(e) => setOut2Amount(Number(e.target.value) || 0)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
-                  <span className="mt-0.5 block text-[10px] text-slate-500">
+                  <span className="mt-0.5 block text-[10px] text-slate-500 dark:text-slate-400">
                     Coba ubah saat mode SINGLE atau NONE: lihat apakah digest sighash ikut berubah!
                   </span>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                     nLockTime Transaksi
                   </label>
                   <input
@@ -807,7 +807,7 @@ export function SignatureSimulator() {
                     min={0}
                     value={txLocktime}
                     onChange={(e) => setTxLocktime(Math.max(0, Number(e.target.value) || 0))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -815,8 +815,8 @@ export function SignatureSimulator() {
 
             {/* Sighash Field Breakdown & Result */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-7 space-y-2.5">
-                <div className="text-xs font-semibold text-slate-900">
+              <div className="min-w-0 lg:col-span-7 space-y-2.5">
+                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                   Struktur Komitmen Preimage ({sighashResult.preimageByteLength} byte total)
                 </div>
                 {sighashResult.fields.map((f) => (
@@ -824,50 +824,50 @@ export function SignatureSimulator() {
                     key={f.name}
                     className={`rounded-xl border p-3.5 text-xs ${
                       f.committed
-                        ? 'border-emerald-200 bg-emerald-50/40'
-                        : 'border-amber-200 bg-amber-50/50'
+                        ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/30'
+                        : 'border-amber-200 dark:border-amber-800/70 bg-amber-50/50 dark:bg-amber-950/35'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 font-semibold text-slate-900">
+                      <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
                         {f.committed ? (
-                          <Lock className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                          <Lock className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                         ) : (
-                          <Unlock className="h-3.5 w-3.5 text-amber-700 shrink-0" />
+                          <Unlock className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
                         )}
                         <span className="font-mono">{f.name}</span>
                       </div>
                       <span
                         className={`font-mono text-[11px] font-semibold ${
-                          f.committed ? 'text-emerald-800' : 'text-amber-900'
+                          f.committed ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-900 dark:text-amber-200'
                         }`}
                       >
                         {f.committed ? `TERKUNCI (${f.byteCount} B)` : 'TIDAK DIKUNCI'}
                       </span>
                     </div>
-                    <p className="mt-1 text-slate-700">{f.note}</p>
-                    <div className="mt-1.5 font-mono text-[10px] text-slate-500 break-all">
+                    <p className="mt-1 text-slate-700 dark:text-slate-300">{f.note}</p>
+                    <div className="mt-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400 break-all">
                       {f.hex.length > 96 ? `${f.hex.slice(0, 64)}…${f.hex.slice(-24)}` : f.hex}
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between space-y-4">
+              <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
-                  <div className="text-xs font-mono font-semibold text-amber-800">
+                  <div className="text-xs font-mono font-semibold text-amber-800 dark:text-amber-300">
                     {sighashResult.sighashLabel} (0x
                     {sighashResult.sighashTypeByte.toString(16).padStart(2, '0')})
                   </div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     Hasil Digest Sighash 32-Byte
                   </h3>
-                  <p className="text-xs leading-relaxed text-slate-600">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     {scheme === 'bip341'
                       ? 'Dihitung dengan tagged hash "TapSighash" atas seluruh preimage BIP 341.'
                       : 'Dihitung dengan double-SHA256 (CHash256) atas preimage BIP 143.'}
                   </p>
-                  <div className="rounded-lg border border-slate-200 bg-slate-900 p-3.5 font-mono text-xs text-amber-200 break-all">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 p-3.5 font-mono text-xs text-amber-200 break-all">
                     {sighashResult.sighashHex}
                   </div>
                 </div>
@@ -892,15 +892,15 @@ export function SignatureSimulator() {
         {/* TAB 3: NONCE REUSE ATTACK DEMO */}
         {activeTab === 'nonce-reuse' && (
           <div className="space-y-6">
-            <div className="rounded-xl border border-red-200 bg-red-50/50 p-5 space-y-4">
+            <div className="rounded-xl border border-red-200 dark:border-red-800/70 bg-red-50/50 p-5 space-y-4">
               <div className="flex items-start gap-3">
-                <ShieldAlert className="h-5 w-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <ShieldAlert className="h-5 w-5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <h3 className="text-base font-bold text-red-950">
+                  <h3 className="text-base font-bold text-red-950 dark:text-red-100">
                     Simulasi Nyata: Bagaimana Angka Nonce k yang Dipakai Ulang Membocorkan Kunci
                     Privat
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-red-900">
+                  <p className="mt-1 text-xs leading-relaxed text-red-900 dark:text-red-200">
                     Jika sebuah dompet rusak gagal membuat nonce unik (tidak memakai RFC 6979) dan
                     memakai nilai <code className="font-mono font-bold">k</code> yang sama persis
                     untuk dua transaksi berbeda, kedua tanda tangan memiliki nilai{' '}
@@ -912,75 +912,75 @@ export function SignatureSimulator() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-800">
+                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200">
                     Kunci Privat Rahasia Korban (Angka)
                   </label>
                   <input
                     type="text"
                     value={demoPrivNum}
                     onChange={(e) => setDemoPrivNum(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-red-900">
+                  <label className="block text-[11px] font-semibold text-red-900 dark:text-red-200">
                     Nonce k yang Dipakai Dua Kali
                   </label>
                   <input
                     type="text"
                     value={demoNonceK}
                     onChange={(e) => setDemoNonceK(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-red-300 bg-white px-3 py-1.5 font-mono text-xs text-red-950"
+                    className="mt-1 w-full rounded-lg border border-red-300 dark:border-red-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-red-950 dark:text-red-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-800">
+                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200">
                     Transaksi #1 (z1)
                   </label>
                   <input
                     type="text"
                     value={reuseMsg1}
                     onChange={(e) => setReuseMsg1(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-800">
+                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200">
                     Transaksi #2 (z2)
                   </label>
                   <input
                     type="text"
                     value={reuseMsg2}
                     onChange={(e) => setReuseMsg2(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
-                <div className="font-semibold text-slate-900">Tanda Tangan #1 (Publik di Blok)</div>
-                <div className="font-mono text-[11px] break-all text-slate-700 bg-slate-50 p-2.5 rounded border border-slate-200">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2 text-xs">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">Tanda Tangan #1 (Publik di Blok)</div>
+                <div className="font-mono text-[11px] break-all text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 p-2.5 rounded border border-slate-200 dark:border-slate-800">
                   <div>
-                    <span className="text-red-700 font-bold">r1 =</span>{' '}
+                    <span className="text-red-700 dark:text-red-400 font-bold">r1 =</span>{' '}
                     {nonceReuseDemo.sig1.rHex}
                   </div>
                   <div className="mt-1">
-                    <span className="text-slate-600 font-semibold">s1 =</span>{' '}
+                    <span className="text-slate-600 dark:text-slate-400 font-semibold">s1 =</span>{' '}
                     {nonceReuseDemo.sig1.sRawHex}
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
-                <div className="font-semibold text-slate-900">Tanda Tangan #2 (Publik di Blok)</div>
-                <div className="font-mono text-[11px] break-all text-slate-700 bg-slate-50 p-2.5 rounded border border-slate-200">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2 text-xs">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">Tanda Tangan #2 (Publik di Blok)</div>
+                <div className="font-mono text-[11px] break-all text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 p-2.5 rounded border border-slate-200 dark:border-slate-800">
                   <div>
-                    <span className="text-red-700 font-bold">r2 =</span>{' '}
+                    <span className="text-red-700 dark:text-red-400 font-bold">r2 =</span>{' '}
                     {nonceReuseDemo.sig2.rHex}
                   </div>
                   <div className="mt-1">
-                    <span className="text-slate-600 font-semibold">s2 =</span>{' '}
+                    <span className="text-slate-600 dark:text-slate-400 font-semibold">s2 =</span>{' '}
                     {nonceReuseDemo.sig2.sRawHex}
                   </div>
                 </div>
@@ -988,17 +988,17 @@ export function SignatureSimulator() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
+              <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
                 <span>
-                  Perhatikan nilai <code className="font-mono font-bold text-red-700">r1 == r2</code>{' '}
+                  Perhatikan nilai <code className="font-mono font-bold text-red-700 dark:text-red-400">r1 == r2</code>{' '}
                   karena titik <code className="font-mono">R = k·G</code> sama persis!
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowRecovered((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
               >
                 <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
@@ -1011,7 +1011,7 @@ export function SignatureSimulator() {
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-xl border border-red-300 bg-slate-900 p-5 text-xs text-slate-100 space-y-3"
+                className="rounded-xl border border-red-300 dark:border-red-700 bg-slate-900 dark:bg-slate-950 p-5 text-xs text-slate-100 space-y-3"
               >
                 <div className="font-mono text-amber-300 font-semibold">
                   Rumus Aljabar Penyerang (tanpa brute-force):
@@ -1046,7 +1046,7 @@ export function SignatureSimulator() {
         <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
           <a
             href="#kalkulator"
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/35 px-4 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-950/60"
           >
             Buka lembar hitung: preimage, sighash, dan verifikasi tanda tangan →
           </a>

@@ -28,32 +28,32 @@ type M4Tab = 'dissector' | 'utxo-builder' | 'animation' | 'encoding';
 
 const SECTION_STYLE: Record<TxSpanSection, { chip: string; active: string; label: string }> = {
   header: {
-    chip: 'border-slate-300 bg-slate-100 text-slate-900',
-    active: 'border-slate-900 bg-slate-900 text-white',
+    chip: 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100',
+    active: 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white',
     label: 'Version',
   },
   'witness-flag': {
-    chip: 'border-sky-300 bg-sky-50 text-sky-900',
+    chip: 'border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/35 text-sky-900 dark:text-sky-200',
     active: 'border-sky-700 bg-sky-700 text-white',
     label: 'SegWit Flag',
   },
   vin: {
-    chip: 'border-amber-300 bg-amber-50 text-amber-950',
+    chip: 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100',
     active: 'border-amber-700 bg-amber-700 text-white',
     label: 'Input (vin)',
   },
   vout: {
-    chip: 'border-emerald-300 bg-emerald-50 text-emerald-950',
+    chip: 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100',
     active: 'border-emerald-700 bg-emerald-700 text-white',
     label: 'Output (vout)',
   },
   witness: {
-    chip: 'border-indigo-300 bg-indigo-50 text-indigo-950',
+    chip: 'border-indigo-300 bg-indigo-50 dark:bg-indigo-950/35 text-indigo-950',
     active: 'border-indigo-700 bg-indigo-700 text-white',
     label: 'Witness',
   },
   locktime: {
-    chip: 'border-slate-300 bg-slate-200 text-slate-900',
+    chip: 'border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100',
     active: 'border-slate-800 bg-slate-800 text-white',
     label: 'LockTime',
   },
@@ -178,14 +178,14 @@ export function TxSimulator() {
   };
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-white">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-8 sm:px-6 sm:py-12">
         <div>
-          <div className="text-xs font-medium text-amber-800">03. Simulasi Interaktif</div>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <div className="text-xs font-medium text-amber-800 dark:text-amber-300">03. Simulasi Interaktif</div>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
             Bedah Byte Transaksi Mentah &amp; Simulasi Belanja UTXO
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             Klik setiap potongan byte pada transaksi asli Bitcoin untuk melihat artinya, rakit
             sendiri transaksi UTXO dengan kembalian dan fee, atau putar animasi alur matematikanya.
           </p>
@@ -243,9 +243,9 @@ export function TxSimulator() {
         />
 
         {/* Focused Experiment Tabs */}
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="border-b border-slate-200 bg-slate-50 px-5 pt-4">
-            <div className="text-xs font-medium text-slate-500 mb-3">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-5 pt-4">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
               Pilih Mode Eksperimen Modul 4:
             </div>
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible">
@@ -254,8 +254,8 @@ export function TxSimulator() {
                 onClick={() => setActiveTab('dissector')}
                 className={`rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'dissector'
-                    ? 'border-slate-200 bg-white text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 1. Bedah Byte Transaksi Mentah
@@ -265,8 +265,8 @@ export function TxSimulator() {
                 onClick={() => setActiveTab('utxo-builder')}
                 className={`rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'utxo-builder'
-                    ? 'border-slate-200 bg-white text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 2. Rakit Transaksi UTXO &amp; Kembalian
@@ -276,8 +276,8 @@ export function TxSimulator() {
                 onClick={() => setActiveTab('animation')}
                 className={`rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'animation'
-                    ? 'border-slate-200 bg-white text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 3. Animasi Alur UTXO &amp; Wire Format
@@ -287,8 +287,8 @@ export function TxSimulator() {
                 onClick={() => setActiveTab('encoding')}
                 className={`rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'encoding'
-                    ? 'border-slate-200 bg-white text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 4. Uji Little-Endian &amp; CompactSize
@@ -309,8 +309,8 @@ export function TxSimulator() {
                       onClick={() => handleSelectPreset(preset)}
                       className={`max-w-full rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors whitespace-normal cursor-pointer sm:whitespace-nowrap ${
                         activePresetId === preset.id
-                          ? 'border-amber-700 bg-amber-50 text-amber-900'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                          ? 'border-amber-700 bg-amber-50 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200'
+                          : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
                       {preset.label}
@@ -323,17 +323,17 @@ export function TxSimulator() {
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="raw-tx-hex-input"
-                      className="text-sm font-semibold text-slate-900"
+                      className="text-sm font-semibold text-slate-900 dark:text-slate-100"
                     >
                       Data Hex Transaksi Mentah (Raw Transaction Hex)
                     </label>
                     <button
                       type="button"
                       onClick={() => handleCopy('rawHex', rawHexInput)}
-                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
                     >
                       {copiedKey === 'rawHex' ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
@@ -341,7 +341,7 @@ export function TxSimulator() {
                     </button>
                   </div>
                   {matchedPreset && (
-                    <p className="mt-0.5 text-xs text-slate-500">{matchedPreset.shortDesc}</p>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{matchedPreset.shortDesc}</p>
                   )}
                   <textarea
                     id="raw-tx-hex-input"
@@ -353,19 +353,19 @@ export function TxSimulator() {
                       setRawHexInput(e.target.value);
                     }}
                     spellCheck={false}
-                    className="mt-2 w-full rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900 focus:border-amber-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-700/20"
+                    className="mt-2 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-700/20"
                   />
                   {!parsed.valid && (
                     <div
                       role="alert"
-                      className="mt-2 flex items-center gap-2 text-xs font-medium text-red-700"
+                      className="mt-2 flex items-center gap-2 text-xs font-medium text-red-700 dark:text-red-400"
                     >
                       <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{parsed.error}</span>
                     </div>
                   )}
                   {matchedPreset && (
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                       {matchedPreset.explanation}
                     </p>
                   )}
@@ -375,36 +375,36 @@ export function TxSimulator() {
                   <div className="space-y-6">
                     {/* Summary Bar */}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                        <div className="text-[11px] text-slate-500">Total Ukuran &amp; vBytes</div>
-                        <div className="mt-1 font-mono text-sm font-bold text-slate-900">
+                      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">Total Ukuran &amp; vBytes</div>
+                        <div className="mt-1 font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
                           {parsed.totalBytes} B · {parsed.vBytes} vB
                         </div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
                           Weight: {parsed.weightUnits} WU
                         </div>
                       </div>
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                        <div className="text-[11px] text-slate-500">Format &amp; Versi</div>
-                        <div className="mt-1 font-mono text-sm font-bold text-slate-900">
+                      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">Format &amp; Versi</div>
+                        <div className="mt-1 font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
                           {parsed.isSegwit ? 'SegWit (BIP 144)' : 'Legacy / Non-SegWit'}
                         </div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
                           nVersion: {parsed.version}
                         </div>
                       </div>
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:col-span-2">
-                        <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 sm:col-span-2">
+                        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                           <span>TXID (Double SHA-256 Terbalik)</span>
-                          <span className="font-mono text-emerald-800 font-semibold">
+                          <span className="font-mono text-emerald-800 dark:text-emerald-300 font-semibold">
                             {parsed.inputs.length} in → {parsed.outputs.length} out
                           </span>
                         </div>
-                        <div className="mt-1 font-mono text-xs font-bold text-slate-900 break-all">
+                        <div className="mt-1 font-mono text-xs font-bold text-slate-900 dark:text-slate-100 break-all">
                           {parsed.txid}
                         </div>
                         {parsed.isSegwit && (
-                          <div className="mt-1 font-mono text-[10px] text-sky-900 break-all">
+                          <div className="mt-1 font-mono text-[10px] text-sky-900 dark:text-sky-200 break-all">
                             WTXID: {parsed.wtxid}
                           </div>
                         )}
@@ -413,12 +413,12 @@ export function TxSimulator() {
 
                     {/* Interactive Color-Coded Byte Stream + Inspector */}
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-                      <div className="lg:col-span-7 space-y-3">
+                      <div className="min-w-0 lg:col-span-7 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-900">
+                          <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                             Klik Potongan Byte untuk Melihat Terjemahannya:
                           </span>
-                          <div className="flex flex-wrap gap-2 text-[10px] font-medium text-slate-600">
+                          <div className="flex flex-wrap gap-2 text-[10px] font-medium text-slate-600 dark:text-slate-400">
                             <span className="inline-flex items-center gap-1">
                               <span className="h-2 w-2 rounded-full bg-amber-500" />
                               Input
@@ -434,7 +434,7 @@ export function TxSimulator() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-wrap gap-1.5 leading-relaxed">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 flex flex-wrap gap-1.5 leading-relaxed">
                           {parsed.spans.map((span) => {
                             const isSelected = activeSpan?.id === span.id;
                             const style = SECTION_STYLE[span.section];
@@ -456,28 +456,28 @@ export function TxSimulator() {
                       </div>
 
                       {/* Active Span Detail Card + Field List */}
-                      <div className="lg:col-span-5 space-y-3">
+                      <div className="min-w-0 lg:col-span-5 space-y-3">
                         {activeSpan && (
-                          <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-2">
+                          <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/30 p-4 space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-amber-950">
+                              <span className="text-xs font-bold text-amber-950 dark:text-amber-100">
                                 {activeSpan.label}
                               </span>
-                              <span className="font-mono text-[11px] text-slate-600">
+                              <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
                                 Byte {activeSpan.startByte}–{activeSpan.endByte - 1} (
                                 {activeSpan.endByte - activeSpan.startByte} B)
                               </span>
                             </div>
-                            <div className="rounded-lg border border-amber-200/80 bg-white p-2.5 font-mono text-xs font-semibold text-slate-900 break-all">
+                            <div className="rounded-lg border border-amber-200/80 bg-white dark:bg-slate-900 p-2.5 font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 break-all">
                               {activeSpan.decodedValue}
                             </div>
-                            <p className="text-xs leading-relaxed text-slate-700">
+                            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                               {activeSpan.explanation}
                             </p>
                           </div>
                         )}
 
-                        <div className="rounded-xl border border-slate-200 bg-white max-h-[240px] overflow-y-auto divide-y divide-slate-100">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 max-h-[240px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                           {parsed.spans.map((span) => {
                             const isSelected = activeSpan?.id === span.id;
                             return (
@@ -486,11 +486,11 @@ export function TxSimulator() {
                                 type="button"
                                 onClick={() => setSelectedSpanId(span.id)}
                                 className={`w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                                  isSelected ? 'bg-amber-50 font-semibold text-amber-950' : 'hover:bg-slate-50 text-slate-700'
+                                  isSelected ? 'bg-amber-50 dark:bg-amber-950/35 font-semibold text-amber-950 dark:text-amber-100' : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'
                                 }`}
                               >
                                 <span className="truncate">{span.label}</span>
-                                <span className="font-mono text-[10px] text-slate-500 shrink-0">
+                                <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
                                   {span.endByte - span.startByte} B
                                 </span>
                               </button>
@@ -509,8 +509,8 @@ export function TxSimulator() {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   {/* Left: UTXO Selector */}
-                  <div className="lg:col-span-6 space-y-3">
-                    <div className="text-sm font-semibold text-slate-900">
+                  <div className="min-w-0 lg:col-span-6 space-y-3">
+                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       1. Pilih Lembar UTXO Latihan di Wallet Anda
                     </div>
                     <div className="space-y-2.5">
@@ -523,19 +523,19 @@ export function TxSimulator() {
                             onClick={() => handleToggleUtxo(utxo.id)}
                             className={`w-full rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                               checked
-                                ? 'border-amber-700 bg-amber-50/60'
-                                : 'border-slate-200 bg-slate-50 hover:bg-white'
+                                ? 'border-amber-700 bg-amber-50/60 dark:bg-amber-950/35'
+                                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:bg-white'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-slate-900">{utxo.label}</span>
-                              <span className="font-mono text-[11px] text-slate-600">
+                              <span className="text-xs font-bold text-slate-900 dark:text-slate-100">{utxo.label}</span>
+                              <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
                                 {utxo.type}
                               </span>
                             </div>
-                            <div className="mt-1 font-mono text-[11px] text-slate-500 break-all">
+                            <div className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400 break-all">
                               Outpoint: {utxo.txid.slice(0, 18)}... : {utxo.vout} ·{' '}
-                              <span className="text-slate-800 font-semibold">
+                              <span className="text-slate-800 dark:text-slate-200 font-semibold">
                                 {utxo.amountSat.toLocaleString('id-ID')} sat
                               </span>
                             </div>
@@ -544,7 +544,7 @@ export function TxSimulator() {
                       })}
                     </div>
 
-                    <div className="flex flex-wrap gap-4 pt-1 text-xs text-slate-700">
+                    <div className="flex flex-wrap gap-4 pt-1 text-xs text-slate-700 dark:text-slate-300">
                       <label className="inline-flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
@@ -567,14 +567,14 @@ export function TxSimulator() {
                   </div>
 
                   {/* Right: Payment Parameters */}
-                  <div className="lg:col-span-6 space-y-4">
-                    <div className="text-sm font-semibold text-slate-900">
+                  <div className="min-w-0 lg:col-span-6 space-y-4">
+                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       2. Tentukan Tujuan Pembayaran &amp; Biaya Penambang
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between text-xs">
-                        <label htmlFor="utxo-recip-addr" className="font-medium text-slate-700">
+                        <label htmlFor="utxo-recip-addr" className="font-medium text-slate-700 dark:text-slate-300">
                           Alamat Tujuan (Output #0)
                         </label>
                         <div className="flex gap-2">
@@ -585,7 +585,7 @@ export function TxSimulator() {
                                 'bc1p2wsldez5mud2yam29q22wgfh9439spgduvct83k3pm50fcxa5dps59h4z5'
                               )
                             }
-                            className="text-amber-800 hover:underline cursor-pointer"
+                            className="text-amber-800 dark:text-amber-300 hover:underline cursor-pointer"
                           >
                             Taproot
                           </button>
@@ -594,7 +594,7 @@ export function TxSimulator() {
                             onClick={() =>
                               setRecipientAddress('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4')
                             }
-                            className="text-sky-800 hover:underline cursor-pointer"
+                            className="text-sky-800 dark:text-sky-300 hover:underline cursor-pointer"
                           >
                             SegWit
                           </button>
@@ -603,7 +603,7 @@ export function TxSimulator() {
                             onClick={() =>
                               setRecipientAddress('1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH')
                             }
-                            className="text-slate-600 hover:underline cursor-pointer"
+                            className="text-slate-600 dark:text-slate-400 hover:underline cursor-pointer"
                           >
                             Legacy
                           </button>
@@ -615,7 +615,7 @@ export function TxSimulator() {
                         value={recipientAddress}
                         onChange={(e) => setRecipientAddress(e.target.value)}
                         spellCheck={false}
-                        className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-amber-700 focus:outline-none"
+                        className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none"
                       />
                     </div>
 
@@ -623,7 +623,7 @@ export function TxSimulator() {
                       <div>
                         <label
                           htmlFor="utxo-send-sat"
-                          className="block text-xs font-medium text-slate-700"
+                          className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                         >
                           Jumlah Kirim (Satoshi)
                         </label>
@@ -634,13 +634,13 @@ export function TxSimulator() {
                           step={10000}
                           value={sendSatStr}
                           onChange={(e) => setSendSatStr(e.target.value)}
-                          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-amber-700 focus:outline-none"
+                          className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="utxo-fee-sat"
-                          className="block text-xs font-medium text-slate-700"
+                          className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                         >
                           Fee Penambang (Satoshi)
                         </label>
@@ -651,23 +651,23 @@ export function TxSimulator() {
                           step={100}
                           value={feeSatStr}
                           onChange={(e) => setFeeSatStr(e.target.value)}
-                          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-amber-700 focus:outline-none"
+                          className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     {/* Conservation Readout */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-slate-600">Total Input Dipilih:</span>
-                        <span className="font-mono font-bold text-slate-900">
+                        <span className="text-slate-600 dark:text-slate-400">Total Input Dipilih:</span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
                           {builtTx.totalInputSat.toLocaleString('id-ID')} sat (
                           {formatSatoshisToBtc(builtTx.totalInputSat)})
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-600">Kembalian (Output #1 ke Anda):</span>
-                        <span className="font-mono font-bold text-emerald-800">
+                        <span className="text-slate-600 dark:text-slate-400">Kembalian (Output #1 ke Anda):</span>
+                        <span className="font-mono font-bold text-emerald-800 dark:text-emerald-300">
                           {builtTx.valid
                             ? builtTx.changeSat >= 546n
                               ? `${builtTx.changeSat.toLocaleString('id-ID')} sat (${formatSatoshisToBtc(builtTx.changeSat)})`
@@ -682,7 +682,7 @@ export function TxSimulator() {
                 {!builtTx.valid && (
                   <div
                     role="alert"
-                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 flex items-center gap-2 text-xs font-medium text-red-800"
+                    className="rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/35 px-4 py-3 flex items-center gap-2 text-xs font-medium text-red-800 dark:text-red-300"
                   >
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{builtTx.error}</span>
@@ -690,10 +690,10 @@ export function TxSimulator() {
                 )}
 
                 {builtTx.valid && builtTx.parsed && (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-5 space-y-3">
+                  <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/30 p-5 space-y-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-950">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-950 dark:text-emerald-100">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                         <span>
                           Transaksi Berhasil Disusun ({builtTx.parsed.inputs.length} input →{' '}
                           {builtTx.parsed.outputs.length} output · {builtTx.parsed.totalBytes} byte ·{' '}
@@ -709,7 +709,7 @@ export function TxSimulator() {
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
-                    <div className="rounded-lg border border-emerald-200 bg-white p-3 font-mono text-[11px] break-all text-slate-800">
+                    <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 p-3 font-mono text-[11px] break-all text-slate-800 dark:text-slate-200">
                       {builtTx.parsed.rawHex}
                     </div>
                   </div>
@@ -722,7 +722,7 @@ export function TxSimulator() {
               <UtxoFlowAnimation parsed={parsed} knownTotalInputSat={lastKnownInputSat} />
             )}
             {activeTab === 'animation' && !parsed.valid && (
-              <div className="text-xs text-red-700">
+              <div className="text-xs text-red-700 dark:text-red-400">
                 Masukkan data transaksi hex yang valid di Tab 1 untuk memutar animasi.
               </div>
             )}
@@ -730,12 +730,12 @@ export function TxSimulator() {
             {/* TAB 4: LITTLE-ENDIAN & COMPACTSIZE LAB */}
             {activeTab === 'encoding' && (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                    <Layers className="h-4 w-4 text-amber-800" aria-hidden="true" />
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <Layers className="h-4 w-4 text-amber-800 dark:text-amber-300" aria-hidden="true" />
                     <span>Konverter Nilai Satoshi → 8 Byte Little-Endian</span>
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     Coba masukkan nilai satoshi (misal <code className="font-mono">5000000000</code>{' '}
                     untuk 50 BTC Blok Genesis) untuk melihat bagaimana urutannya dibalik per byte.
                   </p>
@@ -744,29 +744,29 @@ export function TxSimulator() {
                     aria-label="Nilai satoshi untuk konversi Little-Endian"
                     value={demoSatStr}
                     onChange={(e) => setDemoSatStr(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
                   <div className="space-y-2 text-xs font-mono">
-                    <div className="rounded-lg border border-slate-200 bg-white p-3">
-                      <div className="text-[10px] text-slate-500">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         Angka Manusia (Big-Endian 64-bit) · {formatSatoshisToBtc(encodingDemo.satBig)}
                       </div>
-                      <div className="mt-1 font-bold text-slate-800">{encodingDemo.beHex}</div>
+                      <div className="mt-1 font-bold text-slate-800 dark:text-slate-200">{encodingDemo.beHex}</div>
                     </div>
-                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3">
-                      <div className="text-[10px] text-amber-900">
+                    <div className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/35 p-3">
+                      <div className="text-[10px] text-amber-900 dark:text-amber-200">
                         Ditulis di Byte Transaksi (Little-Endian · Terbalik per 2 huruf hex)
                       </div>
-                      <div className="mt-1 font-bold text-amber-950">{encodingDemo.leHex}</div>
+                      <div className="mt-1 font-bold text-amber-950 dark:text-amber-100">{encodingDemo.leHex}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-3">
-                  <div className="text-sm font-bold text-slate-900">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 space-y-3">
+                  <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Konverter Jumlah Item → CompactSize (VarInt)
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     Bandingkan bagaimana angka di bawah 253 cukup 1 byte, sedangkan 253–65.535
                     memakai penanda <code className="font-mono">0xfd</code> + 2 byte Little-Endian.
                   </p>
@@ -777,14 +777,14 @@ export function TxSimulator() {
                     aria-label="Jumlah angka untuk konversi CompactSize"
                     value={demoCountStr}
                     onChange={(e) => setDemoCountStr(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
-                  <div className="rounded-lg border border-emerald-300 bg-white p-3 space-y-1.5 text-xs font-mono">
-                    <div className="text-[10px] text-slate-500">
+                  <div className="rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 p-3 space-y-1.5 text-xs font-mono">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
                       Hasil CompactSize ({encodingDemo.csLen} byte)
                     </div>
-                    <div className="text-base font-bold text-emerald-900">{encodingDemo.csHex}</div>
-                    <div className="text-[11px] font-sans text-slate-600">
+                    <div className="text-base font-bold text-emerald-900 dark:text-emerald-200">{encodingDemo.csHex}</div>
+                    <div className="text-[11px] font-sans text-slate-600 dark:text-slate-400">
                       {encodingDemo.countNum < 0xfd
                         ? 'Nilai < 253: langsung ditulis 1 byte tanpa awalan.'
                         : encodingDemo.countNum <= 0xffff
@@ -801,7 +801,7 @@ export function TxSimulator() {
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <a
           href="#kalkulator"
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/35 px-4 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-950/60"
         >
           Buka lembar hitung: fee, dust, dan kembalian →
         </a>

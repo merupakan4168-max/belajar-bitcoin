@@ -117,7 +117,7 @@ export function P2pNetworkSimulator() {
   );
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-slate-950">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-xs font-medium text-amber-300">
           03. Simulator Interaktif (Framing P2P 24-Byte, AddrMan /16 &amp; BIP 152 Compact Blocks)
@@ -153,7 +153,7 @@ export function P2pNetworkSimulator() {
                 className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'border-amber-500 bg-amber-500 text-slate-950'
-                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-700 bg-slate-900 dark:bg-slate-950 text-slate-300 hover:bg-slate-800'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -167,7 +167,7 @@ export function P2pNetworkSimulator() {
         {activeTab === 'framing' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Susun Pesan P2P Bitcoin Core
                 </div>
@@ -247,7 +247,7 @@ export function P2pNetworkSimulator() {
             </div>
 
             <div className="min-w-0 space-y-4 lg:col-span-7">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-300">
                     {useBip324
@@ -323,7 +323,7 @@ export function P2pNetworkSimulator() {
                 )}
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-300">
                     Alur Handshake Koneksi Baru (Step {handshakeStep}/4)
@@ -371,7 +371,7 @@ export function P2pNetworkSimulator() {
         {activeTab === 'addrman' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Uji Penempatan Bucket AddrMan (/16 Netgroup)
                 </div>
@@ -426,7 +426,7 @@ export function P2pNetworkSimulator() {
             </div>
 
             <div className="min-w-0 space-y-4 lg:col-span-7">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="text-xs font-semibold text-amber-300">
                   Hasil Pemetaan Deterministik src/addrman.cpp
                 </div>
@@ -453,7 +453,7 @@ export function P2pNetworkSimulator() {
                 <p className="text-xs leading-relaxed text-slate-300">{bucketInfo.diversityNote}</p>
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="text-xs font-semibold text-emerald-300">
                   Kapasitas Slot Koneksi Node Standar (125 Maks)
                 </div>
@@ -486,7 +486,7 @@ export function P2pNetworkSimulator() {
         {activeTab === 'compact' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                 <div className="text-xs font-semibold text-amber-300">
                   Parameter Blok &amp; Sinkronisasi Mempool (BIP 152)
                 </div>
@@ -560,7 +560,7 @@ export function P2pNetworkSimulator() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-300">Relay Blok Penuh Lama (Legacy msg &ldquo;block&rdquo;)</span>
@@ -601,7 +601,7 @@ export function P2pNetworkSimulator() {
 
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300 pt-1">
                   <span className="font-mono text-amber-200">cmpctblock</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                   <span>
                     {(compactMetrics.compactHeaderAndShortIdsBytes / 1000).toFixed(1)} KB awal
                   </span>
@@ -620,7 +620,7 @@ export function P2pNetworkSimulator() {
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <a
           href="#kalkulator"
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
         >
           Buka lembar hitung: efisiensi BIP 152 Compact Blocks &amp; slot peer node →
         </a>

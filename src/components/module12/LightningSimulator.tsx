@@ -133,7 +133,7 @@ export function LightningSimulator() {
   );
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-slate-950">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-xs font-medium text-amber-300">
           03. Simulator Interaktif (Payment Channel 2-of-2, HTLC SHA-256 &amp; Skalabilitas L2)
@@ -167,7 +167,7 @@ export function LightningSimulator() {
                 className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'border-amber-500 bg-amber-500 text-slate-950'
-                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-700 bg-slate-900 dark:bg-slate-950 text-slate-300 hover:bg-slate-800'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -181,7 +181,7 @@ export function LightningSimulator() {
         {activeTab === 'channel' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-amber-300">
                     Transaksi Off-Chain (Commitment #{latestState.commitmentIndex})
@@ -280,7 +280,7 @@ export function LightningSimulator() {
             </div>
 
             <div className="min-w-0 space-y-4 lg:col-span-7">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-amber-300">
                     Pembagian Saldo Kanal 2-of-2 (Total {fmt(INITIAL_CAPACITY)} sat)
@@ -354,7 +354,7 @@ export function LightningSimulator() {
         {activeTab === 'htlc' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Invoice Dave (Preimage R &amp; SHA-256 Payment Hash)
                 </div>
@@ -417,7 +417,7 @@ export function LightningSimulator() {
             </div>
 
             <div className="min-w-0 space-y-4 lg:col-span-7">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <div className="rounded-lg bg-slate-950 p-3">
                     <div className="text-[10px] text-slate-400">
@@ -449,7 +449,7 @@ export function LightningSimulator() {
                         <div className="flex items-center gap-1.5 font-semibold text-slate-100">
                           <span>Hop {hop.hopIndex}:</span>
                           <span className="text-amber-300">{hop.from}</span>
-                          <ArrowRight className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                          <ArrowRight className="h-3 w-3 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                           <span className="text-sky-300">{hop.to}</span>
                         </div>
                         <span className="font-mono text-[11px] text-emerald-300">
@@ -489,7 +489,7 @@ export function LightningSimulator() {
         {activeTab === 'scaling' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                 <div className="text-xs font-semibold text-amber-300">
                   Simulasi Efisiensi Ruang Blok L1 vs Layer 2
                 </div>
@@ -557,7 +557,7 @@ export function LightningSimulator() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
                   <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
                     <div className="text-slate-400">Jika Semua di L1 On-Chain</div>
@@ -598,7 +598,7 @@ export function LightningSimulator() {
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <a
           href="#kalkulator"
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
         >
           Buka lembar hitung: amortisasi Layer 2, reserve 1%, &amp; biaya routing multi-hop →
         </a>

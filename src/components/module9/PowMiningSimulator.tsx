@@ -215,7 +215,7 @@ export function PowMiningSimulator() {
   const subsidyInfo = useMemo(() => getBlockSubsidy(subsidyHeight), [subsidyHeight]);
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-slate-950">
+    <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-xs font-medium text-amber-300">
           03. Simulator Interaktif (SHA-256d Header 80-Byte &amp; Konsensus PoW Nyata)
@@ -250,7 +250,7 @@ export function PowMiningSimulator() {
                 className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? 'border-amber-500 bg-amber-500 text-slate-950'
-                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-700 bg-slate-900 dark:bg-slate-950 text-slate-300 hover:bg-slate-800'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -264,7 +264,7 @@ export function PowMiningSimulator() {
         {activeTab === 'mining' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Preset &amp; Input CBlockHeader (80 Byte)
                 </div>
@@ -413,7 +413,7 @@ export function PowMiningSimulator() {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+                  <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                     <div className="text-xs font-semibold text-amber-300">
                       Perbandingan Hash Blok vs Target 256-Bit (Big-Endian)
                     </div>
@@ -443,7 +443,7 @@ export function PowMiningSimulator() {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-2.5">
+                  <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-2.5">
                     <div className="text-xs font-semibold text-amber-300">
                       Susunan Serialisasi CBlockHeader (Tepat 80 Byte / 160 Hex)
                     </div>
@@ -465,7 +465,7 @@ export function PowMiningSimulator() {
         {activeTab === 'nbits' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Masukkan Nilai Compact nBits (32-bit Hex)
                 </div>
@@ -508,7 +508,7 @@ export function PowMiningSimulator() {
                   {inspectedBitsInfo?.error ?? 'Format hex nBits harus 1–8 karakter heksadesimal.'}
                 </div>
               ) : (
-                <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+                <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div className="rounded-lg border border-slate-700 bg-slate-950 p-3">
                       <div className="text-[10px] text-slate-400">Exponent (nSize)</div>
@@ -556,7 +556,7 @@ export function PowMiningSimulator() {
         {activeTab === 'retarget' && (
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
             <div className="min-w-0 space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-4">
                 <div className="text-xs font-semibold text-amber-300">
                   Simulasi Retarget 2.016 Blok (CalculateNextWorkRequired)
                 </div>
@@ -630,7 +630,7 @@ export function PowMiningSimulator() {
             </div>
 
             <div className="min-w-0 space-y-4 lg:col-span-7">
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-300">
                     Hasil Penyesuaian Kesulitan
@@ -673,7 +673,7 @@ export function PowMiningSimulator() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5 space-y-2">
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-2">
                 <div className="text-xs font-semibold text-emerald-300">
                   Subsidi Koin Baru di Blok #{fmt(subsidyInfo.height)}
                 </div>
@@ -695,7 +695,7 @@ export function PowMiningSimulator() {
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <a
           href="#kalkulator"
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
         >
           Buka lembar hitung: dekode nBits, retarget 2.016 blok, dan halving →
         </a>

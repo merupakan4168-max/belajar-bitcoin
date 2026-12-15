@@ -4,20 +4,20 @@ export function ConceptSectionM5() {
   return (
     <section id="penjelasan" className="mx-auto max-w-6xl px-4 py-10 space-y-10 sm:px-6 sm:py-12">
       {/* Bagian 1: Apa Itu Bitcoin Script & Mesin Stack? */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
-        <div className="text-xs font-medium text-amber-800">01. Konsep Dasar Bitcoin Script</div>
-        <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-8">
+        <div className="text-xs font-medium text-amber-800 dark:text-amber-300">01. Konsep Dasar Bitcoin Script</div>
+        <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Setiap Koin Bitcoin Sebenarnya Dikunci oleh Program Mini Berbasis Stack
         </h2>
 
         <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7 space-y-4 text-[15px] leading-relaxed text-slate-700">
+          <div className="min-w-0 lg:col-span-7 space-y-4 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
             <p>
               Pada Modul 4 kita melihat bahwa setiap output transaksi memiliki kolom{' '}
               <code className="font-mono text-xs">scriptPubKey</code> (skrip pengunci yang berisi
               syarat pembelanjaan). Syarat itu tidak ditulis dalam bahasa teks bebas, melainkan
               dalam bahasa pemrograman khusus bernama{' '}
-              <strong className="font-semibold text-slate-900">
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">
                 Bitcoin Script (bahasa instruksi biner sederhana bawaan protokol Bitcoin)
               </strong>
               .
@@ -25,12 +25,12 @@ export function ConceptSectionM5() {
             <p>
               Berbeda dari bahasa pemrograman umum seperti JavaScript atau Python, Bitcoin Script
               bersifat{' '}
-              <strong className="font-semibold text-slate-900">
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">
                 stack-based (bekerja dengan satu tumpukan data berprinsip LIFO / Last-In First-Out,
                 artinya data yang paling terakhir ditaruh di puncak adalah yang pertama diambil)
               </strong>{' '}
               dan{' '}
-              <strong className="font-semibold text-slate-900">
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">
                 non-Turing-complete (sengaja tidak memiliki perintah perulangan berulang / loop tak
                 terbatas)
               </strong>{' '}
@@ -38,30 +38,30 @@ export function ConceptSectionM5() {
             </p>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-1">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                <div className="text-sm font-semibold text-slate-900">1. Tidak Punya Variabel</div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5">
+                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">1. Tidak Punya Variabel</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                   Tidak ada nama variabel seperti <code className="font-mono">x = 5</code>. Setiap
                   data langsung didorong (<em>push</em>) ke puncak <strong>stack</strong> (tumpukan
                   memori kerja sementara), lalu diambil (<em>pop</em>) oleh instruksi berikutnya.
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                <div className="text-sm font-semibold text-slate-900">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5">
+                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   2. Opcode (1 Byte Instruksi)
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                   Setiap perintah—disebut <strong>opcode</strong> (kode operasi sepanjang 1 byte,
                   misal <code className="font-mono">0x76</code> untuk{' '}
                   <code className="font-mono">OP_DUP</code>)—mengambil data teratas stack, memprosesnya,
                   lalu menaruh hasilnya kembali ke puncak stack.
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                <div className="text-sm font-semibold text-slate-900">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5">
+                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   3. Hasil Akhir = 1 Nilai TRUE
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                   Setelah semua opcode selesai dijalankan, transaksi dianggap sah hanya jika eksekusi
                   tidak gagal di tengah jalan dan stack akhir menyisakan tepat 1 elemen bernilai{' '}
                   <strong>TRUE</strong> (bukan nol / kosong—disebut aturan <em>CLEANSTACK</em>).
@@ -71,28 +71,28 @@ export function ConceptSectionM5() {
           </div>
 
           {/* Alur Dua Tahap */}
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between space-y-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-              <Layers className="h-4 w-4 text-amber-800" aria-hidden="true" />
+          <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 flex flex-col justify-between space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <Layers className="h-4 w-4 text-amber-800 dark:text-amber-300" aria-hidden="true" />
               <span>Cara Node Mengeksekusi Gabungan Dua Skrip</span>
             </div>
 
             <div className="space-y-2.5 text-xs leading-relaxed">
-              <div className="rounded-lg border border-amber-200 bg-white p-3.5">
-                <div className="font-semibold text-amber-900">
+              <div className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-white dark:bg-slate-900 p-3.5">
+                <div className="font-semibold text-amber-900 dark:text-amber-200">
                   Tahap A · scriptSig / Witness (Skrip Pembuka di Input Baru)
                 </div>
-                <p className="mt-1 text-slate-700">
+                <p className="mt-1 text-slate-700 dark:text-slate-300">
                   Pengirim baru menyediakan data pembuka (seperti tanda tangan digital dan kunci
                   publik). Mesin stack menaruh data ini ke stack yang awalnya kosong.
                 </p>
               </div>
 
-              <div className="rounded-lg border border-sky-200 bg-white p-3.5">
-                <div className="font-semibold text-sky-900">
+              <div className="rounded-lg border border-sky-200 dark:border-sky-800/70 bg-white dark:bg-slate-900 p-3.5">
+                <div className="font-semibold text-sky-900 dark:text-sky-200">
                   Tahap B · scriptPubKey (Skrip Pengunci di Output Lama)
                 </div>
-                <p className="mt-1 text-slate-700">
+                <p className="mt-1 text-slate-700 dark:text-slate-300">
                   Menggunakan isi stack hasil Tahap A, mesin melanjutkan mengeksekusi opcode syarat
                   milik UTXO lama (seperti <code className="font-mono">OP_DUP</code>,{' '}
                   <code className="font-mono">OP_HASH160</code>,{' '}
@@ -102,9 +102,9 @@ export function ConceptSectionM5() {
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-600 border-t border-slate-200 pt-3">
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 pt-3">
               Catatan: Di Bitcoin Core, Tahap A dan B dijalankan dengan dua panggilan{' '}
-              <code className="font-mono text-slate-900">EvalScript()</code> terpisah yang berbagi
+              <code className="font-mono text-slate-900 dark:text-slate-100">EvalScript()</code> terpisah yang berbagi
               satu stack—bukan sekadar menempelkan dua teks skrip menjadi satu—agar data input tidak
               bisa menyisipkan perintah pengatur alur seperti <code className="font-mono">OP_IF</code>{' '}
               ke dalam skrip pengunci.
@@ -116,14 +116,14 @@ export function ConceptSectionM5() {
       {/* Bagian 2: Anatomi Eksekusi P2PKH & Keluarga Opcode */}
       <div className="space-y-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-sky-800">
+          <div className="flex items-center gap-2 text-xs font-medium text-sky-800 dark:text-sky-300">
             <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
             <span>02. Kelompok Opcode Utama &amp; Studi Kasus P2PKH</span>
           </div>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Bagaimana P2PKH Mengecek Alamat &amp; Tanda Tangan di Atas Stack?
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Berikut 4 kelompok opcode yang paling sering dipakai beserta peran pastinya pada skrip
             klasik <code className="font-mono">P2PKH</code> (Pay-to-PubKey-Hash / bayar ke hash kunci
             publik):
@@ -131,12 +131,12 @@ export function ConceptSectionM5() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2">
-            <div className="font-mono text-xs font-semibold text-amber-800">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+            <div className="font-mono text-xs font-semibold text-amber-800 dark:text-amber-300">
               OP_DUP (0x76) · OP_DROP (0x75)
             </div>
-            <h3 className="text-base font-bold text-slate-900">Manipulasi Stack</h3>
-            <p className="text-xs leading-relaxed text-slate-600">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Manipulasi Stack</h3>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               <code className="font-mono">OP_DUP</code> menggandakan elemen teratas stack (kunci
               publik) agar salinannya bisa di-hash tanpa menghilangkan kunci publik aslinya.{' '}
               <code className="font-mono">OP_DROP</code> membuang item teratas jika sudah tidak
@@ -144,24 +144,24 @@ export function ConceptSectionM5() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2">
-            <div className="font-mono text-xs font-semibold text-sky-800">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+            <div className="font-mono text-xs font-semibold text-sky-800 dark:text-sky-300">
               OP_HASH160 (0xa9) · OP_SHA256 (0xa8)
             </div>
-            <h3 className="text-base font-bold text-slate-900">Fungsi Hash di Stack</h3>
-            <p className="text-xs leading-relaxed text-slate-600">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Fungsi Hash di Stack</h3>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               <code className="font-mono">OP_HASH160</code> mengambil salinan kunci publik teratas,
               menghitung <em>RIPEMD160(SHA256(pubkey))</em> sepanjang 20 byte secara langsung, lalu
               menaruh ringkasan 20 byte itu kembali ke puncak stack.
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2">
-            <div className="font-mono text-xs font-semibold text-emerald-800">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+            <div className="font-mono text-xs font-semibold text-emerald-800 dark:text-emerald-300">
               OP_EQUALVERIFY (0x88)
             </div>
-            <h3 className="text-base font-bold text-slate-900">Pencocokan &amp; Hentikan Jika Beda</h3>
-            <p className="text-xs leading-relaxed text-slate-600">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Pencocokan &amp; Hentikan Jika Beda</h3>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               Menggabungkan <code className="font-mono">OP_EQUAL</code> (membandingkan dua data
               teratas byte-per-byte) dan <code className="font-mono">OP_VERIFY</code> (menggagalkan
               transaksi seketika bila tidak cocok). Jika cocok, kedua hash dibuang sehingga di stack
@@ -169,12 +169,12 @@ export function ConceptSectionM5() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2">
-            <div className="font-mono text-xs font-semibold text-slate-700">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+            <div className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
               OP_CHECKSIG (0xac) · OP_CLTV (0xb1)
             </div>
-            <h3 className="text-base font-bold text-slate-900">Tanda Tangan &amp; Timelock</h3>
-            <p className="text-xs leading-relaxed text-slate-600">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Tanda Tangan &amp; Timelock</h3>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               <code className="font-mono">OP_CHECKSIG</code> memeriksa apakah tanda tangan sah
               untuk kunci publik tersebut lalu menaruh <code className="font-mono">1</code> (TRUE).{' '}
               <code className="font-mono">OP_CLTV</code> (CheckLockTimeVerify / pengunci waktu)
@@ -183,8 +183,8 @@ export function ConceptSectionM5() {
           </div>
         </div>
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-100/70 px-5 py-3.5 text-xs text-slate-700">
-          <ShieldAlert className="h-4 w-4 text-amber-800 shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-800/70 px-5 py-3.5 text-xs text-slate-700 dark:text-slate-300">
+          <ShieldAlert className="h-4 w-4 text-amber-800 dark:text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
           <span>
             <strong>Transparansi Modul 5 vs Modul 6:</strong> Di simulator stack di bawah ini, semua
             operasi stack, pengodean angka <code className="font-mono">CScriptNum</code>, fungsi

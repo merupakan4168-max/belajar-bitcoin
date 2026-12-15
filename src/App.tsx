@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Header } from './components/Header';
+import { Header, type WorkspaceMode } from './components/Header';
 import { GlobalGlossarySearch } from './components/GlobalGlossarySearch';
 import { CurriculumMap } from './components/CurriculumMap';
 import { TechnicalAccuracyPanel } from './components/TechnicalAccuracyPanel';
+import { UnifiedSandbox } from './components/UnifiedSandbox';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { useTheme } from './hooks/useTheme';
 import { ConceptSection } from './components/module1/ConceptSection';
 import { HashSimulator } from './components/module1/HashSimulator';
 import { ByteHexVisualizer } from './components/module1/ByteHexVisualizer';
@@ -108,6 +111,8 @@ const STORAGE_KEY_M12_QUIZ = 'btc_lab_module12_quiz_v1';
 const UNLOCKED_MODULES = CURRICULUM_MODULES.filter((m) => m.status === 'active');
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
+  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('modules');
   const [activeModuleId, setActiveModuleId] = useState<number>(() => {
     try {
       const saved = Number(localStorage.getItem(STORAGE_KEY_ACTIVE_MODULE));
@@ -117,7 +122,7 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
-    return 12;
+    return 1;
   });
 
   useEffect(() => {
@@ -140,6 +145,7 @@ export default function App() {
 
   const handleGlossaryNavigate = useCallback((moduleId: number, termId: string) => {
     setGlossarySearchOpen(false);
+    setWorkspaceMode('modules');
     setActiveModuleId(moduleId);
     setGlossaryFocus({ moduleId, termId, nonce: Date.now() });
   }, []);
@@ -422,16 +428,27 @@ export default function App() {
       ? UNLOCKED_MODULES[currentIdx + 1]
       : null;
 
+  const handleOpenModuleFromSandbox = (moduleId: number) => {
+    setWorkspaceMode('modules');
+    setActiveModuleId(moduleId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      <div className="min-h-screen overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
         <Header
+          workspaceMode={workspaceMode}
           onJumpToSimulator={handleJumpToSimulator}
           onOpenGlossarySearch={handleOpenGlossarySearch}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
 
-        <main className="flex-1">
+        <main className="flex-1 min-w-0">
           <CurriculumMap
+            workspaceMode={workspaceMode}
+            onChangeWorkspaceMode={setWorkspaceMode}
             activeModuleId={activeModuleId}
             onSelectModule={handleSelectModule}
             quizScores={{
@@ -449,6 +466,11 @@ export default function App() {
               12: m12Score,
             }}
           />
+
+          {workspaceMode === 'sandbox' ? (
+            <UnifiedSandbox onOpenModule={handleOpenModuleFromSandbox} />
+          ) : (
+            <>
 
           {activeModuleId === 1 && (
             <>
@@ -618,59 +640,63 @@ export default function App() {
             </>
           )}
 
-          {/* Bottom Prev/Next Module Navigation */}
-          <section
-            aria-label="Navigasi antar modul"
-            className="border-t border-slate-200 bg-slate-100/70"
-          >
-            <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              {prevModule ? (
-                <button
-                  type="button"
-                  onClick={() => handleSelectModule(prevModule.id)}
-                  className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    Modul {String(prevModule.id).padStart(2, '0')}: {prevModule.shortTitle}
-                  </span>
-                </button>
-              ) : (
-                <div className="hidden sm:block" />
-              )}
+              {/* Bottom Prev/Next Module Navigation */}
+              <section
+                aria-label="Navigasi antar modul"
+                className="border-t border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/60"
+              >
+                <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                  {prevModule ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectModule(prevModule.id)}
+                      className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        Modul {String(prevModule.id).padStart(2, '0')}: {prevModule.shortTitle}
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="hidden sm:block" />
+                  )}
 
-              {nextModule ? (
-                <button
-                  type="button"
-                  onClick={() => handleSelectModule(nextModule.id)}
-                  className="min-h-[44px] inline-flex items-center justify-center sm:justify-end gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-amber-800 transition-colors cursor-pointer"
-                >
-                  <span>
-                    Lanjut ke Modul {String(nextModule.id).padStart(2, '0')}: {nextModule.shortTitle}
-                  </span>
-                  <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </button>
-              ) : (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-950 text-center sm:text-right">
-                  Selamat! Seluruh kurikulum <strong>Modul 01–12</strong> telah terbuka dan siap dipelajari penuh.
+                  {nextModule ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectModule(nextModule.id)}
+                      className="min-h-[44px] inline-flex items-center justify-center sm:justify-end gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-amber-800 transition-colors cursor-pointer"
+                    >
+                      <span>
+                        Lanjut ke Modul {String(nextModule.id).padStart(2, '0')}: {nextModule.shortTitle}
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-2.5 text-xs text-emerald-950 dark:text-emerald-200 text-center sm:text-right">
+                      Seluruh kurikulum <strong>Modul 01–12</strong> aktif dan siap dipelajari kapan
+                      saja.
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </section>
+              </section>
+            </>
+          )}
         </main>
 
-        <footer className="border-t border-slate-200 bg-slate-50">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <footer className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <span>
               Laboratorium Bitcoin · Materi mandiri berbasis kode Bitcoin Core, libsecp256k1, BOLTs,
               dan dokumen BIP.
             </span>
             <span>
-              Kurikulum lengkap: 12 dari 12 modul aktif · Tersedia simulator, kalkulator, glosarium,
-              dan kuis interaktif.
+              12 modul interaktif &amp; Sandbox Terpadu · Siap dipakai offline.
             </span>
           </div>
         </footer>
+
+        <OfflineIndicator />
 
         <GlobalGlossarySearch
           open={glossarySearchOpen}
