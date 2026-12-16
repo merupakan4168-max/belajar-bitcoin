@@ -68,9 +68,17 @@ export function ConceptSectionM10() {
               (<code className="font-mono">SequenceLocks</code>), mengakumulasi{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">SigOps Cost penuh</strong>{' '}
               (<code className="font-mono">GetTransactionSigOpCost &le; 80.000</code>), lalu memanggil{' '}
-              <code className="font-mono">CheckInputScripts()</code> (pada mode sinkron langsung mengecek
-              skrip; pada mode paralel default <code className="font-mono">CCheckQueue</code>, tugas
-              diantrekan ke pekerja). Di dalam loop yang sama (termasuk untuk coinbase{' '}
+              <code className="font-mono">CheckInputScripts()</code> (bila{' '}
+              <code className="font-mono">CCheckQueue::HasThreads()</code> bernilai{' '}
+              <code className="font-mono">false</code> karena{' '}
+              <code className="font-mono">worker_threads_num == 0</code>, maka{' '}
+              <code className="font-mono">pvChecks == nullptr</code> dan skrip dieksekusi sinkron
+              sebelum <code className="font-mono">UpdateCoins()</code>; bila{' '}
+              <code className="font-mono">HasThreads()</code> bernilai{' '}
+              <code className="font-mono">true</code>, cek dikumpulkan ke{' '}
+              <code className="font-mono">vChecks</code> lalu diantrekan lewat{' '}
+              <code className="font-mono">control.Add</code> ke pekerja{' '}
+              <code className="font-mono">CCheckQueue</code>). Di dalam loop yang sama (termasuk untuk coinbase{' '}
               <code className="font-mono">i = 0</code>),{' '}
               <code className="font-mono">UpdateCoins()</code> langsung memperbarui{' '}
               <code className="font-mono">CCoinsViewCache</code> sementara dan menyiapkan data undo
@@ -132,8 +140,11 @@ export function ConceptSectionM10() {
                   <strong>Loop per tx:</strong> <code className="font-mono">CheckTxInputs</code> (UTXO ada,
                   maturitas &ge; 100 blok, nilai), BIP 68 <code className="font-mono">SequenceLocks</code>,
                   SigOps Cost penuh <code className="font-mono">GetTransactionSigOpCost</code> &le; 80.000,{' '}
-                  <code className="font-mono">CheckInputScripts</code> (sinkron atau antre ke{' '}
-                  <code className="font-mono">CCheckQueue</code>), lalu{' '}
+                  <code className="font-mono">CheckInputScripts</code> (sinkron bila{' '}
+                  <code className="font-mono">HasThreads()</code> <code className="font-mono">false</code> /{' '}
+                  <code className="font-mono">pvChecks == nullptr</code>, atau antre ke{' '}
+                  <code className="font-mono">CCheckQueue</code> bila{' '}
+                  <code className="font-mono">HasThreads()</code> <code className="font-mono">true</code>), lalu{' '}
                   <code className="font-mono">UpdateCoins</code> di{' '}
                   <code className="font-mono">CCoinsViewCache</code> (termasuk coinbase{' '}
                   <code className="font-mono">i=0</code>).{' '}

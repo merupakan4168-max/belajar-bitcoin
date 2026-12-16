@@ -126,7 +126,7 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.2)', () => {
     expect(allCoins.some((c) => c.status === 'created' || c.status === 'created-temp')).toBe(false);
   });
 
-  it('script gagal (fixture): membedakan mode paralel CCheckQueue (cache sementara lalu dibuang saat control.Wait gagal) vs mode sinkron', () => {
+  it('script gagal (fixture): membedakan jalur paralel CCheckQueue::HasThreads() true vs sinkron HasThreads() false / pvChecks nullptr', () => {
     const r = buildValidationPipeline('script-fail');
     // Perilaku consensus.ts tidak diubah: tanpa check fixture, model lolos.
     expect(r.baseReport.accepted).toBe(true);
@@ -140,7 +140,8 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.2)', () => {
     expect(scriptCheck?.evidence).toBe('fixture-boolean');
     expect(scriptCheck?.label).toContain('FIXTURE');
     expect(scriptCheck?.coreSymbol).toBe('CheckInputScripts / control.Wait');
-    expect(scriptCheck?.detail).toContain('mode sinkron');
+    expect(scriptCheck?.detail).toContain('HasThreads()');
+    expect(scriptCheck?.detail).toContain('pvChecks');
     expect(scriptCheck?.detail).toContain('CCheckQueue');
 
     expect(r.utxoTimeline.map((s) => s.phaseKind)).toEqual([
@@ -149,12 +150,16 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.2)', () => {
       'temp-cache',
       'discarded',
     ]);
-    // Tahap checking membedakan mode paralel vs sinkron
+    // Tahap checking membedakan kondisi paralel (HasThreads() true) vs sinkron (worker_threads_num == 0 / pvChecks nullptr)
     expect(r.utxoTimeline[1].note).toContain('CCheckQueue');
-    expect(r.utxoTimeline[1].note).toContain('-par=1');
-    // Mode paralel memperbarui cache sementara sebelum control.Wait() gagal
+    expect(r.utxoTimeline[1].note).toContain('HasThreads()');
+    expect(r.utxoTimeline[1].note).toContain('worker_threads_num == 0');
+    expect(r.utxoTimeline[1].note).toContain('pvChecks');
+    expect(r.utxoTimeline[1].note).not.toContain('-par=1');
+    // Jalur paralel memperbarui cache sementara sebelum control.Wait() gagal
     expect(r.utxoTimeline[2].coins.some((c) => c.status === 'spent-temp')).toBe(true);
     expect(r.utxoTimeline[2].coins.some((c) => c.status === 'created-temp')).toBe(true);
+    expect(r.utxoTimeline[2].note).not.toContain('-par=1');
     // Tahap akhir membuang perubahan cache tanpa menjadi state persisten
     expect(r.utxoTimeline[3].coins.every((c) => c.status === 'discarded')).toBe(true);
     const allCoins = r.utxoTimeline.flatMap((s) => s.coins);
@@ -253,11 +258,29 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.2)', () => {
     expect(concept).toContain('BIP 113');
     expect(concept).toContain('BIP 68');
     expect(concept).toContain('CCheckQueue');
+    expect(concept).toContain('HasThreads()');
     expect(concept).not.toContain('memvalidasi skrip lewat <code className="font-mono">CheckInputScripts()</code> (serta <code className="font-mono">control.Wait()</code>); memperbarui cache');
 
     const glossary = readM10('components/module10/GlossarySectionM10.tsx');
     expect(glossary).toContain('CCheckQueue');
+    expect(glossary).toContain('HasThreads()');
     expect(glossary).not.toContain('klaim coinbase (<= subsidi + fee) dan control.Wait()');
+
+    // Tidak ada penyebutan '-par=1' sebagai label mode sinkron di seluruh file Modul 10 (Slice 6.2.1)
+    for (const rel of [
+      'components/module10/validationPipelineModel.ts',
+      'components/module10/BlockValidationPipeline.tsx',
+      'components/module10/ConceptSectionM10.tsx',
+      'components/module10/GlossarySectionM10.tsx',
+      'data/module10Content.ts',
+      'data/technicalNotes.ts',
+    ]) {
+      expect(readM10(rel)).not.toContain('-par=1');
+    }
+
+    const pipelineUi = readM10('components/module10/BlockValidationPipeline.tsx');
+    expect(pipelineUi).toContain('HasThreads()');
+    expect(pipelineUi).toContain('pvChecks');
 
     // Kalkulator Modul 10 tidak lagi menyebut batas weight + sigops sebagai 'BATAS STRUKTUR'
     const calcResult = MODULE10_CALCULATOR.compute({

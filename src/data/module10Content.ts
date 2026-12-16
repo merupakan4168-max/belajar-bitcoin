@@ -67,7 +67,7 @@ if (blockWeight > MAX_BLOCK_WEIGHT) {
     id: 'connect-block',
     title: 'Verifikasi UTXO, BIP 68, SigOps Cost & Batas Imbalan (ConnectBlock)',
     plainGuide:
-      'Penjelasan sederhana: Di dalam loop ConnectBlock() (mulai coinbase i=0), node menjalankan CheckTxInputs, BIP 68 SequenceLocks, SigOps Cost penuh (<= 80.000), CheckInputScripts (sinkron atau antre ke CCheckQueue), dan UpdateCoins pada CCoinsViewCache sementara. Baru setelah loop selesai, node mengecek batas coinbase (bad-cb-amount), menunggu control.Wait(), lalu menulis undo data via WriteUndoDataForBlock() sebelum ConnectTip() me-flush cache.',
+      'Penjelasan sederhana: Di dalam loop ConnectBlock() (mulai coinbase i=0), node menjalankan CheckTxInputs, BIP 68 SequenceLocks, SigOps Cost penuh (<= 80.000), CheckInputScripts (eksekusi sinkron langsung bila CCheckQueue::HasThreads() false / pvChecks nullptr, atau masukkan ke vChecks untuk CCheckQueue bila HasThreads() true), dan UpdateCoins pada CCoinsViewCache sementara. Baru setelah loop selesai, node mengecek batas coinbase (bad-cb-amount), menunggu control.Wait(), lalu menulis undo data via WriteUndoDataForBlock() sebelum ConnectTip() me-flush cache.',
     filePath: 'src/validation.cpp',
     functionName: 'Chainstate::ConnectBlock',
     githubUrl: 'https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp#L2406',
@@ -86,8 +86,12 @@ for (size_t i = 0; i < block.vtx.size(); i++) {
     nSigOpsCost += GetTransactionSigOpCost(tx, view, flags);
     if (nSigOpsCost > MAX_BLOCK_SIGOPS_COST)
         return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-blk-sigops");
-    if (!tx.IsCoinBase() && fScriptChecks && !CheckInputScripts(tx, state, &view, flags, true, true, txdata[i], nSigOpsCost, &vChecks))
-        return false; // Mode paralel: vChecks diantrekan ke CCheckQueue, hasil akhir dicek nanti di control.Wait()
+    if (!tx.IsCoinBase()) {
+        std::vector<CScriptCheck> vChecks;
+        if (fScriptChecks && !CheckInputScripts(tx, tx_state, view, flags, fCacheResults, fCacheResults, txsdata[i], m_chainman.m_validation_cache, parallel_script_checks ? &vChecks : nullptr))
+            return false; // Bila HasThreads() false (pvChecks == nullptr), gagal sinkron sebelum UpdateCoins; bila true, control.Add mengirim ke CCheckQueue untuk control.Wait()
+        control.Add(std::move(vChecks));
+    }
     UpdateCoins(tx, view, i == 0 ? undoDummy : blockundo.vtxundo.back(), pindex->nHeight);
 }
 CAmount blockReward = nFees + GetBlockSubsidy(pindex->nHeight, params.GetConsensus());
@@ -107,7 +111,7 @@ if (input.coinbaseClaimSat > maxAllowedCoinbaseSat) {
   return fail('ConnectBlock', 'bad-cb-amount');
 }`,
     originalSummary:
-      'UpdateCoins() berjalan di dalam loop (termasuk coinbase i=0) sebelum bad-cb-amount dan control.Wait() selesai. Bila ConnectBlock gagal di titik mana pun (termasuk bad-cb-amount atau control.Wait()), perubahan sementara pada CCoinsViewCache langsung dibuang tanpa flush maupun rollback undo; WriteUndoDataForBlock() baru ditulis setelah semua lolos untuk kebutuhan DisconnectBlock saat reorg.',
+      'Kondisi paralel di ConnectBlock ditentukan oleh parallel_script_checks = m_chainman.GetCheckQueue().HasThreads() (worker_threads_num > 0). Bila HasThreads() true, CheckInputScripts() mengisi vChecks dan control.Add(...) mengantrekannya sehingga UpdateCoins() tetap berjalan di dalam loop (termasuk coinbase i=0) sebelum bad-cb-amount dan control.Wait() selesai; bila HasThreads() false (pvChecks == nullptr), CheckInputScripts() gagal secara sinkron sebelum UpdateCoins(). Saat gagal, perubahan sementara CCoinsViewCache dibuang tanpa flush maupun undo; WriteUndoDataForBlock() baru ditulis setelah semua lolos untuk kebutuhan DisconnectBlock saat reorg.',
     simplifiedSummary:
       'Fungsi validateBlockConsensus() menghitung tepat subsidi era blok dan total fee transaksi untuk menangkap kelebihan klaim sekecil 1 satoshi.',
   },

@@ -195,7 +195,7 @@ const GATE_META: Record<
     numberLabel: 'Gerbang 2',
     title: 'State Transition',
     coreFunction: 'ConnectBlock (CCoinsViewCache)',
-    timing: 'Di Core v28.0 berjalan saat blok menjadi tip terbaik (ConnectTip). Dalam loop per transaksi (mulai coinbase i=0): CheckTxInputs → BIP 68 SequenceLocks → GetTransactionSigOpCost (≤ 80.000) → CheckInputScripts (sinkron cek langsung, atau paralel antre ke CCheckQueue) → UpdateCoins (ubah cache sementara & siapkan CTxUndo untuk i > 0). Setelah loop: cek batas coinbase (bad-cb-amount) → control.Wait() (hasil akhir skrip paralel) → WriteUndoDataForBlock → flush cache di ConnectTip.',
+    timing: 'Di Core v28.0 berjalan saat blok menjadi tip terbaik (ConnectTip). Dalam loop per transaksi (mulai coinbase i=0): CheckTxInputs → BIP 68 SequenceLocks → GetTransactionSigOpCost (≤ 80.000) → CheckInputScripts (cek langsung bila CCheckQueue::HasThreads() false / pvChecks == nullptr, atau masukkan ke vChecks lewat control.Add bila HasThreads() true) → UpdateCoins (ubah cache sementara & siapkan CTxUndo untuk i > 0). Setelah loop: cek batas coinbase (bad-cb-amount) → control.Wait() (hasil akhir skrip paralel) → WriteUndoDataForBlock → flush cache di ConnectTip.',
     passedNote: 'Di dalam loop, CheckTxInputs & CheckInputScripts mengembalikan kontrol dan UpdateCoins mengubah cache; setelah loop, bad-cb-amount & control.Wait() lolos, WriteUndoDataForBlock menulis undo data (untuk DisconnectBlock saat reorg), dan ConnectTip me-flush cache ke state persisten.',
     failedNote: 'ConnectBlock gagal sebelum flush — perubahan sementara di cache dibuang (termasuk output coinbase bila loop sudah melewatinya) dan UTXO set persisten tidak berubah.',
     notRunNote: 'Gerbang berikutnya tidak ditampilkan sebagai proses lanjutan dalam simulasi — di Bitcoin Core, ConnectBlock tidak dipanggil bila gerbang sebelumnya sudah menolak blok, sehingga UTXO set persisten tetap utuh.',
@@ -254,7 +254,7 @@ const SCRIPT_FIXTURE_CHECK: ValidationStepCheck = {
   passed: false,
   rejectCode: 'bad-script (fixture)',
   detail:
-    'FIXTURE: panel ini menyatakan pemeriksaan skrip gagal tanpa mengeksekusinya. Di Bitcoin Core, CheckInputScripts pada mode sinkron gagal di dalam loop sebelum UpdateCoins transaksi tersebut; pada mode paralel default (CCheckQueue), CheckInputScripts mengantrekan tugas sehingga UpdateCoins dapat mengubah cache sementara lebih dulu sebelum control.Wait() mendeteksi kegagalan dan membuang cache tanpa flush.',
+    'FIXTURE: panel ini menyatakan pemeriksaan skrip gagal tanpa mengeksekusinya. Di Bitcoin Core v28.0, ConnectBlock mengevaluasi parallel_script_checks = m_chainman.GetCheckQueue().HasThreads() (bernilai true bila worker_threads_num > 0). Bila HasThreads() false (worker_threads_num == 0, tidak ada thread pekerja tambahan), pvChecks bernilai nullptr sehingga CheckInputScripts() mengeksekusi CScriptCheck secara sinkron di dalam loop dan gagal sebelum UpdateCoins() transaksi tersebut. Bila HasThreads() true (jalur paralel dengan worker thread CCheckQueue), CheckInputScripts() mengisi vChecks dan control.Add(...) mengantrekannya sehingga UpdateCoins() mengubah CCoinsViewCache sementara lebih dulu sebelum control.Wait() mendeteksi kegagalan dan membuang cache tanpa flush.',
 };
 
 const MAPPING_NOTICE =
@@ -320,7 +320,7 @@ export function buildValidationPipeline(scenarioId: ValidationScenarioId): Valid
             ? scenario.stateFailureKind === 'coinbase-amount'
               ? ' — UpdateCoins sempat menulis output coinbase (+1 sat) dan transaksi reguler ke CCoinsViewCache sementara di loop sebelum bad-cb-amount gagal setelah loop; seluruh cache dibuang tanpa WriteUndoDataForBlock maupun flush (bukan rollback undo)'
               : scenario.stateFailureKind === 'script'
-                ? ' — pada mode paralel default (CCheckQueue), UpdateCoins sempat mengubah CCoinsViewCache sementara di dalam loop sebelum control.Wait() gagal; cache dibuang tanpa WriteUndoDataForBlock maupun flush (pada mode sinkron, kegagalan terjadi sebelum UpdateCoins transaksi tersebut)'
+                ? ' — pada jalur paralel ketika CCheckQueue::HasThreads() bernilai true (worker_threads_num > 0, pvChecks != nullptr), UpdateCoins sempat mengubah CCoinsViewCache sementara di dalam loop sebelum control.Wait() gagal; cache dibuang tanpa WriteUndoDataForBlock maupun flush (sedangkan pada jalur sinkron saat HasThreads() false / pvChecks == nullptr, CheckInputScripts gagal sebelum UpdateCoins transaksi tersebut)'
                 : ' — transaksi yang gagal pada CheckTxInputs() tidak menjalankan UpdateCoins(); setiap perubahan sementara cache dari transaksi sebelumnya dibuang tanpa flush'
             : ' — di Core, ConnectBlock tidak dijalankan ketika header atau badan blok sudah ditolak'
         }.`
@@ -367,7 +367,7 @@ function buildUtxoTimeline(
         id: 'checking',
         phaseKind: 'checking',
         title: '2 · Loop tx: CheckTxInputs, BIP 68 & CheckInputScripts',
-        note: 'Untuk tiap transaksi non-coinbase di loop, CheckTxInputs(), SequenceLocks(), dan GetTransactionSigOpCost() memeriksa input sebelum UpdateCoins(). Dalam mode paralel default (CCheckQueue), CheckInputScripts() mengantrekan tugas verifikasi skrip dan langsung mengembalikan kontrol sebelum hasil skrip akhir diketahui.',
+        note: 'Untuk tiap transaksi non-coinbase di loop, CheckTxInputs(), SequenceLocks(), dan (untuk semua tx) GetTransactionSigOpCost() diperiksa sebelum UpdateCoins(). Bila m_chainman.GetCheckQueue().HasThreads() bernilai true (worker_threads_num > 0, pvChecks != nullptr), CheckInputScripts() memasukkan CScriptCheck ke vChecks dan control.Add(...) mengantrekannya ke CCheckQueue sebelum hasil akhir skrip diketahui.',
         coins: [
           coinWith(COIN_A, 'checking', 'CheckTxInputs & SequenceLocks diperiksa; cek skrip diantrekan ke CCheckQueue'),
           coinWith(COIN_B, 'checking', 'CheckTxInputs (umur 105 ≥ 100) & SequenceLocks diperiksa; cek skrip diantrekan'),
@@ -458,18 +458,18 @@ function buildUtxoTimeline(
         {
           id: 'checking',
           phaseKind: 'checking',
-          title: '2 · Loop tx: CheckInputScripts (FIXTURE) — mode paralel vs sinkron',
-          note: 'Simulasi ini menggambarkan mode paralel default Core (CCheckQueue): CheckTxInputs() & SequenceLocks() lolos, lalu CheckInputScripts() mengantrekan tugas verifikasi skrip tanpa menunggu hasil akhir. (Pada mode sinkron -par=1, CheckInputScripts() mengeksekusi langsung dan menggagalkan transaksi sebelum UpdateCoins().)',
+          title: '2 · Loop tx: CheckInputScripts (FIXTURE) — jalur paralel CCheckQueue vs sinkron',
+          note: 'Simulasi ini menggambarkan jalur paralel ketika m_chainman.GetCheckQueue().HasThreads() bernilai true (worker_threads_num > 0): CheckTxInputs() & SequenceLocks() lolos, lalu CheckInputScripts() menerima pvChecks = &vChecks, mengumpulkan CScriptCheck, dan control.Add(...) mengantrekannya ke CCheckQueue tanpa menunggu hasil akhir. (Sebaliknya, bila HasThreads() bernilai false karena worker_threads_num == 0—sehingga pvChecks bernilai nullptr—CheckInputScripts() mengeksekusi CScriptCheck secara sinkron di tempat dan menggagalkan transaksi sebelum UpdateCoins().)',
           coins: [
-            coinWith(COIN_A, 'checking', 'CheckTxInputs lolos; skrip diantrekan ke CCheckQueue (mode paralel)'),
-            coinWith(COIN_B, 'checking', 'FIXTURE: verifikasi skrip diantrekan; hasil akhir menunggu control.Wait()'),
+            coinWith(COIN_A, 'checking', 'CheckTxInputs lolos; skrip dimasukkan ke vChecks untuk CCheckQueue (HasThreads() true)'),
+            coinWith(COIN_B, 'checking', 'FIXTURE: verifikasi skrip diantrekan lewat control.Add; hasil akhir menunggu control.Wait()'),
           ],
         },
         {
           id: 'temp-cache',
           phaseKind: 'temp-cache',
-          title: '3 · Mode paralel: UpdateCoins ubah cache sementara sebelum control.Wait()',
-          note: 'Dalam mode paralel, UpdateCoins() dipanggil di dalam loop setelah CheckInputScripts() mengembalikan kontrol—sehingga CCoinsViewCache berubah sementara bahkan sebelum control.Wait() mengetahui skrip ini gagal! (Tahap cache sementara untuk tx gagal tidak terjadi pada mode sinkron -par=1.)',
+          title: '3 · Jalur paralel (HasThreads true): UpdateCoins ubah cache sementara sebelum control.Wait()',
+          note: 'Pada jalur paralel (HasThreads() true, pvChecks != nullptr), UpdateCoins() dipanggil di dalam loop setelah CheckInputScripts() mengisi vChecks dan control.Add(...) mengantrekannya—sehingga CCoinsViewCache berubah sementara bahkan sebelum control.Wait() mengetahui skrip ini gagal! (Tahap cache sementara untuk tx gagal tidak terjadi pada mode sinkron saat HasThreads() false / pvChecks == nullptr.)',
           coins: [
             coinWith(COIN_A, 'spent-temp', 'Diubah sementara di cache sementara antrean skrip masih berjalan'),
             coinWith(COIN_B, 'spent-temp', 'Diubah sementara di cache sementara antrean skrip masih berjalan'),
