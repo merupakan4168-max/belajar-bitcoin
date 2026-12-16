@@ -5,7 +5,7 @@ export function ConceptSectionM5() {
   return (
     <section id="penjelasan" className="mx-auto max-w-6xl px-4 py-10 space-y-10 sm:px-6 sm:py-12">
       {/* Bagian 1: Apa Itu Bitcoin Script & Mesin Stack? */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-8">
+      <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-5 sm:p-8">
         <div className="text-xs font-medium text-amber-800 dark:text-amber-300">01. Konsep Dasar Bitcoin Script</div>
         <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Setiap Koin Bitcoin Sebenarnya Dikunci oleh Program Mini Berbasis Stack
@@ -136,7 +136,7 @@ export function ConceptSectionM5() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-5 space-y-2">
             <div className="font-mono text-xs font-semibold text-amber-800 dark:text-amber-300">
               OP_DUP (0x76) · OP_DROP (0x75)
             </div>
@@ -149,7 +149,7 @@ export function ConceptSectionM5() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-5 space-y-2">
             <div className="font-mono text-xs font-semibold text-sky-800 dark:text-sky-300">
               OP_HASH160 (0xa9) · OP_SHA256 (0xa8)
             </div>
@@ -161,7 +161,7 @@ export function ConceptSectionM5() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-5 space-y-2">
             <div className="font-mono text-xs font-semibold text-emerald-800 dark:text-emerald-300">
               OP_EQUALVERIFY (0x88)
             </div>
@@ -174,7 +174,7 @@ export function ConceptSectionM5() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-5 space-y-2">
             <div className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
               OP_CHECKSIG (0xac) · OP_CLTV (0xb1)
             </div>

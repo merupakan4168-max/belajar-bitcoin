@@ -1,9 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Header, type WorkspaceMode } from './components/Header';
 import { GlobalGlossarySearch } from './components/GlobalGlossarySearch';
 import { CurriculumMap } from './components/CurriculumMap';
+import { CurriculumSidebar, CurriculumSidebarContent } from './components/CurriculumSidebar';
+import { StageNav } from './components/StageNav';
+import { StageSection } from './components/ModuleStage';
 import { TechnicalAccuracyPanel } from './components/TechnicalAccuracyPanel';
 import { BeginnerStoryCard } from './components/BeginnerStoryCard';
 import { ModuleTakeaways } from './components/ModuleTakeaways';
@@ -208,6 +211,8 @@ export default function App() {
     nonce: number;
   } | null>(null);
 
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   const handleOpenGlossarySearch = useCallback(() => setGlossarySearchOpen(true), []);
   const handleCloseGlossarySearch = useCallback(() => setGlossarySearchOpen(false), []);
 
@@ -227,6 +232,15 @@ export default function App() {
     }, 90);
     return () => window.clearTimeout(timer);
   }, [glossaryFocus]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileNavOpen]);
 
   const [m1QuizAnswers, setM1QuizAnswers] = useState<Record<string, number>>(() => {
     try {
@@ -480,11 +494,27 @@ export default function App() {
     ? MODULE12_QUIZ.reduce((acc, q) => acc + (m12QuizAnswers[q.id] === q.correctIndex ? 1 : 0), 0)
     : null;
 
+  const quizScores: Record<number, number | null> = {
+    1: m1Score,
+    2: m2Score,
+    3: m3Score,
+    4: m4Score,
+    5: m5Score,
+    6: m6Score,
+    7: m7Score,
+    8: m8Score,
+    9: m9Score,
+    10: m10Score,
+    11: m11Score,
+    12: m12Score,
+  };
+
   const handleSelectModule = (id: number) => {
     setActiveModuleId(id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const activeModuleInfo = CURRICULUM_MODULES.find((m) => m.id === activeModuleId) ?? null;
   const currentIdx = UNLOCKED_MODULES.findIndex((m) => m.id === activeModuleId);
   const prevModule = currentIdx > 0 ? UNLOCKED_MODULES[currentIdx - 1] : null;
   const nextModule =
@@ -500,58 +530,47 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+      <div className="flex min-h-screen overflow-x-clip bg-cream text-ink dark:bg-slate-950 dark:text-slate-100">
         <a
           href="#konten"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-amber-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
           Lewati ke konten utama
         </a>
+        <CurriculumSidebar
+          workspaceMode={workspaceMode}
+          onChangeWorkspaceMode={setWorkspaceMode}
+          activeModuleId={activeModuleId}
+          onSelectModule={handleSelectModule}
+          quizScores={quizScores}
+          onOpenGlossarySearch={handleOpenGlossarySearch}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
         <Header
           workspaceMode={workspaceMode}
           onOpenGlossarySearch={handleOpenGlossarySearch}
           theme={theme}
           onToggleTheme={toggleTheme}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
+          activeModule={activeModuleInfo}
         />
 
         <main id="konten" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
           <GlossaryTipProvider onOpenGlossary={handleGlossaryNavigate}>
           <CurriculumMap
             workspaceMode={workspaceMode}
-            onChangeWorkspaceMode={setWorkspaceMode}
             activeModuleId={activeModuleId}
-            onSelectModule={handleSelectModule}
-            quizScores={{
-              1: m1Score,
-              2: m2Score,
-              3: m3Score,
-              4: m4Score,
-              5: m5Score,
-              6: m6Score,
-              7: m7Score,
-              8: m8Score,
-              9: m9Score,
-              10: m10Score,
-              11: m11Score,
-              12: m12Score,
-            }}
+            quizScores={quizScores}
           />
 
+          {workspaceMode === 'modules' && (
+            <StageNav key={activeModuleId} activeModuleId={activeModuleId} />
+          )}
+
           <LearningHub
-            quizScores={{
-              1: m1Score,
-              2: m2Score,
-              3: m3Score,
-              4: m4Score,
-              5: m5Score,
-              6: m6Score,
-              7: m7Score,
-              8: m8Score,
-              9: m9Score,
-              10: m10Score,
-              11: m11Score,
-              12: m12Score,
-            }}
+            quizScores={quizScores}
             quizAnswers={{
               1: m1QuizAnswers,
               2: m2QuizAnswers,
@@ -599,205 +618,349 @@ export default function App() {
               >
           {activeModuleId === 1 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={1} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSection />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={1} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <HashSimulator />
               <ByteHexVisualizer />
               <CalculatorSectionM1 />
+              </StageSection>
               <GlossarySection
                 focusTerm={glossaryFocus?.moduleId === 1 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparison />
               <TechnicalAccuracyPanel moduleId={1} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={1} />
               <QuizSection savedAnswers={m1QuizAnswers} onSaveAnswers={setM1QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 2 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={2} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM2 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={2} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <KeyCurveSimulator />
               <CalculatorSectionM2 />
+              </StageSection>
               <GlossarySectionM2
                 focusTerm={glossaryFocus?.moduleId === 2 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM2 />
               <TechnicalAccuracyPanel moduleId={2} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={2} />
               <QuizSectionM2 savedAnswers={m2QuizAnswers} onSaveAnswers={setM2QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 3 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={3} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM3 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={3} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <AddressSimulator />
               <CalculatorSectionM3 />
+              </StageSection>
               <GlossarySectionM3
                 focusTerm={glossaryFocus?.moduleId === 3 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM3 />
               <TechnicalAccuracyPanel moduleId={3} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={3} />
               <QuizSectionM3 savedAnswers={m3QuizAnswers} onSaveAnswers={setM3QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 4 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={4} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM4 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={4} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <TxSimulator />
               <CalculatorSectionM4 />
+              </StageSection>
               <GlossarySectionM4
                 focusTerm={glossaryFocus?.moduleId === 4 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM4 />
               <TechnicalAccuracyPanel moduleId={4} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={4} />
               <QuizSectionM4 savedAnswers={m4QuizAnswers} onSaveAnswers={setM4QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 5 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={5} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM5 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={5} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <ScriptStackSimulator />
+              </StageSection>
               <GlossarySectionM5
                 focusTerm={glossaryFocus?.moduleId === 5 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM5 />
               <TechnicalAccuracyPanel moduleId={5} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={5} />
               <QuizSectionM5 savedAnswers={m5QuizAnswers} onSaveAnswers={setM5QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 6 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={6} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM6 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={6} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <SignatureSimulator />
               <CalculatorSectionM6 />
+              </StageSection>
               <GlossarySectionM6
                 focusTerm={glossaryFocus?.moduleId === 6 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM6 />
               <TechnicalAccuracyPanel moduleId={6} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={6} />
               <QuizSectionM6 savedAnswers={m6QuizAnswers} onSaveAnswers={setM6QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 7 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={7} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM7 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={7} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <SegwitTaprootSimulator />
               <CalculatorSectionM7 />
+              </StageSection>
               <GlossarySectionM7
                 focusTerm={glossaryFocus?.moduleId === 7 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM7 />
               <TechnicalAccuracyPanel moduleId={7} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={7} />
               <QuizSectionM7 savedAnswers={m7QuizAnswers} onSaveAnswers={setM7QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 8 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={8} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM8 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={8} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <MempoolFeeSimulator />
               <CalculatorSectionM8 />
+              </StageSection>
               <GlossarySectionM8
                 focusTerm={glossaryFocus?.moduleId === 8 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM8 />
               <TechnicalAccuracyPanel moduleId={8} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={8} />
               <QuizSectionM8 savedAnswers={m8QuizAnswers} onSaveAnswers={setM8QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 9 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={9} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM9 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={9} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <PowMiningSimulator />
               <CalculatorSectionM9 />
+              </StageSection>
               <GlossarySectionM9
                 focusTerm={glossaryFocus?.moduleId === 9 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM9 />
               <TechnicalAccuracyPanel moduleId={9} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={9} />
               <QuizSectionM9 savedAnswers={m9QuizAnswers} onSaveAnswers={setM9QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 10 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={10} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM10 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={10} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <BlockConsensusSimulator />
               <CalculatorSectionM10 />
+              </StageSection>
               <GlossarySectionM10
                 focusTerm={glossaryFocus?.moduleId === 10 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM10 />
               <TechnicalAccuracyPanel moduleId={10} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={10} />
               <QuizSectionM10 savedAnswers={m10QuizAnswers} onSaveAnswers={setM10QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 11 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={11} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM11 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={11} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <P2pNetworkSimulator />
               <CalculatorSectionM11 />
+              </StageSection>
               <GlossarySectionM11
                 focusTerm={glossaryFocus?.moduleId === 11 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM11 />
               <TechnicalAccuracyPanel moduleId={11} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={11} />
               <QuizSectionM11 savedAnswers={m11QuizAnswers} onSaveAnswers={setM11QuizAnswers} />
+              </StageSection>
             </>
           )}
 
           {activeModuleId === 12 && (
             <>
+              <StageSection id="orientasi" stage={1} stageLabel="Orientasi">
               <BeginnerStoryCard moduleId={12} />
+              </StageSection>
+              <StageSection stage={2} stageLabel="Konsep">
               <ConceptSectionM12 />
+              </StageSection>
+              <StageSection id="mekanisme" stage={3} stageLabel="Mekanisme" description="Ikuti langkah berikut — kerjakan langsung di simulator pada tahap berikutnya.">
               <GuidedScenario moduleId={12} />
+              </StageSection>
+              <StageSection stage={4} stageLabel="Eksperimen">
               <LightningSimulator />
               <CalculatorSectionM12 />
+              </StageSection>
               <GlossarySectionM12
                 focusTerm={glossaryFocus?.moduleId === 12 ? glossaryFocus : null}
               />
+              <StageSection stage={5} stageLabel="Implementasi">
               <CodeComparisonM12 />
               <TechnicalAccuracyPanel moduleId={12} />
+              </StageSection>
+              <StageSection stage={6} stageLabel="Evaluasi">
               <ModuleTakeaways moduleId={12} />
               <QuizSectionM12 savedAnswers={m12QuizAnswers} onSaveAnswers={setM12QuizAnswers} />
+              </StageSection>
             </>
           )}
 
@@ -849,10 +1012,10 @@ export default function App() {
           </GlossaryTipProvider>
         </main>
 
-        <footer className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <footer className="border-t border-line dark:border-slate-800">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-ink-soft dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <span>
-              Laboratorium Bitcoin · Materi mandiri berbasis kode Bitcoin Core, libsecp256k1, BOLTs,
+              Belajar Bitcoin · Materi mandiri berbasis kode Bitcoin Core, libsecp256k1, BOLTs,
               dan dokumen BIP.
             </span>
             <span>
@@ -860,6 +1023,45 @@ export default function App() {
             </span>
           </div>
         </footer>
+
+        </div>
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Kurikulum">
+            <button
+              type="button"
+              aria-label="Tutup kurikulum"
+              onClick={() => setMobileNavOpen(false)}
+              className="absolute inset-0 cursor-pointer bg-slate-950/50"
+            />
+            <aside className="absolute inset-y-0 left-0 w-[300px] max-w-[86vw] overflow-y-auto border-r border-line bg-white shadow-lift dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center justify-between px-4 pt-4">
+                <span className="font-display text-sm font-bold text-ink dark:text-slate-100">Kurikulum</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Tutup panel kurikulum"
+                  className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-control border border-line bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              <CurriculumSidebarContent
+                workspaceMode={workspaceMode}
+                onChangeWorkspaceMode={setWorkspaceMode}
+                activeModuleId={activeModuleId}
+                onSelectModule={handleSelectModule}
+                quizScores={quizScores}
+                onOpenGlossarySearch={() => {
+                  setMobileNavOpen(false);
+                  handleOpenGlossarySearch();
+                }}
+                theme={theme}
+                onToggleTheme={toggleTheme}
+                onNavigateModule={() => setMobileNavOpen(false)}
+              />
+            </aside>
+          </div>
+        )}
 
         <OfflineIndicator />
 

@@ -424,7 +424,7 @@ export function SimulatorAudioGuide({
 
       {/* Expanded Step-by-Step Narration Panel */}
       {isOpen && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-4 sm:p-5 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <div className="space-y-1">
               <div className="text-[11px] font-mono font-semibold text-amber-800 dark:text-amber-300">
@@ -435,7 +435,7 @@ export function SimulatorAudioGuide({
                 <div
                   role="group"
                   aria-label="Pilih sumber suara"
-                  className="inline-flex max-w-full flex-wrap rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-0.5"
+                  className="inline-flex max-w-full flex-wrap rounded-lg border border-line dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-0.5"
                 >
                   <button
                     type="button"

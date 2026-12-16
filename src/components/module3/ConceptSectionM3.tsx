@@ -5,7 +5,7 @@ export function ConceptSectionM3() {
   return (
     <section id="penjelasan" className="mx-auto max-w-6xl px-4 py-10 space-y-10 sm:px-6 sm:py-12">
       {/* Bagian 1: Apa Itu Alamat Bitcoin Sebenarnya? */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-8">
+      <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-5 sm:p-8">
         <div className="text-xs font-medium text-amber-800 dark:text-amber-300">01. Konsep Dasar</div>
         <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Alamat Bitcoin Bukan Akun—Melainkan Instruksi Kunci + Pengaman Salah Ketik
@@ -105,7 +105,7 @@ export function ConceptSectionM3() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* 1. Legacy */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-2.5">
+          <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-6 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Generasi 1 · P2PKH (Base58Check)
@@ -133,7 +133,7 @@ export function ConceptSectionM3() {
           </div>
 
           {/* 2. P2SH */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-2.5">
+          <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-6 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Generasi 2 · P2SH (Base58Check, BIP 13)

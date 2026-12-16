@@ -97,7 +97,7 @@ export function ByteHexVisualizer() {
         </div>
 
         {/* Input dan Sample Buttons */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-5 space-y-4">
+        <div className="rounded-xl border border-line dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-5 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <label htmlFor="byte-visualizer-input" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Ketik Teks untuk Dipecah per Karakter:
@@ -159,7 +159,7 @@ export function ByteHexVisualizer() {
 
         {/* Character -> Byte -> Hex Grid */}
         {mappings.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="rounded-xl border border-line dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-6 text-center text-sm text-slate-500 dark:text-slate-400">
             Ketik minimal satu huruf atau simbol di atas untuk melihat rincian byte dan hex-nya.
           </div>
         ) : (
@@ -168,7 +168,7 @@ export function ByteHexVisualizer() {
               {mappings.map((item) => (
                 <div
                   key={item.charIndex}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex flex-col justify-between"
+                  className="rounded-xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex flex-col justify-between"
                 >
                   {/* Karakter */}
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
@@ -218,7 +218,7 @@ export function ByteHexVisualizer() {
 
             {/* Interactive 1-Byte Deep Breakdown: Why 8 bit = 2 Hex characters */}
             {selectedByte && (
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 rounded-xl border border-line dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5">
                 <div className="min-w-0 lg:col-span-7 space-y-3">
                   <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                     Bedah Byte ke-{selectedByte.byteIndex + 1} (Kenapa 1 Byte = 2 Karakter Hex?)
@@ -274,7 +274,7 @@ export function ByteHexVisualizer() {
                 </div>
 
                 {/* Combined Raw Output */}
-                <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col justify-between space-y-3">
+                <div className="min-w-0 lg:col-span-5 rounded-xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col justify-between space-y-3">
                   <div>
                     <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       Deretan Byte Gabungan (Siap Masuk ke SHA-256)
@@ -282,7 +282,7 @@ export function ByteHexVisualizer() {
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       Dipisah spasi per byte agar mudah dibaca:
                     </p>
-                    <div className="mt-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 font-mono text-xs break-all text-slate-900 dark:text-slate-100">
+                    <div className="mt-1.5 rounded-lg border border-line dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 font-mono text-xs break-all text-slate-900 dark:text-slate-100">
                       {fullHexSpaced}
                     </div>
                   </div>
@@ -291,7 +291,7 @@ export function ByteHexVisualizer() {
                       Format hex mentah gabungan (sama seperti mode &ldquo;Data Mentah Hex&rdquo; di
                       simulator):
                     </p>
-                    <div className="mt-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 font-mono text-xs break-all text-sky-900 dark:text-sky-200">
+                    <div className="mt-1 rounded-lg border border-line dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 font-mono text-xs break-all text-sky-900 dark:text-sky-200">
                       {fullHexCompact}
                     </div>
                   </div>

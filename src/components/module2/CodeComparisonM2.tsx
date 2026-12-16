@@ -84,7 +84,7 @@ export function CodeComparisonM2() {
                 KODE ASLI ({activeExample.languageNote})
               </span>
             </div>
-            <pre className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 p-4 font-mono text-[10px] sm:text-xs leading-relaxed text-slate-100 break-all sm:break-normal">
+            <pre className="overflow-x-auto rounded-lg border border-line dark:border-slate-800 bg-navy-panel dark:bg-slate-950 p-4 font-mono text-[10px] sm:text-xs leading-relaxed text-slate-100 break-all sm:break-normal">
               <code className="whitespace-pre-wrap">{activeExample.originalCode}</code>
             </pre>
           </div>

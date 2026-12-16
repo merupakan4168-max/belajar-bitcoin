@@ -17,7 +17,7 @@ export function BeginnerStoryCard({ moduleId }: { moduleId: number }) {
       aria-label={`Cerita 30 detik Modul ${moduleId}`}
       className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-6 sm:px-6 sm:pt-8"
     >
-      <div className="min-w-0 overflow-hidden rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm sm:p-6">
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface-soft p-5 shadow-card sm:p-6">
         <div className="flex min-w-0 items-start gap-3 sm:gap-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-700 text-white sm:h-11 sm:w-11">
             <Timer className="h-5 w-5" aria-hidden="true" />

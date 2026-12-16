@@ -5,7 +5,7 @@ export function ConceptSectionM7() {
   return (
     <section id="penjelasan" className="mx-auto max-w-6xl px-4 py-10 space-y-10 sm:px-6 sm:py-12">
       {/* Bagian 1: SegWit dan malleability */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-8">
+      <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-4 sm:p-8">
         <div className="text-xs font-medium text-amber-800 dark:text-amber-300">
           01. SegWit (BIP 141): Memindahkan Saksi Keluar dari TXID
         </div>
@@ -122,7 +122,7 @@ export function ConceptSectionM7() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-          <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-3">
+          <div className="min-w-0 rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-4 sm:p-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">Jalur Kunci (Key-Path)</h3>
               <span className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">1 item · 64 byte</span>
@@ -146,7 +146,7 @@ export function ConceptSectionM7() {
             </ul>
           </div>
 
-          <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-3">
+          <div className="min-w-0 rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-4 sm:p-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">Jalur Script (Script-Path / MAST)</h3>
               <span className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">3 item witness</span>

@@ -5,7 +5,7 @@ export function ConceptSectionM9() {
   return (
     <section id="penjelasan" className="mx-auto max-w-6xl px-4 py-10 space-y-10 sm:px-6 sm:py-12">
       {/* Bagian 1: Block Header 80-byte & Inti Proof-of-Work */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-8">
+      <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-4 sm:p-8">
         <div className="text-xs font-medium text-amber-800 dark:text-amber-300">
           01. Konsensus Proof-of-Work (CBlockHeader 80 Byte &amp; CheckProofOfWork)
         </div>
@@ -125,7 +125,7 @@ export function ConceptSectionM9() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-          <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-3">
+          <div className="min-w-0 rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-4 sm:p-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Gauge className="h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function ConceptSectionM9() {
             </ul>
           </div>
 
-          <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-3">
+          <div className="min-w-0 rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-4 sm:p-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Coins className="h-4 w-4 shrink-0 text-sky-800 dark:text-sky-300" aria-hidden="true" />

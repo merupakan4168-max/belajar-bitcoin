@@ -24,12 +24,12 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Laboratorium Bitcoin — Belajar Cara Kerja Bitcoin',
-          short_name: 'Lab Bitcoin',
+          name: 'Belajar Bitcoin — Cara Kerja Bitcoin',
+          short_name: 'Belajar Bitcoin',
           description:
             'Web interaktif berbahasa Indonesia untuk mempelajari cara kerja internal Bitcoin berdasarkan kode Bitcoin Core, libsecp256k1, dan dokumen BIP.',
           theme_color: '#b45309',
-          background_color: '#f8fafc',
+          background_color: '#faf7f2',
           display: 'standalone',
           start_url: '/',
           scope: '/',

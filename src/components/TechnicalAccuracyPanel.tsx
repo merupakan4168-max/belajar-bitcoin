@@ -17,7 +17,7 @@ export function TechnicalAccuracyPanel({ moduleId }: TechnicalAccuracyPanelProps
       aria-labelledby={`tech-note-heading-${moduleId}`}
       className="mx-auto max-w-6xl px-4 pb-8 sm:px-6"
     >
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+      <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card overflow-hidden">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
@@ -63,7 +63,7 @@ export function TechnicalAccuracyPanel({ moduleId }: TechnicalAccuracyPanelProps
                   {note.coreFunctions.map((fn) => (
                     <div
                       key={fn.symbol}
-                      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-1.5"
+                      className="rounded-lg border border-line dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-1.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -100,7 +100,7 @@ export function TechnicalAccuracyPanel({ moduleId }: TechnicalAccuracyPanelProps
                   {note.standards.map((std) => (
                     <div
                       key={std.code}
-                      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-1"
+                      className="rounded-lg border border-line dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-1"
                     >
                       <div className="flex items-center gap-2 text-xs">
                         <span className="font-mono font-bold text-sky-900 dark:text-sky-300">

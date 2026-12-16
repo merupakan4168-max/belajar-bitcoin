@@ -228,16 +228,16 @@ export function LearningHub({
   return (
     <section
       aria-label="Pusat Belajar"
-      className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-6 sm:px-6 sm:pt-8"
+      className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-4 sm:px-6 sm:pt-5"
     >
-      <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">
+      <div className="min-w-0 rounded-2xl border border-line bg-white p-4 shadow-card dark:border-slate-700 dark:bg-slate-900">
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 grow basis-56">
             <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-900 px-2.5 py-1 text-[10px] font-bold tracking-widest text-amber-300 uppercase dark:bg-amber-400 dark:text-slate-950">
               <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Pusat Belajar
             </p>
-            <h2 className="mt-3 min-w-0 text-xl font-bold break-words text-slate-900 sm:text-2xl dark:text-slate-50">
+            <h2 className="mt-2 min-w-0 text-lg font-bold break-words text-slate-900 sm:text-xl dark:text-slate-50">
               Progres &amp; Ulasan Belajar
             </h2>
             <p className="mt-2 min-w-0 text-sm leading-relaxed break-words text-slate-600 dark:text-slate-300">
@@ -290,12 +290,12 @@ export function LearningHub({
         </div>
 
         {expanded && (
-          <div className="mt-6 min-w-0 space-y-8">
+          <div className="mt-5 min-w-0 space-y-6">
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {moduleProgress.map((p) => (
                 <article
                   key={p.module.id}
-                  className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-800/60"
+                  className="flex min-w-0 flex-col rounded-xl border border-line bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-800/60"
                 >
                   <div className="flex min-w-0 items-start justify-between gap-2">
                     <h3 className="min-w-0 text-sm font-bold break-words text-slate-900 dark:text-slate-50">

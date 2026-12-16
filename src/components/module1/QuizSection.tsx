@@ -54,7 +54,7 @@ export function QuizSection({ savedAnswers, onSaveAnswers }: QuizSectionProps) {
           </div>
 
           {submitted && (
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100 shrink-0">
+            <div className="rounded-lg border border-line dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100 shrink-0">
               Skor: <span className="font-mono">{correctCount} / 3</span>
             </div>
           )}
@@ -68,7 +68,7 @@ export function QuizSection({ savedAnswers, onSaveAnswers }: QuizSectionProps) {
             return (
               <div
                 key={q.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-5 sm:p-6"
+                className="rounded-xl border border-line dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-5 sm:p-6"
               >
                 <div className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">
                   Pertanyaan {qIdx + 1} dari {MODULE1_QUIZ.length}

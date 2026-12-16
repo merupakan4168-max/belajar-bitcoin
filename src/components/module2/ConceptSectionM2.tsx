@@ -5,7 +5,7 @@ export function ConceptSectionM2() {
   return (
     <section id="penjelasan" className="mx-auto max-w-6xl px-4 py-10 space-y-10 sm:px-6 sm:py-12">
       {/* Bagian 1: Ide Inti Kunci Privat & Kunci Publik */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-8">
+      <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-5 sm:p-8">
         <div className="text-xs font-medium text-amber-800 dark:text-amber-300">01. Konsep Dasar</div>
         <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Kunci Privat dan Kunci Publik: Bagaimana Kepemilikan Bitcoin Bekerja?
@@ -104,7 +104,7 @@ export function ConceptSectionM2() {
 
       {/* Bagian 2: Penjelasan Teknis secp256k1 & Kompresi Kunci */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+        <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-6">
           <div className="text-xs font-mono font-semibold text-sky-800 dark:text-sky-300">y² ≡ x³ + 7 (mod p)</div>
           <h3 className="mt-1.5 text-lg font-bold text-slate-900 dark:text-slate-100">1. Kurva secp256k1</h3>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
@@ -119,7 +119,7 @@ export function ConceptSectionM2() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+        <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-6">
           <div className="text-xs font-mono font-semibold text-amber-800 dark:text-amber-300">
             Maksimal 256 langkah
           </div>
@@ -138,7 +138,7 @@ export function ConceptSectionM2() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+        <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-6">
           <div className="text-xs font-mono font-semibold text-emerald-800 dark:text-emerald-300">
             65 byte → 33 byte
           </div>
