@@ -42,7 +42,7 @@ export function ConceptSectionM12() {
               yang menyiarkan Commitment sendiri harus menunggu jeda{' '}
               <code className="font-mono">OP_CHECKSEQUENCEVERIFY</code> (<code className="font-mono">to_self_delay</code>),
               memberi waktu bagi lawan (atau <strong className="font-semibold text-slate-900 dark:text-slate-100">Watchtower</strong>)
-              untuk menyapu <strong>100% isi kanal</strong> melalui{' '}
+              untuk menyapu <strong>output revocable milik penyiar</strong> pada commitment itu melalui{' '}
               <TermTip moduleId={12} termId="ln-penalty-revocation"><strong className="font-semibold text-slate-900 dark:text-slate-100">LN-Penalty</strong></TermTip>.
             </p>
           </div>
@@ -70,7 +70,10 @@ export function ConceptSectionM12() {
                 </div>
                 <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
                   Setiap pembayaran menaikkan nomor Commitment dan mencabut state lama memakai{' '}
-                  <em>revocation secret</em> + cadangan <code className="font-mono">1% reserve</code>.
+                  <em>revocation secret</em> + channel reserve sebagai parameter negosiasi BOLT #2
+                  (sering dicontohkan 1%, bukan angka universal). Derivasi per-commitment secret dan
+                  revocation key mengikuti BOLT #3; simulator ini memodelkan jenis outputnya, bukan
+                  membangun commitment transaction lengkap.
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">

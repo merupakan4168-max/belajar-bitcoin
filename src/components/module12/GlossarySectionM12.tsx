@@ -39,14 +39,14 @@ export const MODULE12_GLOSSARY: GlossaryTermM12[] = [
   {
     id: 'ln-penalty-revocation',
     term: 'LN-Penalty & Revocation Key',
-    shortMeaning: 'Mekanisme hukuman penyitaan 100% isi kanal bagi pihak yang nekat menyiarkan Commitment lama.',
+    shortMeaning: 'Mekanisme hukuman: pihak jujur dapat menyapu output revocable milik pihak yang menyiarkan Commitment lama.',
     plainExplanation:
-      'Penjelasan lanjutan: Setiap berpindah ke state baru, kedua pihak menukar kunci pencabut (revocation secret) untuk state lama. Jika state lama tetap disiarkan ke blockchain, lawan dapat langsung mengklaim seluruh saldo di kanal lewat cabang OP_IF.',
+      'Penjelasan lanjutan: Saat state baru disepakati, per-commitment secret lama dibuka sehingga kunci pencabut untuk output to_local/to_self pada commitment lama dapat diturunkan (BOLT #3). Jika state lama disiarkan, lawan menyapu output revocable milik penyiar lewat cabang OP_IF; bagian milik lawan sendiri pada commitment itu tetap miliknya, jadi yang direbut bergantung pada isi commitment yang dicabut.',
     bitcoinRole:
       'Menghilangkan insentif kecurangan meskipun blockchain Layer 1 tidak menyimpan riwayat state off-chain.',
     specReference: 'BOLT #3 (Revoked Transaction Close Handling)',
     example:
-      'Bob menyiarkan state #0 (saldo Bob 800k sat) setelah membelanjakannya ke state #5; Alice menyita seluruh 1.000k sat.',
+      'Bob menyiarkan state #0 (to_local Bob 800k sat, to_remote Alice 200k sat) setelah membelanjakannya ke state #5; Alice dapat menyapu to_local Bob sebesar 800k sat lewat revocation, sedangkan 200k sat adalah bagian Alice sendiri — bukan “seluruh kanal” sebagai hadiah tambahan.',
   },
   {
     id: 'to-self-delay',
@@ -98,10 +98,10 @@ export const MODULE12_GLOSSARY: GlossaryTermM12[] = [
   },
   {
     id: 'channel-reserve',
-    term: 'Channel Reserve (1%)',
-    shortMeaning: 'Saldo minimum (bawaan 1% dari kapasitas kanal) yang wajib dipertahankan tiap pihak di dalam kanal.',
+    term: 'Channel Reserve (parameter BOLT #2)',
+    shortMeaning: 'Saldo minimum yang wajib dipertahankan tiap pihak di dalam kanal, ditentukan lewat negosiasi channel_reserve_satoshis (sering dicontohkan 1%, bukan universal).',
     plainExplanation:
-      'Penjelasan lanjutan: Jika saldo Alice boleh turun menjadi 0 satoshi, Alice tidak lagi punya apa-apa untuk dipertaruhkan bila ia mencoba menyiarkan state lama. Menahan minimal 1% saldo memastikan pelaku curang selalu merugi lebih besar.',
+      'Penjelasan lanjutan: Jika saldo Alice boleh turun menjadi 0 satoshi, Alice tidak lagi punya apa-apa untuk dipertaruhkan bila ia mencoba menyiarkan state lama. Reserve yang dinegosiasikan per kanal menahan sebagian saldo tetap di kanal; persentasenya berbeda-beda antar implementasi dan bukan konstanta protokol.',
     bitcoinRole:
       'Menjaga insentif kejujuran selama kanal aktif meskipun saldo hampir berat sebelah.',
     specReference: 'BOLT #2 (channel_reserve_satoshis)',

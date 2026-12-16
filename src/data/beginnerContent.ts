@@ -276,7 +276,7 @@ export const MODULE_BEGINNER_CONTENT: Record<number, BeginnerModuleContent> = {
       'Lightning memindahkan pembayaran ke luar rantai dengan kunci bersama 2-of-2, tanpa pernah menyerahkan koin ke pihak ketiga.',
     takeaways: [
       'Kanal dibuka dengan funding tx 2-of-2 (1 tx Layer 1); setiap pembayaran adalah commitment transaction baru di luar rantai yang mencabut state lama lewat revocation key.',
-      'Menyiar­kan commitment lama yang merugikan lawan memicu LN-Penalty: pihak jujur/watchtower menyapu 100% isi kanal selama jeda to_self_delay.',
+      'Menyiar­kan commitment lama yang merugikan lawan memicu LN-Penalty: pihak jujur/watchtower dapat segera menyapu output revocable milik penyiar pada commitment itu selama jeda to_self_delay.',
       'HTLC multi-hop mengunci dana dengan H = SHA256(R) dan CLTV yang menurun per hop, sehingga perantara aman meneruskan pembayaran tanpa kanal langsung.',
     ],
     myths: [

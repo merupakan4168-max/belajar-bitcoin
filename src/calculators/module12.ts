@@ -1,6 +1,6 @@
 import {
+  calculateChannelReserveSat,
   calculateL2ScalingAmortization,
-  DEFAULT_CHANNEL_RESERVE_PCT,
   L1_AVG_SEGWIT_TX_VB,
   LN_CHANNEL_OPEN_VB,
   LN_COOP_CLOSE_VB,
@@ -31,7 +31,7 @@ function emptyResult(error: string, fieldErrors: Record<string, string>): CalcRe
       { label: 'Total biaya L1 murni', value: '—', unit: 'sat' },
       { label: 'Total biaya L1 kanal', value: '—', unit: 'sat' },
       { label: 'Hemat ruang blok', value: '—', unit: '%' },
-      { label: 'Channel reserve 1%', value: '—', unit: 'sat' },
+      { label: 'Channel reserve (parameter)', value: '—', unit: 'sat' },
     ],
     steps: [],
     error,
@@ -42,10 +42,10 @@ function emptyResult(error: string, fieldErrors: Record<string, string>): CalcRe
 export const MODULE12_CALCULATOR: CalculatorDefinition = {
   id: 'm12-lightning',
   moduleId: 12,
-  title: 'Hitung Amortisasi Ruang Blok Layer 2, Reserve 1%, & Fee Multi-Hop',
+  title: 'Hitung Amortisasi Ruang Blok Layer 2, Reserve Parameter, & Fee Multi-Hop',
   subtitle: 'Modul 12 — Skalabilitas & Lightning Network',
   description:
-    'Bandingkan total biaya dan vByte bila semua transaksi dilakukan di Layer 1 vs diselesaikan lewat 1 siklus Channel Lightning (buka + tutup kooperatif), ditambah cadangan BOLT #2 dan biaya routing.',
+    'Bandingkan total biaya dan vByte bila semua transaksi dilakukan di Layer 1 vs diselesaikan lewat 1 siklus Channel Lightning (buka + tutup kooperatif), ditambah channel reserve parameter BOLT #2 (dinegosiasikan, bukan universal) dan biaya routing.',
   fields: [
     {
       id: 'channelCapacitySat',
@@ -55,7 +55,18 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
       defaultValue: '2000000',
       min: 20000,
       step: 50000,
-      hint: 'Contoh: 2.000.000 satoshi (0,02 BTC). BOLT #2 mewajibkan 1% channel reserve.',
+      hint: 'Contoh: 2.000.000 satoshi (0,02 BTC). Kapasitas dipakai untuk menghitung reserve pada field persen di bawah.',
+    },
+    {
+      id: 'reservePercent',
+      label: 'Channel reserve (persen kapasitas)',
+      type: 'number',
+      unit: '%',
+      defaultValue: '1',
+      min: 0,
+      max: 100,
+      step: 1,
+      hint: 'Parameter channel_reserve_satoshis yang dinegosiasikan kedua pihak (BOLT #2) — sering 1%, bukan angka universal.',
     },
     {
       id: 'offchainPayments',
@@ -96,6 +107,7 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
       label: 'Pembayaran Harian (500× · 25 sat/vB)',
       values: {
         channelCapacitySat: '2000000',
+        reservePercent: '1',
         offchainPayments: '500',
         feeRateSatVb: '25',
         paymentAmountSat: '50000',
@@ -106,6 +118,7 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
       label: 'Saat Mempool Padat (1.000× · 85 sat/vB)',
       values: {
         channelCapacitySat: '5000000',
+        reservePercent: '1',
         offchainPayments: '1000',
         feeRateSatVb: '85',
         paymentAmountSat: '100000',
@@ -116,6 +129,7 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
       label: 'Mikropembayaran Streaming (5.000× · 15 sat/vB)',
       values: {
         channelCapacitySat: '1000000',
+        reservePercent: '2',
         offchainPayments: '5000',
         feeRateSatVb: '15',
         paymentAmountSat: '1000',
@@ -126,6 +140,7 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
       label: 'Kanal Dibuka Untuk 2 Tx Saja (Tidak Efisien)',
       values: {
         channelCapacitySat: '500000',
+        reservePercent: '1',
         offchainPayments: '2',
         feeRateSatVb: '20',
         paymentAmountSat: '25000',
@@ -134,12 +149,14 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
   ],
   compute(values) {
     const cap = readInteger(values, 'channelCapacitySat');
+    const reservePct = readInteger(values, 'reservePercent');
     const count = readInteger(values, 'offchainPayments');
     const rate = readInteger(values, 'feeRateSatVb');
     const amount = readInteger(values, 'paymentAmountSat');
 
     const fieldErrors: Record<string, string> = {};
     if (cap.error) fieldErrors.channelCapacitySat = cap.error;
+    if (reservePct.error) fieldErrors.reservePercent = reservePct.error;
     if (count.error) fieldErrors.offchainPayments = count.error;
     if (rate.error) fieldErrors.feeRateSatVb = rate.error;
     if (amount.error) fieldErrors.paymentAmountSat = amount.error;
@@ -149,6 +166,7 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
     }
 
     if (cap.value! < 20000) fieldErrors.channelCapacitySat = 'Minimal 20.000 satoshi.';
+    if (reservePct.value! < 0 || reservePct.value! > 100) fieldErrors.reservePercent = 'Harus 0–100%.';
     if (count.value! < 1) fieldErrors.offchainPayments = 'Minimal 1 pembayaran.';
     if (rate.value! < 1) fieldErrors.feeRateSatVb = 'Minimal 1 sat/vB.';
     if (amount.value! < 1) fieldErrors.paymentAmountSat = 'Minimal 1 satoshi.';
@@ -158,7 +176,7 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
     }
 
     const scaling = calculateL2ScalingAmortization(count.value!, rate.value!, false);
-    const reserveSat = Math.floor(cap.value! * DEFAULT_CHANNEL_RESERVE_PCT);
+    const reserveSat = calculateChannelReserveSat(cap.value!, reservePct.value!);
     const routingFeePerHop = 1 + Math.floor((amount.value! * 500) / 1_000_000);
     const total2HopRoutingFee = routingFeePerHop * 2;
     const isAmortizedWorthwhile = scaling.l2LifecycleVbytes < scaling.onchainAllVbytes;
@@ -184,10 +202,10 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
           hint: isAmortizedWorthwhile ? 'Jauh lebih hemat via Layer 2' : 'Terlalu sedikit tx untuk balik modal',
         },
         {
-          label: 'Channel reserve (1%)',
+          label: `Channel reserve (${reservePct.value!}%)`,
           value: fmt(reserveSat),
           unit: 'sat',
-          hint: `Biaya routing 2-hop ≈ ${fmt(total2HopRoutingFee)} sat`,
+          hint: `Parameter negosiasi · Biaya routing 2-hop ≈ ${fmt(total2HopRoutingFee)} sat`,
         },
       ],
       highlight: {
@@ -212,10 +230,10 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
           tone: isAmortizedWorthwhile ? 'good' : 'warn',
         },
         {
-          title: 'Hitung Channel Reserve wajib BOLT #2 (Anti-Cheating)',
-          formula: 'channelReserve = floor(channelCapacity × 1%)',
-          substitution: `floor(${fmt(cap.value!)} × 0,01)`,
-          result: `${fmt(reserveSat)} sat wajib ditahan masing-masing pihak di kanal`,
+          title: 'Hitung Channel Reserve parameter BOLT #2',
+          formula: 'channelReserve = floor(channelCapacity × reservePercent / 100)',
+          substitution: `floor(${fmt(cap.value!)} × ${reservePct.value!} / 100)`,
+          result: `${fmt(reserveSat)} sat ditahan di kanal sesuai parameter negosiasi kedua pihak`,
         },
         {
           title: 'Hitung estimasi fee routing per pembayaran multi-hop (2 perantara)',
@@ -227,7 +245,7 @@ export const MODULE12_CALCULATOR: CalculatorDefinition = {
       details: [
         `Jika ${fmt(count.value!)} pembayaran masuk Layer 1, butuh ${scaling.l1BlocksNeededIfAllOnchain.toFixed(3)} blok penuh (1 juta vB/blok).`,
         `Dengan Lightning, hanya 2 transaksi (${scaling.l2LifecycleVbytes} vB) yang menyentuh blockchain Bitcoin.`,
-        `Reserve ${fmt(reserveSat)} sat memastikan pelaku selalu kehilangan uang jika menyiarkan Commitment lama.`,
+        `Reserve ${fmt(reserveSat)} sat (${reservePct.value!}%) adalah parameter hasil negosiasi channel_reserve_satoshis, bukan konstanta universal.`,
       ],
       note: 'Layer 1 Bitcoin bertindak sebagai pengadilan penyelesaian akhir (settlement layer), sedangkan Lightning Network menampung ribuan hingga jutaan pembayaran harian secara instan di luar rantai.',
     };

@@ -10,11 +10,21 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  BOLT3_DEMO_REVOCATION_BASEPOINT_HEX,
+  BOLT3_DEMO_SEED_HEX,
+  BOLT3_MAX_COMMITMENT_INDEX,
+  buildCommitmentOutputs,
   buildMultiHopHtlcRoute,
+  calculateChannelReserveSat,
   calculateL2ScalingAmortization,
+  type ChannelCloseKind,
   type ChannelStateSnapshot,
-  deriveCommitmentRevocationHash,
+  describeCloseKind,
+  deriveRevocationPubkey,
   evaluateChannelBreach,
+  evaluateHtlcOutcome,
+  generatePerCommitmentSecret,
+  perCommitmentPointFromSecret,
 } from '../../crypto/lightning';
 import { SimulatorAudioGuide, type AudioGuideStep } from '../SimulatorAudioGuide';
 
@@ -25,7 +35,7 @@ const AUDIO_STEPS: AudioGuideStep[] = [
     id: 'm12-step-1',
     title: 'Setiap pembayaran di kanal memperbarui Commitment dan mencabut state lama',
     spokenText:
-      'Alice dan Bob menyimpan saldo di multisig dua dari dua. Saat mengirim dana, keduanya menaikkan nomor Commitment dan menukar kunci pencabut untuk state sebelumnya. Jika salah satu mencoba curang menyiarkan transaksi lama, lawan menyita seratus persen isi kanal.',
+      'Alice dan Bob menyimpan saldo di multisig dua dari dua. Saat mengirim dana, keduanya menaikkan nomor Commitment dan menukar kunci pencabut untuk state sebelumnya. Jika salah satu mencoba curang menyiarkan transaksi lama, pihak jujur dapat menyapu output revocable milik penyiar pada commitment itu — jumlahnya bergantung pada isi commitment yang disiarkan.',
   },
   {
     id: 'm12-step-2',
@@ -48,14 +58,40 @@ const AUDIO_STEPS: AudioGuideStep[] = [
 ];
 
 const INITIAL_CAPACITY = 1_000_000;
+
+/** Snapshot demo dengan derivasi BOLT #3 nyata (seed/basepoint demo Appendix E). */
+function makeChannelSnapshot(
+  commitmentIndex: number,
+  aliceSat: number,
+  bobSat: number,
+  lastAction: string
+): ChannelStateSnapshot {
+  const boltIndex = BOLT3_MAX_COMMITMENT_INDEX - BigInt(commitmentIndex);
+  const secret = generatePerCommitmentSecret(BOLT3_DEMO_SEED_HEX, boltIndex);
+  const point = secret.valid
+    ? perCommitmentPointFromSecret(secret.secretHex)
+    : { valid: false, pointHex: '' };
+  const revocation = point.valid
+    ? deriveRevocationPubkey(BOLT3_DEMO_REVOCATION_BASEPOINT_HEX, point.pointHex)
+    : { valid: false, pubkeyHex: '' };
+  return {
+    commitmentIndex,
+    aliceSat,
+    bobSat,
+    revocationHashHex: revocation.pubkeyHex,
+    revocationPubkeyHex: revocation.pubkeyHex,
+    perCommitmentPointHex: point.pointHex,
+    lastAction,
+  };
+}
+
 const INITIAL_STATES: ChannelStateSnapshot[] = [
-  {
-    commitmentIndex: 0,
-    aliceSat: 700_000,
-    bobSat: 300_000,
-    revocationHashHex: deriveCommitmentRevocationHash(0, 700_000, 300_000),
-    lastAction: 'Kanal 2-of-2 dibuka (Funding Tx #0 terkonfirmasi)',
-  },
+  makeChannelSnapshot(
+    0,
+    700_000,
+    300_000,
+    'Kanal 2-of-2 dibuka (Funding Tx #0 terkonfirmasi)'
+  ),
 ];
 
 const integerFormatter = new Intl.NumberFormat('id-ID');
@@ -84,8 +120,12 @@ export function LightningSimulator() {
   const [l1FeeRate, setL1FeeRate] = useState<number>(25);
   const [useTaprootClose, setUseTaprootClose] = useState<boolean>(true);
 
+  const [closeKind, setCloseKind] = useState<ChannelCloseKind>('cooperative');
+  const [htlcCurrentHeight, setHtlcCurrentHeight] = useState<number>(880_000);
+
   const latestState = states[states.length - 1];
-  const channelReserveSat = Math.floor(INITIAL_CAPACITY * 0.01); // 10.000 sat
+  // Contoh 1% dari kapasitas — parameter negosiasi BOLT #2, bukan angka universal.
+  const channelReserveSat = calculateChannelReserveSat(INITIAL_CAPACITY, 1);
 
   const sendOffchain = (direction: 'A_TO_B' | 'B_TO_A') => {
     const amt = Math.max(1_000, Math.floor(transferAmountSat));
@@ -98,16 +138,14 @@ export function LightningSimulator() {
     const nextBob =
       direction === 'A_TO_B' ? latestState.bobSat + amt : latestState.bobSat - amt;
 
-    const snapshot: ChannelStateSnapshot = {
-      commitmentIndex: nextIdx,
-      aliceSat: nextAlice,
-      bobSat: nextBob,
-      revocationHashHex: deriveCommitmentRevocationHash(nextIdx, nextAlice, nextBob),
-      lastAction:
-        direction === 'A_TO_B'
-          ? `Alice → Bob ${fmt(amt)} sat (State #${latestState.commitmentIndex} dicabut)`
-          : `Bob → Alice ${fmt(amt)} sat (State #${latestState.commitmentIndex} dicabut)`,
-    };
+    const snapshot: ChannelStateSnapshot = makeChannelSnapshot(
+      nextIdx,
+      nextAlice,
+      nextBob,
+      direction === 'A_TO_B'
+        ? `Alice → Bob ${fmt(amt)} sat (State #${latestState.commitmentIndex} dicabut)`
+        : `Bob → Alice ${fmt(amt)} sat (State #${latestState.commitmentIndex} dicabut)`
+    );
     setStates((prev) => [...prev, snapshot]);
   };
 
@@ -127,6 +165,28 @@ export function LightningSimulator() {
     [preimageSeed, htlcAmountSat]
   );
 
+  const latestOutputs = useMemo(
+    () =>
+      buildCommitmentOutputs({
+        localBalanceSat: latestState.aliceSat,
+        remoteBalanceSat: latestState.bobSat,
+      }).outputs,
+    [latestState]
+  );
+
+  const htlcOutcome = useMemo(
+    () =>
+      evaluateHtlcOutcome({
+        paymentHashHex: htlcRoute.paymentHashHex32,
+        preimageHex: htlcPhase === 'settled' ? htlcRoute.preimageHex32 : undefined,
+        cltvExpiryHeight: htlcRoute.hops[htlcRoute.hops.length - 1].cltvExpiryHeight,
+        currentHeight: htlcCurrentHeight,
+      }),
+    [htlcRoute, htlcPhase, htlcCurrentHeight]
+  );
+
+  const closeDescription = useMemo(() => describeCloseKind(closeKind), [closeKind]);
+
   const scaling = useMemo(
     () => calculateL2ScalingAmortization(offchainCount, l1FeeRate, useTaprootClose),
     [offchainCount, l1FeeRate, useTaprootClose]
@@ -142,10 +202,10 @@ export function LightningSimulator() {
           Perbarui Saldo Kanal Off-Chain, Uji Hukuman Curang LN-Penalty, &amp; Lacak HTLC
         </h2>
         <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300">
-          Hash pembayaran HTLC dan kunci pencabutan (<code className="font-mono text-amber-200">revocation</code>)
-          dihitung langsung dengan <code className="font-mono text-amber-200">SHA-256</code> di{' '}
-          <code className="font-mono text-amber-200">src/crypto/lightning.ts</code> mengikuti{' '}
-          <code className="font-mono text-amber-200">BOLT #2 / #3</code>.
+          Derivasi kunci BOLT #3 (per-commitment secret, per-commitment point, revocation pubkey)
+          dihitung nyata di <code className="font-mono text-amber-200">src/crypto/lightning.ts</code> dan
+          diuji terhadap vektor resmi Appendix D/E. Simulator ini TIDAK membangun/menandatangani
+          commitment transaction BOLT #3 secara lengkap — jenis output dan jalur spend-nya dimodelkan.
         </p>
 
         {/* Tab Bar */}
@@ -198,8 +258,8 @@ export function LightningSimulator() {
 
                 <div className="space-y-1">
                   <label htmlFor="m12-amt" className="block text-xs text-slate-300">
-                    Nominal Transfer Off-Chain (satoshi · min reserve 1% = {fmt(channelReserveSat)}{' '}
-                    sat)
+                    Nominal Transfer Off-Chain (satoshi · contoh reserve 1% — parameter negosiasi
+                    BOLT #2, bukan universal — = {fmt(channelReserveSat)} sat)
                   </label>
                   <input
                     id="m12-amt"
@@ -275,7 +335,7 @@ export function LightningSimulator() {
               <SimulatorAudioGuide
                 moduleLabel="Modul 12 — Skalabilitas & Lightning Network"
                 steps={AUDIO_STEPS}
-                bitcoinComparison="Skrip asimetris to_local (OP_IF <revocation> OP_ELSE <to_self_delay> OP_CSV OP_DROP <local> OP_ENDIF OP_CHECKSIG) serta penurunan CLTV mengikuti spesifikasi BOLT #2 dan BOLT #3."
+                bitcoinComparison="Derivasi kunci mengikuti BOLT #3 Appendix D/E dan diuji terhadap vektor resmi; skrip asimetris to_local (OP_IF <revocation> OP_ELSE <to_self_delay> OP_CSV OP_DROP <local> OP_ENDIF OP_CHECKSIG) dijelaskan, tetapi konstruksi/tanda tangan commitment transaction BOLT #3 yang lengkap tidak dibangun simulator ini (model edukasi, bukan node Lightning)."
               />
             </div>
 
@@ -320,7 +380,7 @@ export function LightningSimulator() {
                   <span className="text-slate-400">Pembaruan terakhir:</span>{' '}
                   {latestState.lastAction} ·{' '}
                   <span className="font-mono text-emerald-300">
-                    RevHash: {latestState.revocationHashHex.slice(0, 16)}…
+                    RevPubkey BOLT #3: {(latestState.revocationPubkeyHex ?? latestState.revocationHashHex).slice(0, 16)}…
                   </span>
                 </div>
               </div>
@@ -340,11 +400,69 @@ export function LightningSimulator() {
                   )}
                   <span>
                     {breachEval.penaltyTriggered
-                      ? `LN-PENALTY AKTIF! ${breachEval.honestParty} Menyita 100% Kanal (${fmt(breachEval.sweptSat)} sat)`
+                      ? `LN-PENALTY: ${breachEval.honestParty} menyapu output revocable ${breachEval.cheater} (${fmt(breachEval.sweepableSat)} dari total disiarkan ${fmt(breachEval.totalChannelSat)} sat)`
                       : `Commitment #${breachEval.broadcastedIndex} Sah (Tidak Ada Pelanggaran)`}
                   </span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed opacity-90">{breachEval.summary}</p>
+                {breachEval.penaltyTriggered && (
+                  <ul className="mt-3 space-y-1 text-[11px] leading-relaxed">
+                    {breachEval.sweepableOutputs.map((o) => (
+                      <li key={`sweep-${o.kind}`} className="font-mono">
+                        Dapat disapu: {o.kind} · {fmt(o.amountSat)} sat · owner {o.owner}
+                      </li>
+                    ))}
+                    {breachEval.nonSweepableOutputs.map((o) => (
+                      <li key={`keep-${o.kind}`} className="font-mono opacity-80">
+                        Tetap milik owner: {o.kind} · {fmt(o.amountSat)} sat · owner {o.owner}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
+                <div className="text-xs font-semibold text-amber-300">
+                  Jenis Output pada Commitment Terbaru (perspektif Alice)
+                </div>
+                <ul className="space-y-2 text-[11px] leading-relaxed text-slate-300">
+                  {latestOutputs.map((o) => (
+                    <li key={o.kind} className="rounded-lg bg-slate-950 px-3 py-2">
+                      <span className="font-mono font-semibold text-slate-100">{o.kind}</span> ·{' '}
+                      {fmt(o.amountSat)} sat · owner {o.owner} ·{' '}
+                      {o.revocable ? 'revocable via revocation key' : 'tidak dapat disapu lawan'}
+                      <span className="block text-slate-400">{o.conditions[0]}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="border-t border-slate-800 pt-3">
+                  <div className="text-xs font-semibold text-slate-200">Jenis Penutupan Kanal</div>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={closeKind === 'cooperative'}
+                      onClick={() => setCloseKind('cooperative')}
+                      className={`min-h-[36px] rounded-md border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${closeKind === 'cooperative' ? 'border-amber-500 bg-amber-500 text-slate-950 font-bold' : 'border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800'}`}
+                    >
+                      Cooperative Close
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={closeKind === 'force'}
+                      onClick={() => setCloseKind('force')}
+                      className={`min-h-[36px] rounded-md border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${closeKind === 'force' ? 'border-amber-500 bg-amber-500 text-slate-950 font-bold' : 'border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800'}`}
+                    >
+                      Force Close (Unilateral)
+                    </button>
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+                    {closeDescription.summary}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] text-slate-500">
+                    Transaksi on-chain: {closeDescription.onchainTransactions.join(' → ')}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -383,6 +501,21 @@ export function LightningSimulator() {
                     step={5000}
                     value={htlcAmountSat}
                     onChange={(e) => setHtlcAmountSat(Math.max(1000, Number(e.target.value) || 1000))}
+                    className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="m12-height" className="block text-xs text-slate-300">
+                    Tinggi Blok Saat Ini (dibandingkan CLTV hop terakhir)
+                  </label>
+                  <input
+                    id="m12-height"
+                    type="number"
+                    min={1}
+                    step={10}
+                    value={htlcCurrentHeight}
+                    onChange={(e) => setHtlcCurrentHeight(Math.max(1, Number(e.target.value) || 1))}
                     className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 focus:border-amber-500 focus:outline-none"
                   />
                 </div>
@@ -468,6 +601,11 @@ export function LightningSimulator() {
                       </p>
                     </div>
                   ))}
+                </div>
+
+                <div className={`rounded-lg border px-3 py-2 text-[11px] leading-relaxed ${htlcOutcome.outcome === 'success' ? 'border-emerald-700 bg-emerald-950/40 text-emerald-100' : htlcOutcome.outcome === 'timeout' ? 'border-red-800 bg-red-950/40 text-red-100' : 'border-slate-700 bg-slate-950/70 text-slate-300'}`}>
+                  <strong>Hasil evaluasi HTLC (hop terakhir): {htlcOutcome.outcome.toUpperCase()}</strong>
+                  <span className="block mt-0.5">{htlcOutcome.reason}</span>
                 </div>
 
                 <div className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px] text-slate-300">
@@ -600,7 +738,7 @@ export function LightningSimulator() {
           href="#kalkulator"
           className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-slate-800"
         >
-          Buka lembar hitung: amortisasi Layer 2, reserve 1%, &amp; biaya routing multi-hop →
+          Buka lembar hitung: amortisasi Layer 2, reserve parameter BOLT #2, &amp; biaya routing multi-hop →
         </a>
       </div>
     </section>

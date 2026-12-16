@@ -452,7 +452,7 @@ export const GUIDED_SCENARIOS: Record<number, GuidedScenarioContent> = {
         instruction:
           'Masih di tab yang sama, pilih siarkan commitment lama yang menguntungkan penyiar, lalu jalankan penyelesaiannya.',
         observe:
-          'Pihak jujur/watchtower memakai revocation key selama jeda to_self_delay untuk menyapu 100% isi kanal — itulah LN-Penalty, bukan sekadar hukuman moral.',
+          'Pihak jujur/watchtower memakai revocation key selama jeda to_self_delay untuk menyapu output revocable milik penyiar dari commitment yang disiarkan (bukan otomatis seluruh saldo kanal) — itulah LN-Penalty.',
       },
       {
         id: 'm12-htlc',

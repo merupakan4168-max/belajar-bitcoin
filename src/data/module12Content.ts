@@ -38,14 +38,14 @@ if (broadcasted.commitmentIndex < latest.commitmentIndex) {
   // Lawan / Watchtower memegang revocationKey untuk state lama ini
   return {
     penaltyTriggered: true,
-    sweptSat: latest.aliceSat + latest.bobSat,
+    sweepableSat: broadcasted.toLocalSatOf(cheater), // hanya output revocable cheater
     honestParty: cheater === 'Alice' ? 'Bob' : 'Alice',
   };
 }`,
     originalSummary:
       'Skrip Bitcoin Script murni (Modul 05) ini dieksekusi oleh full node Layer 1 hanya ketika terjadi perselisihan (unilateral force close).',
     simplifiedSummary:
-      'Fungsi evaluateChannelBreach() mensimulasikan pengecekan nomor state serta hak penyitaan 100% saldo oleh pihak jujur.',
+      'Fungsi evaluateChannelBreach() mensimulasikan pengecekan nomor state dan menghitung output revocable milik penyiar yang dapat disapu pihak jujur dari commitment yang disiarkan — bukan otomatis seluruh saldo kanal.',
   },
   {
     id: 'bolt3-htlc',
@@ -117,13 +117,13 @@ export const MODULE12_QUIZ: QuizQuestionM12[] = [
       'Apa yang terjadi jika Bob nekat menyiarkan Commitment Transaction lama (#3) ke blockchain Layer 1 padahal ia dan Alice sudah menyepakati Commitment #10?',
     options: [
       'Bob berhasil mencuri sisa saldo lama miliknya karena blok L1 tidak tahu urutan state off-chain',
-      'Karena Commitment #3 memiliki jeda waktu to_self_delay (CSV) bagi Bob dan Alice memegang Revocation Key #3, Alice atau Watchtower dapat menyita 100% seluruh dana di kanal (LN-Penalty)',
+      'Karena Commitment #3 milik Bob memiliki jeda to_self_delay (CSV) pada to_local Bob dan Alice memegang revocation key-nya, Alice/Watchtower dapat segera menyapu to_local Bob dari commitment #3 itu (LN-Penalty); bagian Alice sendiri tetap milik Alice',
       'Full node Layer 1 otomatis membatalkan kedua kanal dan membakar satoshi-nya',
       'Alice harus membayar denda kepada penambang sebesar 10%',
     ],
     correctIndex: 1,
     explanation:
-      'Mekanisme LN-Penalty (BOLT #3) membuat skrip output penyiar Commitment tertunda oleh OP_CHECKSEQUENCEVERIFY (to_self_delay) sambil membuka jalur instan menggunakan Revocation Key yang diberikan saat state itu dicabut. Pihak jujur menyita seluruh isi kanal.',
+      'Mekanisme LN-Penalty (BOLT #3): output to_local penyiar tertunda OP_CHECKSEQUENCEVERIFY (to_self_delay), tetapi cabang revocation dapat dibelanjakan segera oleh pihak lawan yang memegang revocation key. Jumlah yang direbut adalah output revocable milik penyiar pada commitment yang dicabut itu; to_remote milik pihak jujur memang sudah miliknya.',
   },
   {
     id: 'm12-q2',
