@@ -12,16 +12,24 @@ const fmt = new Intl.NumberFormat('id-ID');
 
 const COIN_STATUS_STYLE: Record<UtxoCoinView['status'], string> = {
   available: 'border-line bg-white text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100',
+  checking: 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200',
   spent: 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200',
+  'spent-temp': 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200',
   created: 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200',
+  'created-temp': 'border-amber-300 bg-amber-50/80 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200',
   missing: 'border-red-400 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200',
+  discarded: 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-200',
 };
 
 const COIN_STATUS_LABEL: Record<UtxoCoinView['status'], string> = {
-  available: 'Tersedia',
-  spent: 'Terpakai',
-  created: 'UTXO baru',
+  available: 'Tersedia (persisten)',
+  checking: 'Sedang diperiksa (belum dibelanjakan)',
+  spent: 'Berhasil dibelanjakan (UpdateCoins)',
+  'spent-temp': 'Terpakai sementara (cache)',
+  created: 'UTXO baru (persisten)',
+  'created-temp': 'Output sementara (cache)',
   missing: 'Tidak ditemukan',
+  discarded: 'Perubahan dibatalkan (persisten utuh)',
 };
 
 export function BlockValidationPipeline() {
@@ -40,14 +48,16 @@ export function BlockValidationPipeline() {
           Peta Gerbang Validasi Blok — dari Header, CheckBlock, hingga ConnectBlock
         </h3>
         <p className="mt-2 min-w-0 text-sm leading-relaxed text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300">
-          <strong>Apa yang dilihat:</strong> sebuah blok melewati empat gerbang pemeriksaan sebelum diterapkan ke
-          UTXO set. <strong>Mengapa penting:</strong> header dapat diterima jauh sebelum blok terhubung, dan
-          kegagalan di gerbang awal menghentikan semua pemeriksaan berikutnya.{' '}
-          <strong>Bagaimana membaca:</strong> pilih skenario, lalu ikuti gerbangnya dari atas ke bawah — gerbang
-          sesudah titik gagal ditandai belum dijalankan, dan timeline UTXO menunjukkan apakah state benar-benar
-          berubah. Acuan alur: source code Bitcoin Core <strong>v28.0</strong> (
-          <code className="font-mono">src/validation.cpp</code>). Panel ini adalah <strong>model simulasi</strong> di
-          atas <code className="font-mono">validateBlockConsensus()</code> yang ada — bukan validator Bitcoin Core.
+          <strong>Apa yang dilihat:</strong> pemetaan edukatif dari verdict{' '}
+          <code className="font-mono">validateBlockConsensus()</code> ke empat gerbang validasi Bitcoin Core{' '}
+          <strong>v28.0</strong> (<code className="font-mono">src/validation.cpp</code>).{' '}
+          <strong>Mengapa penting:</strong> header dapat diterima jauh sebelum blok dihubungkan, dan dalam alur Core
+          perubahan UTXO hanya menjadi persisten setelah <code className="font-mono">ConnectBlock</code> lolos seluruh
+          ceknya. <strong>Bagaimana membaca:</strong> pilih skenario, lalu ikuti keempat gerbangnya — bila terjadi
+          kegagalan, gerbang setelah titik gagal diberi label{' '}
+          <em>Tidak dilanjutkan di simulasi</em> (pemetaan visual alur belajar, bukan rekonstruksi eksekusi
+          short-circuit internal mesin Bitcoin Core), dan timeline UTXO membedakan antara pemeriksaan input, cache
+          sementara, dan state persisten.
         </p>
 
         <SimulatorAudioGuide
@@ -55,25 +65,25 @@ export function BlockValidationPipeline() {
           steps={[
             {
               id: 'valpipe-1',
-              title: 'Langkah 1 · Pilih skenario dan temukan gerbang gagalnya',
+              title: 'Langkah 1 · Pilih skenario dan lihat pemetaan gerbangnya',
               spokenText: result.applied
-                ? `Skenario blok valid: keempat gerbang lolos pada model ini, dari header sampai ConnectBlock.`
-                : `Skenario terpilih gagal di ${failedGate?.numberLabel} ${failedGate?.title} dengan reject code ${result.firstRejectCode}. Gerbang sesudahnya tidak dilanjutkan.`,
+                ? `Skenario blok valid: keempat gerbang dipetakan lolos pada model simulasi ini, dari header sampai ConnectBlock.`
+                : `Skenario terpilih dipetakan gagal di ${failedGate?.numberLabel} ${failedGate?.title} dengan reject code ${result.firstRejectCode}. Pada alur simulasi ini, gerbang berikutnya tidak ditampilkan sebagai proses lanjutan.`,
             },
             {
               id: 'valpipe-2',
-              title: 'Langkah 2 · UTXO hanya berubah bila ConnectBlock berhasil',
+              title: 'Langkah 2 · Bedakan pemeriksaan input, cache sementara, dan flush persisten',
               spokenText: result.applied
-                ? `UTXO-A dan UTXO-B terpakai dihapus dengan undo data disimpan, output penerima dan kembalian menjadi UTXO baru, lalu view di-flush.`
-                : `Pada kegagalan ini UTXO set persisten tidak berubah${result.firstFailedGateId === 'state' ? ', karena perubahan pada cache dibuang tanpa flush' : ''}.`,
+                ? `Input diperiksa dulu di CheckTxInputs dan CheckInputScripts sebelum dibelanjakan. Setelah lolos, UpdateCoins menghapus UTXO terpakai dan menulis undo data untuk kebutuhan DisconnectBlock saat reorg, lalu cache di-flush.`
+                : `Pada kegagalan ini UTXO set persisten tidak berubah${result.firstFailedGateId === 'state' ? ', karena transaksi gagal tidak masuk state persisten dan perubahan sementara pada cache dibuang tanpa flush' : ''}.`,
             },
             {
               id: 'valpipe-3',
-              title: 'Langkah 3 · Bukan validator Bitcoin Core',
-              spokenText: `Panel ini memvisualisasikan laporan model simulasi. Pemeriksaan skrip dinyatakan sebagai fixture, dan verdict tidak berarti blok diterima Bitcoin Core.`,
+              title: 'Langkah 3 · Pemetaan edukatif di atas model simulasi',
+              spokenText: `Panel ini memetakan laporan validateBlockConsensus() ke alur gerbang Core v28.0, bukan menjalankan node Bitcoin Core.`,
             },
           ]}
-          bitcoinComparison="Gerbang mengikuti alur Bitcoin Core v28.0: AcceptBlockHeader (termasuk ContextualCheckBlockHeader) saat header diterima, CheckBlock dan ContextualCheckBlock saat badan blok diterima, lalu ConnectBlock paling akhir saat blok menjadi tip terbaik. Verdict check berasal dari model validateBlockConsensus() existing; panel ini tidak menjalankan kode Bitcoin Core."
+          bitcoinComparison="Gerbang mengikuti alur Bitcoin Core v28.0: AcceptBlockHeader (CheckBlockHeader + ContextualCheckBlockHeader) saat header diterima, CheckBlock (ukuran pra-witness & legacy sigops) + ContextualCheckBlock (nLockTime BIP 113, BIP 34, witness commitment, bobot penuh 4M WU) saat badan blok diterima, lalu ConnectBlock (CheckTxInputs, BIP 68 SequenceLocks, SigOps Cost penuh 80.000, CheckInputScripts, UpdateCoins, batas coinbase, WriteUndoDataForBlock) saat blok menjadi tip terbaik."
         />
 
         <div className="mt-5">
@@ -114,7 +124,7 @@ export function BlockValidationPipeline() {
                   gate.status === 'failed'
                     ? 'border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/30'
                     : gate.status === 'not-run'
-                      ? 'border-line bg-slate-50 opacity-70 dark:border-slate-800 dark:bg-slate-800/50'
+                      ? 'border-line bg-slate-50 opacity-75 dark:border-slate-800 dark:bg-slate-800/50'
                       : 'border-line bg-white dark:border-slate-700 dark:bg-slate-900'
                 }`}
               >
@@ -145,7 +155,7 @@ export function BlockValidationPipeline() {
                         ? 'bg-rose-600 text-white'
                         : gate.status === 'passed'
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
-                          : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                          : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
                     }`}
                   >
                     {gate.status === 'failed' ? (
@@ -153,7 +163,7 @@ export function BlockValidationPipeline() {
                     ) : gate.status === 'passed' ? (
                       <><CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Lolos</>
                     ) : (
-                      'Belum dijalankan'
+                      'Tidak dilanjutkan di simulasi'
                     )}
                   </span>
                 </div>
@@ -199,26 +209,35 @@ export function BlockValidationPipeline() {
           ))}
         </ol>
 
+        <p className="mt-3 min-w-0 rounded-lg border border-line bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600 [overflow-wrap:anywhere] dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+          <strong>Catatan pemetaan gerbang:</strong> {result.mappingNotice}
+        </p>
+
         <div className="mt-5 min-w-0">
           <h4 className="flex items-center gap-2 text-sm font-bold text-ink dark:text-slate-100">
             <Coins className="h-4 w-4 text-brand-deep dark:text-amber-300" aria-hidden="true" />
-            Timeline UTXO — perubahan state tahap demi tahap
+            Timeline UTXO — dari pemeriksaan input hingga cache &amp; state persisten
           </h4>
           <div className="mt-2 grid min-w-0 gap-2 lg:grid-cols-3">
             {result.utxoTimeline.map((stage) => (
               <div key={stage.id} className="min-w-0 rounded-xl border border-line bg-surface-soft p-3 dark:border-slate-700 dark:bg-slate-800/60">
-                <div className="text-xs font-bold text-ink dark:text-slate-100">{stage.title}</div>
+                <div className="text-xs font-bold text-ink [overflow-wrap:anywhere] dark:text-slate-100">{stage.title}</div>
                 <ul className="mt-2 space-y-1.5">
                   {stage.coins.map((coin) => (
                     <li
                       key={coin.id}
                       className={`min-w-0 rounded-lg border px-2.5 py-1.5 text-[11px] leading-tight ${COIN_STATUS_STYLE[coin.status]}`}
                     >
-                      <span className="block min-w-0 break-all font-semibold">{coin.label}</span>
+                      <span className="block min-w-0 [overflow-wrap:anywhere] font-semibold">{coin.label}</span>
                       <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className="font-mono">{fmt.format(coin.amountSat)} sat</span>
                         <span className="font-bold">{COIN_STATUS_LABEL[coin.status]}</span>
                       </span>
+                      {coin.detail && (
+                        <span className="mt-0.5 block min-w-0 text-[10px] opacity-85 [overflow-wrap:anywhere]">
+                          {coin.detail}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -227,6 +246,21 @@ export function BlockValidationPipeline() {
                 </p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-3 grid min-w-0 gap-2 rounded-xl border border-line bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-200 lg:grid-cols-3">
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <div className="font-bold text-slate-900 dark:text-slate-100">1. Cache dibuang saat gagal</div>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-300">{result.undoSemantics.cacheDiscard}</p>
+            </div>
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <div className="font-bold text-slate-900 dark:text-slate-100">2. Undo dicatat saat blok terhubung</div>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-300">{result.undoSemantics.undoRecording}</p>
+            </div>
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <div className="font-bold text-slate-900 dark:text-slate-100">3. Undo dipakai saat reorg</div>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-300">{result.undoSemantics.reorgDisconnect}</p>
+            </div>
           </div>
         </div>
 
@@ -258,24 +292,29 @@ export function BlockValidationPipeline() {
           </summary>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             <li>
-              Urutan waktu Core tidak sepenuhnya linear: cek header (Gerbang 0) terjadi di{' '}
+              Urutan waktu Core tidak berjalan dalam satu fungsi linear tunggal: cek header (Gerbang 0) terjadi di{' '}
               <code className="font-mono">AcceptBlockHeader</code>, <code className="font-mono">CheckBlock</code> +
-              {' '}<code className="font-mono">ContextualCheckBlock</code> saat blok diterima, dan{' '}
+              {' '}<code className="font-mono">ContextualCheckBlock</code> saat badan blok diterima, dan{' '}
               <code className="font-mono">ConnectBlock</code> hanya saat blok menjadi tip terbaik lewat{' '}
               <code className="font-mono">ConnectTip</code>.
             </li>
             <li>
               <code className="font-mono">ConnectBlock</code> memeriksa ulang <code className="font-mono">CheckBlock</code>,
-              tetapi tidak memanggil ulang cek kontekstual. Pemeriksaan juga dapat dilewati karena cache (
-              <code className="font-mono">fChecked</code>, cache Merkle root dan skrip) atau jalur assumevalid — panel
-              ini tidak memodelkan jalur-jalur tersebut.
+              tetapi tidak memanggil ulang <code className="font-mono">ContextualCheckBlock</code>. Pemeriksaan juga
+              dapat dilewati karena cache (<code className="font-mono">fChecked</code>, cache Merkle root dan skrip)
+              atau jalur assumevalid — panel ini tidak memodelkan jalur-jalur tersebut.
             </li>
             <li>
-              Penempatan di model lama berbeda dari Core pada dua hal: model menaruh batas weight dan sigop di tahap
-              CheckBlock, sedangkan Core menaruh weight penuh di <code className="font-mono">ContextualCheckBlock</code>{' '}
-              dan sigop cost penuh di <code className="font-mono">ConnectBlock</code>. Panel ini mengelompokkan per
-              gerbang mengikuti alur Core, tetapi verdict tetap berasal dari model lama — koreksi klasifikasinya
-              adalah pekerjaan terpisah.
+              Penempatan di panel ini mengikuti posisi fungsi pada Bitcoin Core v28.0 (
+              <code className="font-mono">GetBlockWeight</code> di{' '}
+              <code className="font-mono">ContextualCheckBlock</code>,{' '}
+              <code className="font-mono">GetTransactionSigOpCost</code> di{' '}
+              <code className="font-mono">ConnectBlock</code>), sementara verdict tetap bersumber dari{' '}
+              <code className="font-mono">validateBlockConsensus()</code> (<code className="font-mono">src/crypto/consensus.ts</code>)
+              tanpa mengubah hasil konsensusnya. Perlu dicatat bahwa <code className="font-mono">final-tx</code> di{' '}
+              <code className="font-mono">consensus.ts</code> masih menggabungkan teks <code className="font-mono">nLockTime</code> dan{' '}
+              <code className="font-mono">BIP 68</code>, padahal di Core v28.0 <code className="font-mono">SequenceLocks</code> (BIP 68)
+              berjalan di <code className="font-mono">ConnectBlock</code> karena memerlukan tinggi/MTP UTXO.
             </li>
             <li>
               Pemeriksaan skrip adalah <strong>FIXTURE</strong>: model tidak mengeksekusi script input. Alasan

@@ -17,32 +17,34 @@ export const MODULE10_CODE_EXAMPLES: CodeExampleM10[] = [
     id: 'check-block',
     title: 'Pemeriksaan Struktur Bebas Konteks (CheckBlock)',
     plainGuide:
-      'Penjelasan sederhana: Sebelum membuka database UTXO yang berat, Bitcoin Core memeriksa integritas blok secara mandiri: blok tidak kosong, weight <= 4.000.000 WU, transaksi pertama harus coinbase tunggal, serta akar Merkle cocok dan bebas duplikasi mutasi CVE-2012-2459.',
+      'Penjelasan sederhana: Sebelum menyentuh konteks rantai maupun UTXO, Bitcoin Core v28.0 memeriksa integritas blok secara mandiri: kecocokan akar Merkle & anti-mutasi CVE-2012-2459, ukuran pra-witness (TX_NO_WITNESS * 4 <= 4.000.000 WU), coinbase tunggal di vtx[0], validitas dasar tiap tx, serta legacy SigOps * 4 <= 80.000. Bobot blok penuh GetBlockWeight() baru dicek di ContextualCheckBlock setelah witness commitment terverifikasi.',
     filePath: 'src/validation.cpp',
     functionName: 'CheckBlock',
-    githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp',
-    languageNote: 'C++ (Bitcoin Core)',
+    githubUrl: 'https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp#L3999',
+    languageNote: 'C++ (Bitcoin Core v28.0)',
     originalCode: `bool CheckBlock(const CBlock& block, BlockValidationState& state,
                 const Consensus::Params& consensusParams, bool fCheckPOW, bool fCheckMerkleRoot)
 {
-    if (fCheckMerkleRoot) {
-        bool mutated;
-        uint256 hashMerkleRoot2 = BlockMerkleRoot(block, &mutated);
-        if (block.hashMerkleRoot != hashMerkleRoot2)
-            return state.Invalid(BlockValidationResult::CONSENSUS, "bad-txnmrklroot");
-        if (mutated)
-            return state.Invalid(BlockValidationResult::CONSENSUS, "bad-txns-duplicate");
-    }
+    if (block.fChecked) return true;
+    if (!CheckBlockHeader(block, state, consensusParams, fCheckPOW)) return false;
+    if (fCheckMerkleRoot && !CheckMerkleRoot(block, state)) return false;
+
+    // Ukuran dasar pra-witness (bukan GetBlockWeight penuh)
+    if (block.vtx.empty() ||
+        block.vtx.size() * WITNESS_SCALE_FACTOR > MAX_BLOCK_WEIGHT ||
+        ::GetSerializeSize(TX_NO_WITNESS(block)) * WITNESS_SCALE_FACTOR > MAX_BLOCK_WEIGHT)
+        return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-blk-length", "size limits failed");
 
     if (block.vtx.empty() || !block.vtx[0]->IsCoinBase())
-        return state.Invalid(BlockValidationResult::CONSENSUS, "bad-cb-missing");
-
-    for (size_t i = 1; i < block.vtx.size(); i++)
+        return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-cb-missing", "first tx is not coinbase");
+    for (unsigned int i = 1; i < block.vtx.size(); i++)
         if (block.vtx[i]->IsCoinBase())
-            return state.Invalid(BlockValidationResult::CONSENSUS, "bad-cb-multiple");
+            return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-cb-multiple", "more than one coinbase");
 
-    if (GetBlockWeight(block) > MAX_BLOCK_WEIGHT)
-        return state.Invalid(BlockValidationResult::CONSENSUS, "bad-blk-weight");
+    unsigned int nSigOps = 0;
+    for (const auto& tx : block.vtx) nSigOps += GetLegacySigOpCount(*tx);
+    if (nSigOps * WITNESS_SCALE_FACTOR > MAX_BLOCK_SIGOPS_COST)
+        return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-blk-sigops", "out-of-bounds SigOpCount");
     return true;
 }`,
     simplifiedCode: `// src/crypto/consensus.ts
@@ -57,34 +59,42 @@ if (blockWeight > MAX_BLOCK_WEIGHT) {
   return fail('CheckBlock', 'bad-blk-weight');
 }`,
     originalSummary:
-      'Pengecekan bebas konteks bisa di-cache (fChecked) agar node tidak perlu mengulanginya saat terjadi fork atau pemutaran ulang blok.',
+      'CheckBlock hanya memeriksa ukuran tanpa witness (bad-blk-length) dan legacy SigOps; bobot penuh GetBlockWeight() (bad-blk-weight) berada di ContextualCheckBlock() dan SigOps Cost penuh berada di ConnectBlock().',
     simplifiedSummary:
-      'Versi TypeScript memisahkan hasil setiap cek menjadi langkah-langkah yang dapat langsung diuji satu per satu di simulator.',
+      'Versi TypeScript memisahkan hasil cek menjadi daftar langkah untuk simulator edukatif; di modul panel Peta Gerbang, cek weight dan sigops dipetakan ke gerbang Core v28.0 yang sesuai.',
   },
   {
     id: 'connect-block',
-    title: 'Verifikasi UTXO, Maturitas & Batas Imbalan (ConnectBlock)',
+    title: 'Verifikasi UTXO, BIP 68, SigOps Cost & Batas Imbalan (ConnectBlock)',
     plainGuide:
-      'Penjelasan sederhana: Pada tahap ConnectBlock(), node mengonsumsi setiap input dari UTXO set (CCoinsViewCache), memastikan UTXO coinbase berusia minimal 100 blok, lalu memverifikasi agar output coinbase tidak melebihi subsidi halving ditambah seluruh fee transaksi di blok tersebut.',
+      'Penjelasan sederhana: Pada tahap ConnectBlock(), node memeriksa input dari CCoinsViewCache (CheckTxInputs), menguji BIP 68 SequenceLocks, menghitung SigOps Cost penuh (GetTransactionSigOpCost <= 80.000), memvalidasi skrip (CheckInputScripts), memperbarui cache (UpdateCoins), mengecek batas coinbase (subsidi + fee), lalu mencatat undo data lewat WriteUndoDataForBlock() sebelum flush.',
     filePath: 'src/validation.cpp',
     functionName: 'Chainstate::ConnectBlock',
-    githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp',
-    languageNote: 'C++ (Bitcoin Core)',
+    githubUrl: 'https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp#L2406',
+    languageNote: 'C++ (Bitcoin Core v28.0)',
     originalCode: `CAmount nFees = 0;
+int64_t nSigOpsCost = 0;
 for (size_t i = 0; i < block.vtx.size(); i++) {
     if (!tx.IsCoinBase()) {
         CAmount txfee = 0;
-        if (!Consensus::CheckTxInputs(tx, state, view, pindex->nHeight, txfee)) {
-            return error("%s: CheckTxInputs failed", __func__);
-        }
+        if (!Consensus::CheckTxInputs(tx, tx_state, view, pindex->nHeight, txfee))
+            return false; // UTXO hilang, maturitas < 100, atau output > input
         nFees += txfee;
+        if (!SequenceLocks(tx, nLockTimeFlags, prevheights, *pindex))
+            return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-txns-nonfinal");
     }
+    nSigOpsCost += GetTransactionSigOpCost(tx, view, flags);
+    if (nSigOpsCost > MAX_BLOCK_SIGOPS_COST)
+        return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-blk-sigops");
+    if (!tx.IsCoinBase() && fScriptChecks && !CheckInputScripts(...))
+        return false;
+    UpdateCoins(tx, view, i == 0 ? undoDummy : blockundo.vtxundo.back(), pindex->nHeight);
 }
-
-CAmount blockReward = nFees + GetBlockSubsidy(pindex->nHeight, chainparams.GetConsensus());
-if (block.vtx[0]->GetValueOut() > blockReward) {
-    return state.Invalid(BlockValidationResult::CONSENSUS, "bad-cb-amount");
-}`,
+CAmount blockReward = nFees + GetBlockSubsidy(pindex->nHeight, params.GetConsensus());
+if (block.vtx[0]->GetValueOut() > blockReward)
+    return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-cb-amount");
+if (!control.Wait()) return false;
+if (!m_blockman.WriteUndoDataForBlock(blockundo, state, *pindex)) return false;`,
     simplifiedCode: `// src/crypto/consensus.ts
 const subsidy = Number(getBlockSubsidy(input.height).subsidySat);
 const totalFeesSat = Math.max(0, input.totalInputsSat - input.totalRegularOutputsSat);
@@ -97,7 +107,7 @@ if (input.coinbaseClaimSat > maxAllowedCoinbaseSat) {
   return fail('ConnectBlock', 'bad-cb-amount');
 }`,
     originalSummary:
-      'Aturan bad-cb-amount menjamin tidak ada seorang pun yang bisa mencetak satoshi melebihi jadwal emisi 21 juta koin, bahkan jika mayoritas penambang bersekongkol.',
+      'Bila gagal di tengah ConnectBlock, perubahan sementara pada CCoinsViewCache dibuang tanpa flush; WriteUndoDataForBlock hanya ditulis setelah blok lolos dan dipakai bila suatu saat DisconnectBlock melepas blok saat reorg.',
     simplifiedSummary:
       'Fungsi validateBlockConsensus() menghitung tepat subsidi era blok dan total fee transaksi untuk menangkap kelebihan klaim sekecil 1 satoshi.',
   },
@@ -108,8 +118,8 @@ if (input.coinbaseClaimSat > maxAllowedCoinbaseSat) {
       'Penjelasan sederhana: Bitcoin Core menghitung jumlah rata-rata hash yang dibutuhkan sebuah blok melalui rumus 2^256 / (target + 1), lalu menjumlahkannya sepanjang rantai menjadi nChainWork. Cabang mana pun yang memiliki nChainWork terbesar dipilih oleh ActivateBestChain().',
     filePath: 'src/chain.cpp',
     functionName: 'GetBlockProof',
-    githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/chain.cpp',
-    languageNote: 'C++ (Bitcoin Core)',
+    githubUrl: 'https://github.com/bitcoin/bitcoin/blob/v28.0/src/chain.cpp',
+    languageNote: 'C++ (Bitcoin Core v28.0)',
     originalCode: `arith_uint256 GetBlockProof(const CBlockIndex& block)
 {
     arith_uint256 bnTarget;
@@ -148,7 +158,7 @@ export const MODULE10_QUIZ: QuizQuestionM10[] = [
   {
     id: 'm10-q1',
     question:
-      'Mengapa full node Bitcoin Core memeriksa CheckBlock() (weight, Merkle root, coinbase pertama) terlebih dahulu sebelum memanggil ConnectBlock()?',
+      'Mengapa full node Bitcoin Core memeriksa CheckBlock() (ukuran pra-witness, Merkle root, posisi coinbase pertama) lebih dahulu sebelum memanggil ConnectBlock()?',
     options: [
       'Karena CheckBlock bebas konteks dan murah secara komputasi, sehingga blok cacat bisa langsung dibuang sebelum menyentuh database UTXO dan memverifikasi ribuan tanda tangan',
       'Karena CheckBlock membutuhkan koneksi ke server pusat untuk menanyakan saldo UTXO',

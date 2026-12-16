@@ -225,12 +225,12 @@ export const MODULE_BEGINNER_CONTENT: Record<number, BeginnerModuleContent> = {
   },
   10: {
     storyBody:
-      'Bayangkan barang masuk gudang melewati tiga petugas pemeriksa berurutan. Petugas pertama hanya memeriksa isi paket itu sendiri: labelnya lengkap, tidak melebihi ukuran rak, dan materai PoW-nya sah (CheckBlock). Petugas kedua mencocokkan paket dengan catatan gudang sebelumnya dan waktu kedatangannya (ContextualCheckBlock). Petugas ketiga baru membuka gudang UTXO: apakah barang yang diklaim benar-benar ada dan belum pernah dipakai (ConnectBlock). Hanya setelah lolos ketiganya saldo berubah — dan bila dua cabang gudang bersaing, yang dipilih adalah yang menimbun kerja PoW terbanyak (nChainWork), bukan sekadar yang bloknya terbanyak.',
+      'Bayangkan barang masuk gudang melewati beberapa petugas pemeriksa bertahap. Petugas gerbang depan memeriksa segel pengiriman lebih dulu saat surat jalan tiba (AcceptBlockHeader). Saat paket blok tiba, petugas struktur mengecek isi paket bebas konteks: jumlah coinbase, akar Merkle, dan ukuran dasar pra-witness (CheckBlock), lalu petugas konteks mencocokkannya dengan riwayat surat jalan induk dan bobot total penuh (ContextualCheckBlock). Terakhir, saat cabang ini dipilih menjadi rak utama, barulah petugas gudang membuka database UTXO: apakah barang yang diklaim ada, relatif timelock-nya jatuh tempo, SigOps Cost dan tanda tangannya sah, dan imbalan coinbase tidak berlebih (ConnectBlock).',
     storyTakeaway:
-      'Full node mengaudit blok dalam tiga gerbang — isi blok, konteks rantai, lalu UTXO — sebelum saldo mana pun berubah.',
+      'Full node memisahkan audit header, isi bebas konteks, konteks induk, lalu UTXO sebelum saldo mana pun menjadi persisten.',
     takeaways: [
-      'CheckBlock bersifat bebas konteks; ContextualCheckBlock mengikat blok ke leluhurnya (MTP, BIP 34, timelock); ConnectBlock memverifikasi terhadap UTXO set.',
-      'Rantai pemenang ditentukan nChainWork (akumulasi GetBlockProof), bukan jumlah blok — sehingga reorg memutar lewat DisconnectBlock lalu ConnectBlock.',
+      'CheckBlock memeriksa struktur bebas konteks (Merkle, ukuran pra-witness, legacy SigOps); ContextualCheckBlock mengecek konteks induk (IsFinalTx BIP 113, BIP 34, witness commitment, bobot penuh 4M WU); ConnectBlock mengecek UTXO, BIP 68, SigOps Cost penuh, skrip, dan coinbase.',
+      'Rantai pemenang ditentukan nChainWork (akumulasi GetBlockProof), bukan jumlah blok — sehingga reorg memutar blok lama memakai undo data lewat DisconnectBlock lalu menyambung cabang baru via ConnectBlock.',
       'Aturan konsensus berlaku mutlak di seluruh jaringan, sedangkan policy (standardness) hanya preferensi lokal mempool node yang bersangkutan.',
     ],
     myths: [

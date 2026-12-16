@@ -366,7 +366,7 @@ export const GUIDED_SCENARIOS: Record<number, GuidedScenarioContent> = {
         instruction:
           'Di tab Pipeline Validasi 3 Tahap, jalankan preset Lolos Model Simulasi #840.005 dan ikuti hasil CheckBlock, ContextualCheckBlock, lalu ConnectBlock.',
         observe:
-          'Ketiga gerbang lolos berurutan: isi blok, konteks rantai (MTP/BIP 34/timelock), dan verifikasi terhadap UTXO set.',
+          'Ketiga tahap model simulasi lolos: struktur bebas konteks, konteks induk (BIP 34/nLockTime BIP 113/bobot penuh), dan verifikasi UTXO + batas coinbase.',
       },
       {
         id: 'm10-coinbase',

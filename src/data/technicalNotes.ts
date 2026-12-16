@@ -496,16 +496,16 @@ export const MODULE_TECHNICAL_NOTES: Record<number, ModuleTechnicalNote> = {
       'Pipeline audit blok tiga tahap (CheckBlock, ContextualCheckBlock, ConnectBlock), perhitungan Merkle root dengan deteksi mutasi CVE-2012-2459, serta pemilihan rantai terbaik berbasis nChainWork mengacu langsung pada kode sumber Bitcoin Core.',
     coreFunctions: [
       {
-        symbol: 'CheckBlock & ContextualCheckBlock',
+        symbol: 'AcceptBlockHeader, CheckBlock & ContextualCheckBlock',
         filePath: 'src/validation.cpp',
-        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp',
-        role: 'Memisahkan pemeriksaan struktur bebas konteks (bobot 4M WU, 80.000 SigOps, 1 coinbase, Merkle root) dari pemeriksaan kontekstual (BIP 113 Median-Time-Past, BIP 34 coinbase height, BIP 68/nLockTime).',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp',
+        role: 'Memisahkan cek header (PoW, nBits, nTime > MTP), cek bebas konteks (Merkle root, ukuran pra-witness TX_NO_WITNESS, 1 coinbase, legacy SigOps), dan cek kontekstual induk (IsFinalTx nLockTime + BIP 113, BIP 34, witness commitment BIP 141, serta bobot penuh GetBlockWeight <= 4.000.000 WU).',
       },
       {
         symbol: 'Chainstate::ConnectBlock & ActivateBestChain',
         filePath: 'src/validation.cpp',
-        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/master/src/validation.cpp',
-        role: 'Memvalidasi setiap input terhadap CCoinsViewCache UTXO aktif, menegakkan COINBASE_MATURITY (100 blok) dan batas reward coinbase, serta memindahkan tip rantai saat terjadi reorg.',
+        githubUrl: 'https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp',
+        role: 'Memvalidasi setiap input terhadap CCoinsViewCache UTXO aktif (CheckTxInputs), menguji BIP 68 SequenceLocks, menghitung GetTransactionSigOpCost <= 80.000, memverifikasi skrip (CheckInputScripts), memperbarui cache (UpdateCoins), menulis undo data (WriteUndoDataForBlock) untuk DisconnectBlock saat reorg, dan menegakkan batas reward coinbase.',
       },
       {
         symbol: 'BlockMerkleRoot',

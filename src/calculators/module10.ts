@@ -287,12 +287,12 @@ export const MODULE10_CALCULATOR: CalculatorDefinition = {
           tone: 'good',
         },
         {
-          title: 'Cek batas struktur CheckBlock (Weight & SigOps)',
-          formula: 'weight <= 4.000.000 WU && sigops <= 80.000',
+          title: 'Cek batas kapasitas konsensus (Weight penuh & SigOps Cost)',
+          formula: 'GetBlockWeight <= 4.000.000 WU (ContextualCheckBlock) && SigOpsCost <= 80.000 (ConnectBlock)',
           substitution: `weight = ${fmt(weight.value!)} WU, sigops = ${fmt(sigops.value!)}`,
           result:
             weightOk && sigopsOk
-              ? 'LOLOS CheckBlock'
+              ? 'LOLOS Batas Konsensus'
               : `GAGAL (${!weightOk ? 'bad-blk-weight' : 'bad-blk-sigops'})`,
           tone: weightOk && sigopsOk ? 'good' : 'warn',
         },

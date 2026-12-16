@@ -20,9 +20,9 @@ type SimTabM10 = 'pipeline' | 'reorg' | 'policy';
 const AUDIO_STEPS: AudioGuideStep[] = [
   {
     id: 'm10-step-1',
-    title: 'Audit berurutan dari CheckBlock hingga ConnectBlock',
+    title: 'Audit dari CheckBlock, ContextualCheckBlock, hingga ConnectBlock',
     spokenText:
-      'Bitcoin Core selalu memeriksa aturan murah bebas konteks lebih dulu di CheckBlock, seperti batas empat juta Weight Unit dan kecocokan akar Merkle. Barulah setelah konteks rantai cocok di ContextualCheckBlock, node membuka database saldo UTXO di ConnectBlock.',
+      'Bitcoin Core memeriksa aturan bebas konteks yang murah lebih dulu di CheckBlock—seperti ukuran pra-witness, posisi coinbase, legacy SigOps, dan akar Merkle. Setelah konteks rantai induk cocok di ContextualCheckBlock (nLockTime BIP 113, BIP 34, witness commitment, dan bobot penuh empat juta Weight Unit), barulah ConnectBlock membuka database UTXO untuk cek input, BIP 68 SequenceLocks, SigOps Cost penuh, skrip, dan batas coinbase.',
   },
   {
     id: 'm10-step-2',
@@ -401,7 +401,7 @@ export function BlockConsensusSimulator() {
               <SimulatorAudioGuide
                 moduleLabel="Modul 10 — Validasi Blok & Konsensus"
                 steps={AUDIO_STEPS}
-                bitcoinComparison="Urutan 12 pemeriksaan di sebelah kanan mengelompokkan pemeriksaan ke dalam tiga tahap ala CheckBlock (bebas konteks) -> ContextualCheckBlock -> ConnectBlock di src/validation.cpp untuk tujuan edukasi; ini model simulasi, bukan replika literal fungsi-fungsi tersebut."
+                bitcoinComparison="Urutan 12 pemeriksaan di sebelah kanan adalah model simulasi edukatif dari validateBlockConsensus(). Untuk alur Bitcoin Core v28.0 yang lebih rinci (AcceptBlockHeader, CheckBlock pra-witness/legacy sigops, ContextualCheckBlock weight penuh/BIP 113/BIP 34, dan ConnectBlock UTXO/BIP 68/SigOps Cost penuh), lihat panel Peta Gerbang Validasi Blok di bawah."
               />
             </div>
 

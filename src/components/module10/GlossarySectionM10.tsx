@@ -15,11 +15,11 @@ export const MODULE10_GLOSSARY: GlossaryTermM10[] = [
   {
     id: 'check-block',
     term: 'CheckBlock (Context-Free)',
-    shortMeaning: 'Tahap pertama validasi blok yang hanya memeriksa struktur internal blok tanpa memerlukan riwayat rantai.',
+    shortMeaning: 'Validasi bebas konteks yang memeriksa struktur dasar blok tanpa riwayat rantai maupun database UTXO.',
     plainExplanation:
-      'Penjelasan lanjutan: Mengecek bobot blok (<= 4.000.000 WU), batas SigOps (<= 80.000), tepat satu coinbase di vtx[0], PoW header, serta kecocokan Merkle root tanpa membuka database UTXO.',
+      'Penjelasan lanjutan: Di Bitcoin Core v28.0, CheckBlock memeriksa header PoW (bila diminta), kecocokan Merkle root + anti-mutasi CVE-2012-2459, batas ukuran pra-witness (TX_NO_WITNESS * 4 <= 4.000.000 WU dengan kode bad-blk-length), tepat satu coinbase di vtx[0], validitas dasar tiap transaksi (CheckTransaction), serta legacy SigOps (GetLegacySigOpCount * 4 <= 80.000). Bobot penuh GetBlockWeight diperiksa di ContextualCheckBlock setelah witness commitment diverifikasi.',
     bitcoinRole:
-      'Menyaring blok rusak atau serangan spam murah sedini mungkin sebelum node mengalokasikan beban CPU dan disk.',
+      'Menyaring blok rusak atau serangan spam murah sedini mungkin sebelum node mengalokasikan beban validasi kontekstual dan UTXO.',
     specReference: 'src/validation.cpp (CheckBlock)',
     example:
       'Jika penambang menaruh 2 transaksi coinbase di dalam blok, CheckBlock langsung menolak dengan kode "bad-cb-multiple".',
@@ -27,26 +27,26 @@ export const MODULE10_GLOSSARY: GlossaryTermM10[] = [
   {
     id: 'contextual-check-block',
     term: 'ContextualCheckBlock',
-    shortMeaning: 'Tahap validasi kedua yang menguji blok terhadap konteks rantai leluhurnya (tinggi & timestamp).',
+    shortMeaning: 'Validasi yang menguji blok terhadap konteks header induk (pindexPrev) tanpa menyentuh UTXO set.',
     plainExplanation:
-      'Penjelasan lanjutan: Memastikan nTime blok lebih baru dari Median-Time-Past 11 blok sebelumnya (BIP 113), tinggi blok di scriptSig coinbase sesuai (BIP 34), dan seluruh transaksi sudah lolos nLockTime serta BIP 68.',
+      'Penjelasan lanjutan: Di Bitcoin Core v28.0, ContextualCheckBlock memeriksa finalitas nLockTime via IsFinalTx() dengan acuan Median-Time-Past 11 blok (BIP 113), tinggi blok di scriptSig coinbase sesuai (BIP 34), witness commitment SegWit (BIP 141), serta bobot blok penuh GetBlockWeight <= 4.000.000 WU (bad-blk-weight). Sementara itu, pengecekan nTime > MTP (time-too-old), batas +2 jam, dan nBits terjadi lebih awal di ContextualCheckBlockHeader; sedangkan BIP 68 SequenceLocks dijalankan di ConnectBlock karena membutuhkan data UTXO.',
     bitcoinRole:
-      'Mencegah manipulasi jam mundur serta menjamin setiap blok terikat pada posisi ketinggian unik di rantai.',
-    specReference: 'src/validation.cpp (ContextualCheckBlock)',
+      'Mengikat blok ke posisi ketinggian serta aturan soft-fork rantai induknya sebelum blok dianggap siap menjadi kandidat tip terbaik.',
+    specReference: 'src/validation.cpp (ContextualCheckBlock & ContextualCheckBlockHeader)',
     example:
       'Pada tinggi 840.000, scriptSig coinbase harus diawali pengodean little-endian angka 840.000 atau blok ditolak "bad-cb-height".',
   },
   {
     id: 'connect-block',
     term: 'ConnectBlock & UTXO Set',
-    shortMeaning: 'Tahap validasi akhir yang mengaudit seluruh input transaksi terhadap database UTXO aktif.',
+    shortMeaning: 'Tahap koneksi blok ke tip aktif yang mengaudit seluruh transaksi terhadap CCoinsViewCache UTXO.',
     plainExplanation:
-      'Penjelasan lanjutan: Mengambil setiap koin dari CCoinsViewCache, memverifikasi tanda tangan Script/Schnorr/ECDSA, mengecek COINBASE_MATURITY, dan mengonfirmasi klaim coinbase tidak melebihi subsidi + total fee.',
+      'Penjelasan lanjutan: Untuk tiap transaksi, ConnectBlock menjalankan CheckTxInputs() (keberadaan UTXO, COINBASE_MATURITY 100 blok, konservasi nilai), BIP 68 SequenceLocks() memakai tinggi/MTP UTXO input, akumulasi SigOps Cost penuh GetTransactionSigOpCost (<= 80.000), CheckInputScripts(), dan UpdateCoins() pada cache sementara. Setelah loop, klaim coinbase (<= subsidi + fee) dan control.Wait() diperiksa, lalu WriteUndoDataForBlock() menulis undo data untuk kebutuhan DisconnectBlock saat reorg sebelum cache di-flush. Bila gagal, cache dibuang tanpa flush.',
     bitcoinRole:
-      'Menjadi benteng pamungkas pencegah double-spend dan pencetakan BTC ilegal melebihi batas 21 juta koin.',
+      'Menjadi benteng pamungkas pencegah double-spend dan pencetakan BTC ilegal melebihi batas 21 juta koin, sekaligus menjaga konsistensi state UTXO.',
     specReference: 'src/validation.cpp (Chainstate::ConnectBlock)',
     example:
-      'Jika klaim coinbase lebih besar 1 satoshi dari subsidi + fee, ConnectBlock mengembalikan error "bad-cb-amount".',
+      'Jika klaim coinbase lebih besar 1 satoshi dari subsidi + fee, ConnectBlock menolak "bad-cb-amount" dan membuang perubahan sementara cache tanpa flush.',
   },
   {
     id: 'chainwork',
@@ -65,7 +65,7 @@ export const MODULE10_GLOSSARY: GlossaryTermM10[] = [
     term: 'Reorganisasi Rantai (Reorg)',
     shortMeaning: 'Proses pemindahan rantai aktif node ke cabang fork baru yang memiliki nChainWork lebih besar.',
     plainExplanation:
-      'Penjelasan lanjutan: Node memutar balik blok cabang lama lewat DisconnectBlock() dan mengembalikan UTXO yang sempat terpakai, lalu menjalankan ConnectBlock() untuk semua blok cabang pemenang lewat ActivateBestChain().',
+      'Penjelasan lanjutan: Node memutar balik blok cabang lama lewat DisconnectBlock() (memakai file undo yang dulu ditulis WriteUndoDataForBlock saat blok terhubung) dan mengembalikan UTXO-nya, lalu menjalankan ConnectBlock() untuk semua blok cabang pemenang lewat ActivateBestChain().',
     bitcoinRole:
       'Menyelesaikan fork sementara akibat latensi jaringan P2P sehingga semua node dunia akhirnya sepakat pada satu sejarah tunggal.',
     specReference: 'src/validation.cpp (ActivateBestChain)',
@@ -111,12 +111,12 @@ export const MODULE10_GLOSSARY: GlossaryTermM10[] = [
   {
     id: 'sigops-cost',
     term: 'MAX_BLOCK_SIGOPS_COST (80.000)',
-    shortMeaning: 'Batas maksimal total operasi verifikasi tanda tangan berbobot di dalam satu blok.',
+    shortMeaning: 'Batas maksimal total biaya operasi verifikasi tanda tangan berbobot di dalam satu blok.',
     plainExplanation:
-      'Penjelasan lanjutan: Verifikasi tanda tangan ECDSA/Schnorr relatif mahal di CPU. Bitcoin Core membatasi total biaya SigOps per blok maksimal 80.000 (1 SigOp legacy/P2SH berbobot 4, sedangkan witness P2WPKH/P2WSH berbobot 1).',
+      'Penjelasan lanjutan: CheckBlock hanya menghitung batas awal legacy SigOps (GetLegacySigOpCount * 4 <= 80.000) tanpa membuka UTXO set. Pemeriksaan penuh SigOps Cost (GetTransactionSigOpCost <= 80.000) berjalan di ConnectBlock karena evaluasi P2SH dan witness SigOps membutuhkan scriptPubKey input dari UTXO set (1 legacy/P2SH berbobot 4, witness P2WPKH/P2WSH berbobot 1).',
     bitcoinRole:
-      'Mencegah penambang membuat blok penuh opcode tanda tangan palsu yang melumpuhkan CPU full node.',
-    specReference: 'BIP 141 · src/consensus/consensus.h',
+      'Mencegah penambang membuat blok penuh opcode tanda tangan mahal yang melumpuhkan CPU full node.',
+    specReference: 'BIP 141 · src/validation.cpp (CheckBlock & ConnectBlock)',
     example:
       'Dalam Taproot (BIP 342), batas SigOps diganti menjadi anggaran berbasis ukuran witness (50 byte per validasi).',
   },

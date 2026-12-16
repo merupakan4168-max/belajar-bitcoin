@@ -7,7 +7,7 @@ export function ConceptSectionM10() {
       {/* Bagian 1: Tiga Gerbang Validasi Blok Bitcoin Core */}
       <div className="rounded-2xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card p-4 sm:p-8">
         <div className="text-xs font-medium text-amber-800 dark:text-amber-300">
-          01. Tiga Gerbang Validasi Blok (CheckBlock · ContextualCheckBlock · ConnectBlock)
+          01. Alur Validasi Blok Bitcoin Core v28.0 (AcceptBlockHeader · CheckBlock · ContextualCheckBlock · ConnectBlock)
         </div>
         <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
           Bagaimana Full Node Mengaudit Setiap Blok Sebelum Mengubah Status Saldo UTXO
@@ -20,71 +20,115 @@ export function ConceptSectionM10() {
               seorang penambang menghabiskan miliaran hash untuk menambang blok yang mencetak
               1.000 BTC di era sekarang, setiap full node akan{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">langsung menolaknya</strong>. Di
-              dalam <code className="font-mono">src/validation.cpp</code>, Bitcoin Core membagi
-              proses audit menjadi tiga tahap bertingkat agar kesalahan murah terdeteksi sebelum
-              node menyentuh database UTXO.
+              dalam <code className="font-mono">src/validation.cpp</code> (Bitcoin Core v28.0),
+              validasi tidak berjalan sebagai satu urutan linear tunggal yang langsung menyentuh
+              UTXO: validasi header (<code className="font-mono">AcceptBlockHeader</code>: cek PoW
+              &amp; target <code className="font-mono">nBits</code> serta timestamp{' '}
+              <code className="font-mono">nTime &gt; MTP</code> dan batas masa depan) terjadi lebih
+              awal saat header diterima, pemeriksaan badan blok berjalan saat blok diterima, dan
+              koneksi ke UTXO set baru berjalan saat blok menjadi tip terbaik.
             </p>
             <p>
-              Tahap pertama adalah{' '}
-              <TermTip moduleId={10} termId="check-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">CheckBlock()</strong></TermTip> yang bersifat{' '}
-              <em>bebas konteks</em>: node mengecek hal-hal yang hanya bergantung pada isi blok itu
-              sendiri—bobot maksimal <code className="font-mono">4.000.000 WU</code>, batas{' '}
-              <code className="font-mono">80.000 SigOps</code>, posisi transaksi coinbase tunggal di
-              indeks 0, ketiadaan TXID kembar, serta kecocokan{' '}
-              <code className="font-mono">BlockMerkleRoot</code> (termasuk deteksi mutasi
-              CVE-2012-2459).
+              Saat badan blok diperiksa,{' '}
+              <TermTip moduleId={10} termId="check-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">CheckBlock()</strong></TermTip> bersifat{' '}
+              <em>bebas konteks</em>: node memeriksa header PoW (bila diminta), kecocokan{' '}
+              <code className="font-mono">BlockMerkleRoot</code> beserta deteksi mutasi CVE-2012-2459,
+              batas ukuran dasar <em>pra-witness</em> (<code className="font-mono">TX_NO_WITNESS</code>{' '}
+              &times; 4 &le; <code className="font-mono">4.000.000 WU</code> dengan kode{' '}
+              <code className="font-mono">bad-blk-length</code>), tepat satu coinbase di{' '}
+              <code className="font-mono">vtx[0]</code>, validitas dasar tiap transaksi (termasuk
+              deteksi input ganda CVE-2018-17144), serta hitungan{' '}
+              <em>legacy SigOps</em> (<code className="font-mono">GetLegacySigOpCount</code> &times; 4
+              &le; 80.000). Data witness belum dipakai untuk batas bobot di sini sebelum witness
+              commitment diperiksa.
             </p>
             <p>
-              Tahap kedua adalah{' '}
-              <TermTip moduleId={10} termId="contextual-check-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">ContextualCheckBlock()</strong></TermTip> yang
-              mengaitkan blok dengan rantai leluhurnya: timestamp wajib lebih baru dari{' '}
-              <strong className="font-semibold text-slate-900 dark:text-slate-100">Median-Time-Past (MTP)</strong> 11
-              blok sebelumnya (BIP 113), scriptSig coinbase harus diawali tinggi blok (BIP 34), dan
-              semua timelock (<code className="font-mono">nLockTime</code> / BIP 68) harus sudah
-              jatuh tempo.
+              Berikutnya,{' '}
+              <TermTip moduleId={10} termId="contextual-check-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">ContextualCheckBlock()</strong></TermTip> hanya
+              bergantung pada header induk (<code className="font-mono">pindexPrev</code>, tanpa
+              database UTXO): memastikan semua transaksi sudah final untuk{' '}
+              <code className="font-mono">nLockTime</code> absolut (<code className="font-mono">IsFinalTx</code>{' '}
+              memakai acuan <strong>Median-Time-Past (MTP)</strong> 11 blok sesuai{' '}
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">BIP 113</strong>),
+              kewajiban tinggi blok di <code className="font-mono">scriptSig</code> coinbase (BIP 34),
+              verifikasi witness commitment SegWit (BIP 141), barulah memeriksa{' '}
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">bobot blok penuh</strong>{' '}
+              (<code className="font-mono">GetBlockWeight(block) &le; 4.000.000 WU</code>, kode{' '}
+              <code className="font-mono">bad-blk-weight</code>).
             </p>
             <p>
-              Terakhir,{' '}
+              Hanya ketika cabang blok menjadi tip terbaik (<code className="font-mono">ConnectTip</code>),{' '}
               <TermTip moduleId={10} termId="connect-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">ConnectBlock()</strong></TermTip> memverifikasi
-              transaksi terhadap himpunan UTXO aktif (<code className="font-mono">CCoinsViewCache</code>):
-              memastikan tidak ada <em>double-spend</em>, memvalidasi tanda tangan skrip, menahan
-              coinbase selama <strong className="font-semibold text-slate-900 dark:text-slate-100">100 blok</strong>{' '}
-              (<code className="font-mono">COINBASE_MATURITY</code>), dan memastikan klaim
-              coinbase tidak lebih 1 satoshi pun dari <code className="font-mono">subsidy + fee</code>.
+              setiap transaksi terhadap himpunan UTXO aktif (<code className="font-mono">CCoinsViewCache</code>):
+              memeriksa ketersediaan input, usia coinbase minimal{' '}
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">100 blok</strong>{' '}
+              (<code className="font-mono">COINBASE_MATURITY</code>), dan konservasi nilai di{' '}
+              <code className="font-mono">CheckTxInputs()</code>; menguji{' '}
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">BIP 68 Sequence Locks</strong>{' '}
+              (<code className="font-mono">SequenceLocks</code>) yang memang membutuhkan tinggi &amp; MTP
+              UTXO asal; menjumlahkan{' '}
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">SigOps Cost penuh</strong>{' '}
+              (<code className="font-mono">GetTransactionSigOpCost &le; 80.000</code> mencakup legacy, P2SH,
+              dan witness); memvalidasi skrip lewat <code className="font-mono">CheckInputScripts()</code>{' '}
+              (serta <code className="font-mono">control.Wait()</code>); memperbarui cache lewat{' '}
+              <code className="font-mono">UpdateCoins()</code>; memeriksa klaim coinbase &le;{' '}
+              <code className="font-mono">subsidy + fee</code>; lalu menulis undo data via{' '}
+              <code className="font-mono">WriteUndoDataForBlock()</code> untuk kebutuhan reorg
+              sebelum cache di-flush.
             </p>
           </div>
 
           <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
               <Layers className="h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden="true" />
-              <span>Urutan Audit Blok di src/validation.cpp</span>
+              <span>Tahap Validasi di Bitcoin Core v28.0 (src/validation.cpp)</span>
             </div>
 
             <div className="space-y-2.5 text-xs">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                <div className="font-mono font-semibold text-indigo-900 dark:text-indigo-200">
+                  0. AcceptBlockHeader (Saat Header Tiba)
+                </div>
+                <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
+                  <code className="font-mono">CheckBlockHeader</code> (PoW &amp; target) +{' '}
+                  <code className="font-mono">ContextualCheckBlockHeader</code> (nTime &gt; MTP 11 blok &amp;
+                  &le; +2 jam, <code className="font-mono">nBits</code> sesuai jadwal difficulty).
+                </p>
+              </div>
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                 <div className="font-mono font-semibold text-sky-900 dark:text-sky-200">
                   1. CheckBlock (Context-Free)
                 </div>
                 <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
-                  PoW header, weight &le; 4.000.000 WU, SigOps &le; 80.000, 1 coinbase di vtx[0],
-                  Merkle root + anti-mutasi CVE-2012-2459.
+                  Merkle root + anti-mutasi CVE-2012-2459, ukuran pra-witness{' '}
+                  <code className="font-mono">TX_NO_WITNESS</code> &times; 4 &le; 4M WU (
+                  <code className="font-mono">bad-blk-length</code>), 1 coinbase di vtx[0], cek dasar
+                  tx, dan legacy SigOps &times; 4 &le; 80.000.
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                 <div className="font-mono font-semibold text-amber-900 dark:text-amber-200">
-                  2. ContextualCheckBlock (Chain Context)
+                  2. ContextualCheckBlock (Konteks Induk)
                 </div>
                 <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
-                  nTime &gt; MTP(11 blok) &amp; &le; +2 jam, tinggi blok BIP 34 di scriptSig coinbase,
-                  semua <code className="font-mono">nLockTime</code> / BIP 68 sudah final.
+                  <code className="font-mono">IsFinalTx</code> (<code className="font-mono">nLockTime</code>{' '}
+                  dengan cutoff MTP BIP 113), tinggi blok BIP 34 di coinbase, witness commitment
+                  SegWit, lalu bobot blok penuh <code className="font-mono">GetBlockWeight</code> &le;
+                  4.000.000 WU (<code className="font-mono">bad-blk-weight</code>).
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                 <div className="font-mono font-semibold text-emerald-900 dark:text-emerald-200">
-                  3. ConnectBlock (UTXO &amp; Ekonomi)
+                  3. ConnectBlock (UTXO Cache &amp; Ekonomi)
                 </div>
                 <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
-                  Semua input ada di UTXO set, umur UTXO coinbase &ge; 100 blok, di Bitcoin Core juga verifikasi Script/Schnorr/ECDSA (model simulasi di bawah tidak menjalankannya per transaksi — lihat SIMULATOR_LIMITATIONS), serta klaim coinbase &le; subsidi + fee.
+                  <code className="font-mono">CheckTxInputs</code> (UTXO ada, maturitas &ge; 100 blok,
+                  nilai), BIP 68 <code className="font-mono">SequenceLocks</code> (butuh UTXO), SigOps
+                  Cost penuh <code className="font-mono">GetTransactionSigOpCost</code> &le; 80.000,{' '}
+                  <code className="font-mono">CheckInputScripts</code>,{' '}
+                  <code className="font-mono">UpdateCoins</code>, batas coinbase &le; subsidi + fee,
+                  serta <code className="font-mono">WriteUndoDataForBlock</code> sebelum flush (bila
+                  gagal, cache dibuang tanpa flush).
                 </p>
               </div>
             </div>
