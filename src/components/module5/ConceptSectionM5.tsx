@@ -198,8 +198,10 @@ export function ConceptSectionM5() {
             <code className="font-mono">OP_CLTV</code>, dan validasi titik kunci publik{' '}
             <code className="font-mono">secp256k1</code> berjalan 100% nyata. Khusus langkah hitung
             tanda tangan kriptografis pada <code className="font-mono">OP_CHECKSIG</code> dikontrol
-            lewat saklar simulasi karena algoritma <em>sighash</em>, ECDSA, dan Schnorr baru dibedah
-            penuh di Modul 6.
+            lewat saklar simulasi (mode edukasi) karena algoritma <em>sighash</em>, ECDSA, dan Schnorr
+            baru dibedah penuh di Modul 6. Simulator ini bukan replika Bitcoin Core: opcode
+            nonaktif/reserved dan opcode Tapscript tidak dijalankan, dan daftar opcode yang
+            didukung maupun batas stack/script ditampilkan di panel simulator.
           </span>
         </div>
       </div>

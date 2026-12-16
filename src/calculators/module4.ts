@@ -82,13 +82,13 @@ export const MODULE4_CALCULATOR: CalculatorDefinition = {
     },
     {
       id: 'dustLimit',
-      label: 'Batas dust',
+      label: 'Batas dust (kebijakan mempool)',
       type: 'number',
       unit: 'sat',
       defaultValue: '546',
       min: 0,
       step: 1,
-      hint: 'Output di bawah batas ini dianggap tidak ekonomis.',
+      hint: 'Kebijakan relay mempool, bukan aturan konsensus; ambang nyata bergantung jenis output dan dust relay fee (mis. P2PKH ≈546 sat pada 1 sat/vB). Output di bawah batas ini dianggap tidak ekonomis.',
     },
   ],
   presets: [

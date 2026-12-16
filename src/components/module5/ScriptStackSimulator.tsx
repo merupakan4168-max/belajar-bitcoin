@@ -14,7 +14,12 @@ import {
   Wrench,
   XCircle,
 } from 'lucide-react';
-import { executeBitcoinScript } from '../../crypto/script';
+import {
+  executeBitcoinScript,
+  SUPPORTED_OPCODES,
+  SCRIPT_LIMITS,
+  UNSUPPORTED_OPCODES,
+} from '../../crypto/script';
 import { MODULE5_PRESETS, ScriptPreset } from '../../data/module5Content';
 import { SimulatorAudioGuide } from '../SimulatorAudioGuide';
 
@@ -30,6 +35,7 @@ const QUICK_OPCODES = [
   'OP_ADD',
   'OP_NUMEQUAL',
   'OP_CLTV',
+  'OP_CSV',
 ];
 
 export function ScriptStackSimulator() {
@@ -54,6 +60,9 @@ export function ScriptStackSimulator() {
         locktime,
         sequence: 0xfffffffd,
         simulateValidSig,
+        // UI ini SENGAJA selalu mode edukasi: hasil OP_CHECKSIG adalah
+        // simulasi saklar, bukan verifikasi ECDSA terhadap sighash.
+        signatureMode: 'educational',
       }),
     [unlockingInput, lockingInput, locktime, simulateValidSig]
   );
@@ -195,7 +204,7 @@ export function ScriptStackSimulator() {
                 : 'Setelah semua instruksi selesai, stack akhir harus tepat menyisakan 1 nilai TRUE saja tanpa sisa data lain.',
             },
           ]}
-          bitcoinComparison="Simulator stack ini meniru fungsi EvalScript dan VerifyScript di file interpreter.cpp milik Bitcoin Core: opcode hash, CScriptNum little-endian bertanda, OP_CLTV BIP 65, dan pengecekan dummy OP_0 BIP 147 berjalan nyata. Penyesuaiannya ada pada OP_CHECKSIG dan OP_CHECKMULTISIG: simulator memverifikasi titik kurva secp256k1 dan struktur DER asli, sementara penghitungan tanda tangan terhadap sighash diatur lewat saklar karena dibedah penuh di Modul 6."
+          bitcoinComparison="Simulator stack ini adalah replika edukasi EvalScript (bukan Bitcoin Core): opcode hash, CScriptNum little-endian bertanda, OP_CLTV BIP 65, OP_CSV BIP 112, dan pengecekan dummy OP_0 BIP 147 berjalan nyata. Pada OP_CHECKSIG dan OP_CHECKMULTISIG halaman ini SELALU memakai mode edukasi: titik kurva secp256k1 dan struktur DER asli diperiksa, lalu saklar simulasi menentukan hasil — bukan verifikasi ECDSA terhadap sighash. Antarmuka mode verified (verifier kriptografi nyata dari Modul 6) sudah disiapkan di kode dan diuji terpisah, tetapi sengaja belum dihubungkan ke halaman ini."
         />
 
         {/* Preset Selector */}
@@ -308,10 +317,13 @@ export function ScriptStackSimulator() {
                   className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-amber-700 dark:text-amber-400 focus:ring-amber-700"
                 />
                 <span>
-                  Simulasi Verifikasi Tanda Tangan:{' '}
+                  Mode Edukasi — Anggap Tanda Tangan:{' '}
                   <strong className={simulateValidSig ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-700 dark:text-red-400'}>
                     {simulateValidSig ? 'Sah (True)' : 'Ditolak (False)'}
                   </strong>
+                  <span className="block max-w-full text-[10px] font-normal text-slate-500 dark:text-slate-400 break-words">
+                    Ini simulasi saklar, bukan verifikasi ECDSA terhadap sighash transaksi.
+                  </span>
                 </span>
               </label>
             )}
@@ -390,6 +402,39 @@ export function ScriptStackSimulator() {
             </span>
           )}
         </div>
+
+                {/* Dokumentasi opcode yang didukung / belum didukung */}
+        <details className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 text-xs min-w-0">
+          <summary className="cursor-pointer font-semibold text-slate-800 dark:text-slate-200 break-words">
+            Opcode yang didukung simulator ini ({SUPPORTED_OPCODES.length}) dan yang belum
+          </summary>
+          <div className="mt-3 grid gap-4 md:grid-cols-2 min-w-0">
+            <div className="min-w-0">
+              <div className="font-semibold text-emerald-800 dark:text-emerald-300">Didukung (dieksekusi nyata di simulator)</div>
+              <p className="mt-1.5 leading-relaxed text-slate-600 dark:text-slate-300 break-all">
+                {SUPPORTED_OPCODES.join(' · ')}
+              </p>
+              <p className="mt-2 text-slate-500 dark:text-slate-400 break-words">
+                Batas yang diterapkan: stack maks {SCRIPT_LIMITS.maxStackElements} elemen, satu
+                elemen maks {SCRIPT_LIMITS.maxElementSize} byte, script gabungan maks{' '}
+                {SCRIPT_LIMITS.maxScriptSize} byte. OP_CHECKSIG/OP_CHECKMULTISIG di halaman ini
+                selalu mode edukasi (simulasi), bukan replika interpreter Bitcoin Core.
+              </p>
+            </div>
+            <div className="min-w-0">
+              <div className="font-semibold text-red-800 dark:text-red-300">Belum didukung</div>
+              <ul className="mt-1.5 space-y-1 leading-relaxed text-slate-600 dark:text-slate-300">
+                {UNSUPPORTED_OPCODES.map((op) => (
+                  <li key={op.name} className="break-words">
+                    <span className="font-mono font-semibold">{op.name}</span>
+                    {op.byte !== undefined ? ` (0x${op.byte.toString(16).padStart(2, '0')})` : ''} —{' '}
+                    {op.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </details>
 
         {/* Parse Error Alert */}
         {!execResult.validParse && (

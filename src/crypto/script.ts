@@ -50,11 +50,56 @@ export interface ScriptExecutionStep {
   errorMessage?: string;
 }
 
+export type ScriptSignatureMode = 'educational' | 'verified';
+
 export interface ScriptExecutionContext {
   locktime: number; // transaction nLockTime
-  sequence: number; // input nSequence (0xffffffff disables CLTV)
-  simulateValidSig: boolean; // Module 6 teaches full ECDSA/Schnorr sighash math
+  sequence: number; // input nSequence (0xffffffff disables CLTV/CSV)
+  /**
+   * Saklar lama mode edukasi: true menganggap signature DER yang
+   * formatnya sah sebagai "sah" TANPA verifikasi ECDSA terhadap sighash.
+   */
+  simulateValidSig: boolean;
+  /**
+   * Mode tanda tangan eksplisit (Prompt 4).
+   * - 'educational' (default): memakai simulateValidSig, hasilnya SIMULASI.
+   * - 'verified': hasil berasal dari verifySignature (verifier nyata,
+   *   misalnya dari Modul 6). Wajib menyediakan verifySignature.
+   */
+  signatureMode?: ScriptSignatureMode;
+  /**
+   * Verifier kriptografi sungguhan untuk mode 'verified': menerima byte
+   * signature (termasuk byte sighash di akhir untuk DER) dan byte pubkey.
+   * Bila tidak disediakan dalam mode 'verified', OP_CHECKSIG gagal dengan
+   * pesan eksplisit — tidak pernah diam-diam dianggap sah.
+   */
+  verifySignature?: (signatureBytes: Uint8Array, pubkeyBytes: Uint8Array) => boolean;
 }
+
+/** Batas-batas consensus/policy yang didokumentasikan untuk simulator ini. */
+export const SCRIPT_LIMITS = {
+  /** Maksimum elemen pada main stack + altstack selama eksekusi (BIP 62-era). */
+  maxStackElements: 1000,
+  /** Maksimum ukuran satu elemen yang di-push (520 byte, BIP 62-era). */
+  maxElementSize: 520,
+  /** Maksimum ukuran scriptPubKey/scriptSig gabungan yang dieksekusi di sini. */
+  maxScriptSize: 10_000,
+} as const;
+
+/** Opcode yang TIDAK didukung simulator ini, beserta alasannya. */
+export const UNSUPPORTED_OPCODES: Array<{ name: string; byte?: number; reason: string }> = [
+  { name: 'OP_CAT', byte: 0x7e, reason: 'Disabled sejak awal; tidak dieksekusi.' },
+  { name: 'OP_SUBSTR', byte: 0x7f, reason: 'Disabled sejak awal; tidak dieksekusi.' },
+  { name: 'OP_LEFT / OP_RIGHT', byte: 0x80, reason: 'Disabled sejak awal; tidak dieksekusi.' },
+  { name: 'OP_INVERT / OP_AND / OP_OR / OP_XOR', reason: 'Disabled sejak awal; tidak dieksekusi.' },
+  { name: 'OP_2MUL / OP_2DIV', reason: 'Disabled sejak awal; tidak dieksekusi.' },
+  { name: 'OP_MUL / OP_DIV / OP_MOD', reason: 'Disabled sejak awal (potensi DoS); tidak dieksekusi.' },
+  { name: 'OP_LSHIFT / OP_RSHIFT', reason: 'Tidak pernah aktif di jaringan; tidak dieksekusi.' },
+  { name: 'OP_RESERVED (0x50)', byte: 0x50, reason: 'Reserved — menandai script gagal bila dieksekusi; tidak dijalankan di sini.' },
+  { name: 'OP_VER (0x62, 0x64, 0x65)', reason: 'Reserved untuk soft fork masa depan; tidak dieksekusi.' },
+  { name: 'OP_CHECKSIGADD (Tapscript)', byte: 0xba, reason: 'Opcode Tapscript BIP 342; simulator ini hanya menjalankan script legacy/SegWit v0.' },
+  { name: 'OP_CAT versi Tapscript', reason: 'Usulan Tapscript; bukan konsensus aktif, tidak didukung.' },
+];
 
 export interface ScriptExecutionResult {
   validParse: boolean;
@@ -70,6 +115,8 @@ export interface ScriptExecutionResult {
   success: boolean;
   finalErrorCode?: string;
   finalErrorMessage?: string;
+  /** Mode tanda tangan yang benar-benar dipakai eksekusi ini. */
+  signatureMode: ScriptSignatureMode;
 }
 
 // Opcode table matching Bitcoin Core src/script/script.h (enum opcodetype)
@@ -137,7 +184,16 @@ export const OPCODE_TABLE: Record<string, { byte: number; desc: string }> = {
   OP_CHECKMULTISIGVERIFY: { byte: 0xaf, desc: 'Menjalankan OP_CHECKMULTISIG lalu langsung gagalkan skrip jika gagal.' },
   OP_CHECKLOCKTIMEVERIFY: { byte: 0xb1, desc: 'BIP 65: Mengecek apakah item teratas <= nLockTime transaksi tanpa membuangnya dari stack.' },
   OP_CLTV: { byte: 0xb1, desc: 'Alias singkat untuk OP_CHECKLOCKTIMEVERIFY (0xb1, BIP 65).' },
+  OP_CHECKSEQUENCEVERIFY: { byte: 0xb2, desc: 'BIP 112: Mengecek sequence relatif input (blok atau waktu) tanpa membuang item teratas stack.' },
+  OP_CSV: { byte: 0xb2, desc: 'Alias singkat untuk OP_CHECKSEQUENCEVERIFY (0xb2, BIP 112).' },
 };
+
+/** Opcode yang BENAR-BENAR dieksekusi simulator ini (alias nama disaring). */
+export const SUPPORTED_OPCODES: string[] = Object.keys(OPCODE_TABLE).filter(
+  (name) => !['OP_FALSE', 'OP_TRUE', 'OP_CLTV', 'OP_CSV'].includes(name)
+);
+
+
 
 // Bitcoin Core CastToBool (src/script/interpreter.cpp)
 export function castToBool(bytes: Uint8Array): boolean {
@@ -186,27 +242,33 @@ export function decodeScriptNum(
       error: `SCRIPT_ERR_UNKNOWN_ERROR: CScriptNum melebihi batas ${maxBytes} byte (ditemukan ${bytes.length} byte).`,
     };
   }
-  // Minimal encoding check (RequireMinimal)
-  if (bytes.length > 0 && (bytes[bytes.length - 1] & 0x7f) === 0) {
-    if (bytes.length <= 1 || (bytes[bytes.length - 2] & 0x80) === 0) {
-      return {
-        ok: false,
-        error: 'SCRIPT_ERR_MINIMALDATA: Pengodean angka tidak minimal (trailing zero byte).',
-      };
-    }
-  }
-
   let result = 0;
   for (let i = 0; i < bytes.length; i++) {
     result += bytes[i] * Math.pow(256, i);
   }
 
+  let value: number;
   if (bytes[bytes.length - 1] & 0x80) {
     // Strip sign bit from MSB
     const signMask = 0x80 * Math.pow(256, bytes.length - 1);
-    return { ok: true, value: -(result - signMask) };
+    value = -(result - signMask);
+  } else {
+    value = result;
   }
-  return { ok: true, value: result };
+
+  // Minimal encoding (RequireMinimal): re-encoding nilai hasil harus
+  // menghasilkan byte yang persis sama. Ini sekaligus menolak trailing
+  // zero byte dan negative zero (0x80) seperti aturan Bitcoin Core.
+  const reencoded = encodeScriptNum(value);
+  const isMinimal =
+    reencoded.length === bytes.length && reencoded.every((b, i) => b === bytes[i]);
+  if (!isMinimal) {
+    return {
+      ok: false,
+      error: 'SCRIPT_ERR_MINIMALDATA: Pengodean angka tidak minimal (trailing zero byte / negative zero).',
+    };
+  }
+  return { ok: true, value };
 }
 
 function tryAsciiPreview(bytes: Uint8Array): string | null {
@@ -317,7 +379,12 @@ export function tokenizeScriptSection(
 
     if (OPCODE_TABLE[upper]) {
       const info = OPCODE_TABLE[upper];
-      const canonical = upper === 'OP_CLTV' ? 'OP_CHECKLOCKTIMEVERIFY' : upper;
+      const canonical =
+        upper === 'OP_CLTV'
+          ? 'OP_CHECKLOCKTIMEVERIFY'
+          : upper === 'OP_CSV'
+            ? 'OP_CHECKSEQUENCEVERIFY'
+            : upper;
       tokens.push({
         id: `${section}-${idOffset + idx}-${canonical}`,
         rawText: part,
@@ -493,6 +560,7 @@ export function executeBitcoinScript(
   lockingText: string,
   context: ScriptExecutionContext
 ): ScriptExecutionResult {
+  const signatureMode: ScriptSignatureMode = context.signatureMode ?? 'educational';
   const uRes = tokenizeScriptSection(unlockingText, 'unlocking', 0);
   if (uRes.error) {
     return {
@@ -507,6 +575,7 @@ export function executeBitcoinScript(
       steps: [],
       finalStack: [],
       success: false,
+      signatureMode,
       finalErrorCode: 'PARSE_ERROR',
       finalErrorMessage: uRes.error,
     };
@@ -526,6 +595,7 @@ export function executeBitcoinScript(
       steps: [],
       finalStack: [],
       success: false,
+      signatureMode,
       finalErrorCode: 'PARSE_ERROR',
       finalErrorMessage: lRes.error,
     };
@@ -535,6 +605,24 @@ export function executeBitcoinScript(
   const unlockingHex = uRes.tokens.map((t) => t.serializedHex).join('');
   const lockingHex = lRes.tokens.map((t) => t.serializedHex).join('');
   const combinedHex = unlockingHex + lockingHex;
+
+  if (combinedHex.length / 2 > SCRIPT_LIMITS.maxScriptSize) {
+    return {
+      validParse: true,
+      tokens,
+      unlockingHex,
+      unlockingByteLength: unlockingHex.length / 2,
+      lockingHex,
+      lockingByteLength: lockingHex.length / 2,
+      combinedHex,
+      steps: [],
+      finalStack: [],
+      success: false,
+      signatureMode,
+      finalErrorCode: 'SCRIPT_ERR_SCRIPT_TOO_LONG',
+      finalErrorMessage: `Script gabungan ${combinedHex.length / 2} byte melebihi batas simulator ${SCRIPT_LIMITS.maxScriptSize} byte.`,
+    };
+  }
 
   let stack: StackEntry[] = [];
   let altStack: StackEntry[] = [];
@@ -673,6 +761,20 @@ export function executeBitcoinScript(
     // Push data token
     if (tok.kind === 'data' && tok.dataBytes) {
       const entry = makeStackEntry(tok.dataBytes);
+      if (entry.byteLength > SCRIPT_LIMITS.maxElementSize) {
+        failStep(
+          'SCRIPT_ERR_PUSH_SIZE',
+          `Elemen data berukuran ${entry.byteLength} byte melebihi batas push ${SCRIPT_LIMITS.maxElementSize} byte.`
+        );
+        break;
+      }
+      if (stack.length + altStack.length + 1 > SCRIPT_LIMITS.maxStackElements) {
+        failStep(
+          'SCRIPT_ERR_STACK_SIZE',
+          `Stack melebihi batas ${SCRIPT_LIMITS.maxStackElements} elemen.`
+        );
+        break;
+      }
       stack.push(entry);
       actionTitle = `Push ${entry.label}`;
       actionDetail = `Menaruh ${entry.byteLength} byte (${entry.hex ? '0x' + entry.hex.slice(0, 16) + (entry.hex.length > 16 ? '…' : '') : 'kosong'}) ke puncak stack.`;
@@ -983,6 +1085,49 @@ export function executeBitcoinScript(
         break;
       }
       actionDetail = `OP_CLTV lolos (${context.locktime} >= ${nLockTimeRequired}). Ingat: nilai ${nLockTimeRequired} TETAP di stack sehingga butuh OP_DROP setelah ini.`;
+    } else if (op === 'OP_CHECKSEQUENCEVERIFY') {
+      // BIP 112: peek top item (do NOT pop!). nSequence relatif interpretasi:
+      // bit 0x80000000 = disable flag, 0x00400000 = tipe waktu, 0x0000ffff = nilai.
+      if (stack.length < 1) {
+        failStep('SCRIPT_ERR_INVALID_STACK_OPERATION', 'OP_CHECKSEQUENCEVERIFY butuh 1 angka di stack.');
+        break;
+      }
+      const top = stack[stack.length - 1];
+      const seqRes = decodeScriptNum(top.bytes, 5);
+      if (!seqRes.ok) {
+        failStep('SCRIPT_ERR_NEGATIVE_LOCKTIME', seqRes.error);
+        break;
+      }
+      const nSequenceRequired = seqRes.value;
+      if (nSequenceRequired < 0) {
+        failStep('SCRIPT_ERR_NEGATIVE_LOCKTIME', 'CSV gagal: nilai sequence relatif tidak boleh negatif.');
+        break;
+      }
+      const SEQUENCE_DISABLE_FLAG = 0x80000000;
+      const SEQUENCE_TYPE_FLAG = 0x00400000;
+      const SEQUENCE_MASK = 0x0000ffff;
+      if (context.sequence & SEQUENCE_DISABLE_FLAG) {
+        actionDetail =
+          'OP_CSV dilewati (no-op): bit disable flag pada nSequence aktif (0x80000000), sehingga syarat relative timelock tidak diterapkan. Nilai TETAP di stack.';
+      } else {
+        const requiredType = nSequenceRequired & SEQUENCE_TYPE_FLAG;
+        const sequenceType = context.sequence & SEQUENCE_TYPE_FLAG;
+        if (requiredType !== sequenceType) {
+          failStep(
+            'SCRIPT_ERR_UNSATISFIED_LOCKTIME',
+            `CSV gagal: tipe sequence berbeda (skrip meminta ${requiredType ? 'waktu (512 detik)' : 'blok'} vs nSequence transaksi bertipe ${sequenceType ? 'waktu (512 detik)' : 'blok'}).`
+          );
+          break;
+        }
+        if ((nSequenceRequired & SEQUENCE_MASK) > (context.sequence & SEQUENCE_MASK)) {
+          failStep(
+            'SCRIPT_ERR_UNSATISFIED_LOCKTIME',
+            `CSV gagal: relative timelock belum matang! Skrip meminta ${requiredType ? `${nSequenceRequired & SEQUENCE_MASK} satuan 512 detik` : `${nSequenceRequired & SEQUENCE_MASK} blok`}, tetapi nSequence transaksi baru ${context.sequence & SEQUENCE_MASK}.`
+          );
+          break;
+        }
+        actionDetail = `OP_CSV lolos: relative timelock terpenuhi (${context.sequence & SEQUENCE_MASK} >= ${nSequenceRequired & SEQUENCE_MASK}). Nilai ${nSequenceRequired} TETAP di stack sehingga butuh OP_DROP setelah ini.`;
+      }
     } else if (op === 'OP_CHECKSIG' || op === 'OP_CHECKSIGVERIFY') {
       if (stack.length < 2) {
         failStep('SCRIPT_ERR_INVALID_STACK_OPERATION', `${op} butuh pubkey + signature di stack.`);
@@ -993,7 +1138,17 @@ export function executeBitcoinScript(
       const pkCheck = validatePubkeyFormat(pubkey.bytes);
       const sigCheck = validatePracticeSignature(sig.bytes);
 
-      const sigValid = pkCheck.ok && sigCheck.ok && context.simulateValidSig;
+      let sigValid = false;
+      let verifiedUnavailable = false;
+      if (signatureMode === 'verified') {
+        if (!context.verifySignature) {
+          verifiedUnavailable = true;
+        } else if (pkCheck.ok && sigCheck.ok) {
+          sigValid = context.verifySignature(sig.bytes, pubkey.bytes);
+        }
+      } else {
+        sigValid = pkCheck.ok && sigCheck.ok && context.simulateValidSig;
+      }
       if (!pkCheck.ok) {
         if (op === 'OP_CHECKSIGVERIFY') {
           failStep('SCRIPT_ERR_CHECKSIGVERIFY', pkCheck.reason ?? 'Pubkey tidak valid.');
@@ -1008,6 +1163,17 @@ export function executeBitcoinScript(
         }
         stack.push(makeStackEntry(new Uint8Array(0), '0 (GAGAL)'));
         actionDetail = `${op}: ${sigCheck.reason} Menaruh 0 (FALSE).`;
+      } else if (verifiedUnavailable) {
+        if (op === 'OP_CHECKSIGVERIFY') {
+          failStep(
+            'SCRIPT_ERR_CHECKSIGVERIFY',
+            'Mode verified aktif tetapi tidak ada verifier kriptografi yang terhubung (verifySignature belum disediakan), sehingga tanda tangan TIDAK dapat dinyatakan sah.'
+          );
+          break;
+        }
+        stack.push(makeStackEntry(new Uint8Array(0), '0 (TANPA VERIFIER)'));
+        actionDetail =
+          'Mode verified tanpa verifier terhubung: tanda tangan tidak diverifikasi dan tidak dianggap sah. Menaruh 0 (FALSE).';
       } else if (op === 'OP_CHECKSIGVERIFY') {
         if (!sigValid) {
           failStep(
@@ -1017,7 +1183,9 @@ export function executeBitcoinScript(
           break;
         }
         actionDetail =
-          'OP_CHECKSIGVERIFY lolos (format pubkey secp256k1 & DER sah; verifikasi ECDSA penuh terhadap sighash dibahas di Modul 6).';
+          signatureMode === 'verified'
+            ? 'OP_CHECKSIGVERIFY lolos (MODE VERIFIED): verifier kriptografi eksternal menyatakan tanda tangan sah terhadap sighash.'
+            : 'OP_CHECKSIGVERIFY lolos (MODE EDUKASI/SIMULASI): format pubkey secp256k1 & DER sah dan saklar simulasi menganggapnya sah — BUKAN verifikasi ECDSA terhadap sighash.';
       } else {
         stack.push(
           makeStackEntry(
@@ -1026,8 +1194,12 @@ export function executeBitcoinScript(
           )
         );
         actionDetail = sigValid
-          ? 'OP_CHECKSIG memvalidasi titik pubkey secp256k1 & format DER lalu menaruh 1 (TRUE). Catatan: penghitungan sighash ECDSA dibahas di Modul 6.'
-          : 'OP_CHECKSIG menolak tanda tangan (mode simulasi gagal) dan menaruh 0 (FALSE).';
+          ? signatureMode === 'verified'
+            ? 'OP_CHECKSIG (MODE VERIFIED): verifier kriptografi eksternal menyatakan tanda tangan sah terhadap sighash. Menaruh 1 (TRUE).'
+            : 'OP_CHECKSIG (MODE EDUKASI/SIMULASI): hanya format titik pubkey secp256k1 & DER yang diperiksa, lalu saklar simulasi menentukan hasil — BUKAN verifikasi ECDSA terhadap sighash. Menaruh 1 (TRUE).'
+          : signatureMode === 'verified'
+            ? 'OP_CHECKSIG (MODE VERIFIED): verifier kriptografi eksternal menolak tanda tangan. Menaruh 0 (FALSE).'
+            : 'OP_CHECKSIG (MODE EDUKASI/SIMULASI): tanda tangan ditolak oleh saklar simulasi. Menaruh 0 (FALSE).';
       }
     } else if (op === 'OP_CHECKMULTISIG' || op === 'OP_CHECKMULTISIGVERIFY') {
       if (stack.length < 1) {
@@ -1087,7 +1259,15 @@ export function executeBitcoinScript(
 
       const allPubkeysValid = pubkeys.every((pk) => validatePubkeyFormat(pk.bytes).ok);
       const allSigsValid = sigs.every((sg) => validatePracticeSignature(sg.bytes).ok);
-      const multiOk = allPubkeysValid && allSigsValid && context.simulateValidSig;
+      const multiOk =
+        signatureMode === 'verified'
+          ? allPubkeysValid &&
+            allSigsValid &&
+            !!context.verifySignature &&
+            sigs.every((sg, idx) =>
+              context.verifySignature!(sg.bytes, pubkeys[idx]?.bytes ?? new Uint8Array(0))
+            )
+          : allPubkeysValid && allSigsValid && context.simulateValidSig;
 
       if (op === 'OP_CHECKMULTISIGVERIFY') {
         if (!multiOk) {
@@ -1111,6 +1291,22 @@ export function executeBitcoinScript(
       }
     } else {
       failStep('SCRIPT_ERR_BAD_OPCODE', `Opcode ${op} belum didukung di simulator ini.`);
+      break;
+    }
+
+    if (stack.length + altStack.length > SCRIPT_LIMITS.maxStackElements) {
+      failStep(
+        'SCRIPT_ERR_STACK_SIZE',
+        `Stack melebihi batas ${SCRIPT_LIMITS.maxStackElements} elemen setelah ${actionTitle}.`
+      );
+      break;
+    }
+    const topElement = stack[stack.length - 1];
+    if (topElement && topElement.byteLength > SCRIPT_LIMITS.maxElementSize) {
+      failStep(
+        'SCRIPT_ERR_PUSH_SIZE',
+        `Elemen teratas berukuran ${topElement.byteLength} byte melebihi batas push ${SCRIPT_LIMITS.maxElementSize} byte.`
+      );
       break;
     }
 
@@ -1139,6 +1335,7 @@ export function executeBitcoinScript(
       steps,
       finalStack: stack,
       success: false,
+      signatureMode,
       finalErrorCode: haltedError.code,
       finalErrorMessage: haltedError.msg,
     };
@@ -1156,6 +1353,7 @@ export function executeBitcoinScript(
       steps,
       finalStack: stack,
       success: false,
+      signatureMode,
       finalErrorCode: 'SCRIPT_ERR_UNBALANCED_CONDITIONAL',
       finalErrorMessage: 'Blok OP_IF tidak ditutup dengan OP_ENDIF.',
     };
@@ -1176,6 +1374,7 @@ export function executeBitcoinScript(
       steps,
       finalStack: stack,
       success: false,
+      signatureMode,
       finalErrorCode: 'SCRIPT_ERR_EVAL_FALSE',
       finalErrorMessage: 'Skrip selesai tetapi stack kosong (tidak ada nilai TRUE di puncak).',
     };
@@ -1194,6 +1393,7 @@ export function executeBitcoinScript(
       steps,
       finalStack: stack,
       success: false,
+      signatureMode,
       finalErrorCode: 'SCRIPT_ERR_EVAL_FALSE',
       finalErrorMessage: `Skrip selesai tetapi elemen puncak stack (${top.label}) bernilai FALSE (0).`,
     };
@@ -1211,6 +1411,7 @@ export function executeBitcoinScript(
       steps,
       finalStack: stack,
       success: false,
+      signatureMode,
       finalErrorCode: 'SCRIPT_ERR_CLEANSTACK',
       finalErrorMessage: `Aturan CLEANSTACK gagal: tersisa ${stack.length} elemen di stack (harus tepat 1 elemen TRUE saja, misalnya lupa OP_DROP setelah OP_CLTV).`,
     };
@@ -1227,5 +1428,6 @@ export function executeBitcoinScript(
     steps,
     finalStack: stack,
     success: true,
+    signatureMode,
   };
 }

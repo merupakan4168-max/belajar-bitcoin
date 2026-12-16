@@ -1,11 +1,29 @@
-import { decodeBase58Check, decodeSegwitAddress, encodeBase58Check, encodeSegwitAddress } from './address';
+import {
+  decodeBase58Check,
+  decodeSegwitAddress,
+  encodeBase58Check,
+  encodeSegwitAddress,
+  getBitcoinAddressNetwork,
+  type BitcoinNetworkId,
+} from './address';
+
+// Catatan arsitektur (Prompt 4 audit): parseRawTransaction hanya mem.parse
+// serialisasi biner. Parser ini BUKAN validator konsensus penuh: ia tidak
+// memeriksa UTXO yang dibelanjakan, tanda tangan, maupun aturan blok.
+// Pemeriksaan struktur dasar tersedia lewat validateTransactionStructure();
+// dust diperlakukan sebagai kebijakan mempool (policy), bukan aturan konsensus.
 import { bytesToHex, hexToBytes, sha256dFast } from './hash';
 
 export interface CompactSizeReadResult {
   value: number;
   byteLength: number;
   rawHex: string;
+  /** True bila encoding memakai lebar tersingkat yang sah (kanonis). */
+  canonical: boolean;
 }
+
+/** Batas total uang yang sah menurut konsensus: 21 juta BTC dalam satoshi. */
+export const MAX_MONEY_SATOSHIS = 2_100_000_000_000_000n;
 
 export function readCompactSize(bytes: Uint8Array, offset: number): CompactSizeReadResult {
   if (offset >= bytes.length) {
@@ -17,6 +35,7 @@ export function readCompactSize(bytes: Uint8Array, offset: number): CompactSizeR
       value: first,
       byteLength: 1,
       rawHex: first.toString(16).padStart(2, '0'),
+      canonical: true,
     };
   }
   if (first === 0xfd) {
@@ -26,6 +45,7 @@ export function readCompactSize(bytes: Uint8Array, offset: number): CompactSizeR
       value: val,
       byteLength: 3,
       rawHex: bytesToHex(bytes.slice(offset, offset + 3)),
+      canonical: val >= 0xfd,
     };
   }
   if (first === 0xfe) {
@@ -40,6 +60,7 @@ export function readCompactSize(bytes: Uint8Array, offset: number): CompactSizeR
       value: val,
       byteLength: 5,
       rawHex: bytesToHex(bytes.slice(offset, offset + 5)),
+      canonical: val >= 0x10000,
     };
   }
   // 0xff -> 8-byte uint64 LE
@@ -52,7 +73,23 @@ export function readCompactSize(bytes: Uint8Array, offset: number): CompactSizeR
     value: Number(valBig),
     byteLength: 9,
     rawHex: bytesToHex(bytes.slice(offset, offset + 9)),
+    canonical: valBig >= 0x100000000n,
   };
+}
+
+/** Baca CompactSize dan tolak encoding non-kanonis dengan error spesifik. */
+export function readCanonicalCompactSize(
+  bytes: Uint8Array,
+  offset: number,
+  label = 'CompactSize'
+): CompactSizeReadResult {
+  const res = readCompactSize(bytes, offset);
+  if (!res.canonical) {
+    throw new Error(
+      `${label} non-kanonis pada byte ${offset}: nilai ${res.value} harus ditulis dengan ${res.value < 0xfd ? '1 byte' : res.value <= 0xffff ? '3 byte (awalan 0xfd)' : '5 byte (awalan 0xfe)'}, bukan ${res.byteLength} byte (${res.rawHex}).`
+    );
+  }
+  return res;
 }
 
 export function writeCompactSize(n: number): Uint8Array {
@@ -204,11 +241,15 @@ export interface ParsedTransaction {
   spans: TxByteSpan[];
 }
 
-function classifyScriptPubKey(script: Uint8Array): {
+function classifyScriptPubKey(
+  script: Uint8Array,
+  network: BitcoinNetworkId = 'mainnet'
+): {
   scriptType: string;
   decodedAddress?: string;
   asmSummary: string;
 } {
+  const net = getBitcoinAddressNetwork(network);
   const hex = bytesToHex(script);
   // P2PKH: 76 a9 14 <20 bytes> 88 ac (25 bytes)
   if (
@@ -220,7 +261,7 @@ function classifyScriptPubKey(script: Uint8Array): {
     script[24] === 0xac
   ) {
     const hash20 = script.slice(3, 23);
-    const addr = encodeBase58Check(0x00, hash20).address;
+    const addr = encodeBase58Check(net.p2pkhVersion, hash20).address;
     return {
       scriptType: 'P2PKH (Legacy)',
       decodedAddress: addr,
@@ -230,7 +271,7 @@ function classifyScriptPubKey(script: Uint8Array): {
   // P2SH: a9 14 <20 bytes> 87 (23 bytes)
   if (script.length === 23 && script[0] === 0xa9 && script[1] === 0x14 && script[22] === 0x87) {
     const hash20 = script.slice(2, 22);
-    const addr = encodeBase58Check(0x05, hash20).address;
+    const addr = encodeBase58Check(net.p2shVersion, hash20).address;
     return {
       scriptType: 'P2SH (Script Hash)',
       decodedAddress: addr,
@@ -240,7 +281,7 @@ function classifyScriptPubKey(script: Uint8Array): {
   // P2WPKH: 00 14 <20 bytes> (22 bytes)
   if (script.length === 22 && script[0] === 0x00 && script[1] === 0x14) {
     const prog = script.slice(2, 22);
-    const addr = encodeSegwitAddress('bc', 0, prog).address;
+    const addr = encodeSegwitAddress(net.bech32Hrp, 0, prog).address;
     return {
       scriptType: 'P2WPKH (Native SegWit v0)',
       decodedAddress: addr,
@@ -250,7 +291,7 @@ function classifyScriptPubKey(script: Uint8Array): {
   // P2WSH: 00 20 <32 bytes> (34 bytes)
   if (script.length === 34 && script[0] === 0x00 && script[1] === 0x20) {
     const prog = script.slice(2, 34);
-    const addr = encodeSegwitAddress('bc', 0, prog).address;
+    const addr = encodeSegwitAddress(net.bech32Hrp, 0, prog).address;
     return {
       scriptType: 'P2WSH (SegWit Script v0)',
       decodedAddress: addr,
@@ -260,7 +301,7 @@ function classifyScriptPubKey(script: Uint8Array): {
   // P2TR: 51 20 <32 bytes> (34 bytes)
   if (script.length === 34 && script[0] === 0x51 && script[1] === 0x20) {
     const prog = script.slice(2, 34);
-    const addr = encodeSegwitAddress('bc', 1, prog).address;
+    const addr = encodeSegwitAddress(net.bech32Hrp, 1, prog).address;
     return {
       scriptType: 'P2TR (Taproot v1)',
       decodedAddress: addr,
@@ -313,7 +354,10 @@ function describeLocktime(locktime: number): string {
   return `Timestamp Unix >= ${locktime} (${date} UTC)`;
 }
 
-export function parseRawTransaction(hexInput: string): ParsedTransaction {
+export function parseRawTransaction(
+  hexInput: string,
+  network: BitcoinNetworkId = 'mainnet'
+): ParsedTransaction {
   const emptyFail = (error: string): ParsedTransaction => ({
     valid: false,
     error,
@@ -390,7 +434,7 @@ export function parseRawTransaction(hexInput: string): ParsedTransaction {
     }
 
     // 3. Input count (CompactSize)
-    const vinCountInfo = readCompactSize(bytes, cursor);
+    const vinCountInfo = readCanonicalCompactSize(bytes, cursor, 'Jumlah input (vin_count)');
     nonWitnessChunks.push(bytes.slice(cursor, cursor + vinCountInfo.byteLength));
     spans.push({
       id: 'vin-count',
@@ -451,7 +495,7 @@ export function parseRawTransaction(hexInput: string): ParsedTransaction {
       cursor += 4;
 
       // scriptSig length (CompactSize) + scriptSig
-      const scriptSigLenInfo = readCompactSize(bytes, cursor);
+      const scriptSigLenInfo = readCanonicalCompactSize(bytes, cursor, `Panjang scriptSig input #${i}`);
       spans.push({
         id: `in-${i}-scriptsig-len`,
         section: 'vin',
@@ -524,7 +568,7 @@ export function parseRawTransaction(hexInput: string): ParsedTransaction {
     nonWitnessChunks.push(bytes.slice(inputsStartByte, cursor));
 
     // 5. Output count (CompactSize)
-    const voutCountInfo = readCompactSize(bytes, cursor);
+    const voutCountInfo = readCanonicalCompactSize(bytes, cursor, 'Jumlah output (vout_count)');
     nonWitnessChunks.push(bytes.slice(cursor, cursor + voutCountInfo.byteLength));
     spans.push({
       id: 'vout-count',
@@ -564,7 +608,7 @@ export function parseRawTransaction(hexInput: string): ParsedTransaction {
       });
       cursor += 8;
 
-      const spkLenInfo = readCompactSize(bytes, cursor);
+      const spkLenInfo = readCanonicalCompactSize(bytes, cursor, `Panjang scriptPubKey output #${j}`);
       spans.push({
         id: `out-${j}-spk-len`,
         section: 'vout',
@@ -581,7 +625,7 @@ export function parseRawTransaction(hexInput: string): ParsedTransaction {
         throw new Error(`Output #${j} terpotong pada isi scriptPubKey.`);
       }
       const spkBytes = bytes.slice(cursor, cursor + spkLenInfo.value);
-      const classified = classifyScriptPubKey(spkBytes);
+      const classified = classifyScriptPubKey(spkBytes, network);
       spans.push({
         id: `out-${j}-spk`,
         section: 'vout',
@@ -615,7 +659,7 @@ export function parseRawTransaction(hexInput: string): ParsedTransaction {
     if (isSegwit) {
       const witnessStart = cursor;
       for (let i = 0; i < inputs.length; i++) {
-        const stackCountInfo = readCompactSize(bytes, cursor);
+        const stackCountInfo = readCanonicalCompactSize(bytes, cursor, `Jumlah item witness input #${i}`);
         spans.push({
           id: `wit-${i}-count`,
           section: 'witness',
@@ -630,7 +674,7 @@ export function parseRawTransaction(hexInput: string): ParsedTransaction {
         cursor += stackCountInfo.byteLength;
 
         for (let k = 0; k < stackCountInfo.value; k++) {
-          const itemLenInfo = readCompactSize(bytes, cursor);
+          const itemLenInfo = readCanonicalCompactSize(bytes, cursor, `Panjang item witness input #${i} #${k}`);
           cursor += itemLenInfo.byteLength;
           if (cursor + itemLenInfo.value > bytes.length) {
             throw new Error(`Witness Input #${i} item #${k} terpotong.`);
@@ -740,7 +784,7 @@ export function addressToScriptPubKey(address: string): {
 } {
   const addr = address.trim();
   const lower = addr.toLowerCase();
-  if (lower.startsWith('bc1') || lower.startsWith('tb1')) {
+  if (lower.startsWith('bc1') || lower.startsWith('tb1') || lower.startsWith('bcrt1')) {
     const dec = decodeSegwitAddress(addr);
     if (!dec.valid || !dec.programHex || dec.witnessVersion === undefined) {
       return { valid: false, error: dec.error ?? 'Alamat SegWit/Taproot tidak valid.' };
@@ -783,6 +827,144 @@ export function addressToScriptPubKey(address: string): {
     return { valid: true, script: out };
   }
   return { valid: false, error: 'Prefix alamat tidak dikenali.' };
+}
+
+
+/**
+ * Lapisan presentasi di atas parser: menyajikan hasil parsing apa adanya.
+ * Sengaja dipisah dari parseRawTransaction agar jelas bahwa "memparse"
+ * tidak sama dengan "memvalidasi".
+ */
+export function decodeTransaction(
+  hexInput: string,
+  network: BitcoinNetworkId = 'mainnet'
+): ParsedTransaction {
+  return parseRawTransaction(hexInput, network);
+}
+
+export interface TransactionStructureValidation {
+  valid: boolean;
+  errors: string[];
+  totalOutputSatoshis: bigint;
+  maxMoneySatoshis: bigint;
+  /** Selalu false: modul ini tidak menerapkan validasi konsensus penuh. */
+  consensusValidated: false;
+  note: string;
+}
+
+/**
+ * Pemeriksaan STRUKTUR dasar atas hasil parsing (bukan konsensus):
+ * jumlah input/output, nilai output terhadap MAX_MONEY, total output,
+ * dan outpoint input yang terduplikasi dalam satu transaksi.
+ */
+export function validateTransactionStructure(
+  parsed: ParsedTransaction
+): TransactionStructureValidation {
+  const errors: string[] = [];
+  if (!parsed.valid) {
+    errors.push(parsed.error ?? 'Transaksi tidak valid hasil parsing.');
+  }
+  if (parsed.inputs.length === 0) errors.push('Transaksi tidak memiliki input.');
+  if (parsed.outputs.length === 0) errors.push('Transaksi tidak memiliki output.');
+
+  let total = 0n;
+  for (const out of parsed.outputs) {
+    if (out.valueSatoshis < 0n) {
+      errors.push(`Output #${out.index} bernilai negatif.`);
+    }
+    if (out.valueSatoshis > MAX_MONEY_SATOSHIS) {
+      errors.push(
+        `Output #${out.index} (${out.valueSatoshis} sat) melebihi MAX_MONEY (21 juta BTC).`
+      );
+    }
+    total += out.valueSatoshis;
+  }
+  if (total > MAX_MONEY_SATOSHIS) {
+    errors.push(
+      `Total output ${total} sat melebihi MAX_MONEY ${MAX_MONEY_SATOSHIS} sat (21 juta BTC).`
+    );
+  }
+
+  const seen = new Set<string>();
+  for (const inp of parsed.inputs) {
+    if (inp.isCoinbase) continue;
+    const key = `${inp.prevTxidDisplay}:${inp.voutIndex}`;
+    if (seen.has(key)) {
+      errors.push(
+        `Input #${inp.index} menduplikasi outpoint yang sama (${key}) — dua input tidak boleh membelanjakan UTXO yang sama dalam satu transaksi.`
+      );
+    }
+    seen.add(key);
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    totalOutputSatoshis: total,
+    maxMoneySatoshis: MAX_MONEY_SATOSHIS,
+    consensusValidated: false,
+    note: 'Hanya validasi struktur dasar. Kelayakan konsensus penuh (UTXO ada & belum dibelanjakan, tanda tangan sah, aturan blok) tidak diperiksa di modul ini.',
+  };
+}
+
+function compactSizeByteLength(n: number): number {
+  if (n < 0xfd) return 1;
+  if (n <= 0xffff) return 3;
+  if (n <= 0xffffffff) return 5;
+  return 9;
+}
+
+export type DustScriptKind = 'p2pkh' | 'p2sh' | 'p2wpkh' | 'p2wsh' | 'p2tr' | 'other';
+
+/** Klasifikasikan jenis scriptPubKey yang relevan untuk estimasi dust. */
+export function dustScriptKind(scriptPubKeyHex: string): DustScriptKind {
+  const hex = scriptPubKeyHex.trim().toLowerCase();
+  if (hex.startsWith('5120') && hex.length === 68) return 'p2tr';
+  if (hex.startsWith('0014') && hex.length === 44) return 'p2wpkh';
+  if (hex.startsWith('0020') && hex.length === 68) return 'p2wsh';
+  if (hex.startsWith('76a914') && hex.endsWith('88ac')) return 'p2pkh';
+  if (hex.startsWith('a914') && hex.endsWith('87')) return 'p2sh';
+  return 'other';
+}
+
+/**
+ * Estimasi ambang dust ala Bitcoin Core GetDustThreshold — ini kebijakan
+ * MEMPOOL (relay policy), bukan aturan konsensus: transaksi berisi output
+ * dust tetap sah secara konsensus, hanya kurang disukai untuk direlay.
+ *
+ * Rumus edukasi mengikuti Core:
+ *   threshold = (ukuranOutput + ukuranInputBelanja) * 3 * feeRateSatPerVb
+ * dengan ukuranInputBelanja 148 byte (legacy) / 67 (witness v0) / 57 (Taproot),
+ * dan ukuranOutput = 8 (nilai) + CompactSize(scriptPubKey) + scriptPubKey.
+ * Output OP_RETURN bersifat provably unspendable sehingga tidak dinilai dust
+ * (fungsi mengembalikan null).
+ */
+export function estimateDustThresholdSat(
+  scriptPubKeyHex: string,
+  dustRelayFeeSatPerVb = 3
+): bigint | null {
+  const parsed = hexToBytes(scriptPubKeyHex.trim());
+  if (!parsed.bytes || parsed.bytes.length === 0) return null;
+  if (parsed.bytes[0] === 0x6a) return null; // OP_RETURN: bukan dust.
+  if (!Number.isFinite(dustRelayFeeSatPerVb) || dustRelayFeeSatPerVb < 0) return null;
+
+  const spkLength = parsed.bytes.length;
+  const outputSize = 8 + compactSizeByteLength(spkLength) + spkLength;
+  const kind = dustScriptKind(scriptPubKeyHex);
+  const spendSize = kind === 'p2tr' ? 57 : kind === 'p2wpkh' || kind === 'p2wsh' ? 67 : 148;
+  const threshold = (outputSize + spendSize) * 3 * dustRelayFeeSatPerVb;
+  return BigInt(Math.ceil(threshold));
+}
+
+/** True bila nilai output berada di bawah ambang dust (kebijakan mempool). */
+export function isDustOutput(
+  valueSatoshis: bigint,
+  scriptPubKeyHex: string,
+  dustRelayFeeSatPerVb = 3
+): boolean {
+  const threshold = estimateDustThresholdSat(scriptPubKeyHex, dustRelayFeeSatPerVb);
+  if (threshold === null) return false;
+  return valueSatoshis < threshold;
 }
 
 export interface PracticeUtxo {
