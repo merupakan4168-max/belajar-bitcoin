@@ -101,6 +101,7 @@ const CodeComparisonM2 = lazy(() => import('./components/module2/CodeComparisonM
 const QuizSectionM2 = lazy(() => import('./components/module2/QuizSectionM2').then((m) => ({ default: m.QuizSectionM2 })));
 const ConceptSectionM3 = lazy(() => import('./components/module3/ConceptSectionM3').then((m) => ({ default: m.ConceptSectionM3 })));
 const AddressSimulator = lazy(() => import('./components/module3/AddressSimulator').then((m) => ({ default: m.AddressSimulator })));
+const AddressFormatVisualizer = lazy(() => import('./components/module3/AddressFormatVisualizer').then((m) => ({ default: m.AddressFormatVisualizer })));
 const CalculatorSectionM3 = lazy(() => import('./components/module3/CalculatorSectionM3').then((m) => ({ default: m.CalculatorSectionM3 })));
 const CodeComparisonM3 = lazy(() => import('./components/module3/CodeComparisonM3').then((m) => ({ default: m.CodeComparisonM3 })));
 const QuizSectionM3 = lazy(() => import('./components/module3/QuizSectionM3').then((m) => ({ default: m.QuizSectionM3 })));
@@ -689,6 +690,7 @@ export default function App() {
               </StageSection>
               <StageSection stage={4} stageLabel="Eksperimen">
               <AddressSimulator />
+              <AddressFormatVisualizer />
               <CalculatorSectionM3 />
               </StageSection>
               <GlossarySectionM3
