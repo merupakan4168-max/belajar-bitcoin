@@ -56,7 +56,8 @@ export function ConceptSection() {
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                   Ubah satu karakter atau satu <em>bit</em> (unit terkecil bernilai 0 atau 1) saja,
-                  maka sekitar separuh hasil hash langsung berubah acak tanpa pola.
+                  maka secara statistik sekitar separuh bit hasil hash berubah acak tanpa pola.
+                  Jumlah pastinya berbeda-beda pada setiap percobaan, bukan selalu tepat 50%.
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5">
@@ -172,7 +173,9 @@ export function ConceptSection() {
             <div className="mt-4 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs text-slate-600 dark:text-slate-400">
               <strong className="text-slate-900 dark:text-slate-100">Dipakai untuk:</strong> Menghitung{' '}
               <strong>TXID</strong> (ID Transaksi) dan <strong>Hash Blok</strong> pada{' '}
-              <em>Proof-of-Work</em> (pembuktian kerja komputasi saat menambang blok).
+              <em>Proof-of-Work</em> (pembuktian kerja komputasi saat menambang blok). TXID dihitung
+              dari transaksi tanpa data <em>witness</em>, sedangkan WTXID memasukkan witness; pada
+              transaksi legacy tanpa witness, TXID dan WTXID bernilai sama.
             </div>
           </div>
 

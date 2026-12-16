@@ -2,7 +2,7 @@
 // CalculateNextWorkRequired (2016-block retarget), and GetBlockSubsidy (210,000-block halving).
 // References: src/primitives/block.h, src/arith_uint256.cpp, src/pow.cpp, src/validation.cpp
 
-import { bytesToHex, hexToBytes, reverseHexBytes, sha256d } from './hash';
+import { bytesToHex, hexToBytes, reverseHexBytes, sha256dFast } from './hash';
 
 export const POW_TARGET_TIMESPAN = 14 * 24 * 60 * 60; // 1.209.600 detik (2 minggu)
 export const POW_TARGET_SPACING = 10 * 60; // 600 detik (10 menit)
@@ -228,7 +228,7 @@ export function evaluateBlockHeaderPow(
     };
   }
 
-  const hashRes = sha256d(serialized.bytes);
+  const hashRes = sha256dFast(serialized.bytes);
   const blockHashDisplayHex = hashRes.displayHexBigEndian;
   const blockHashBigInt = BigInt(`0x${blockHashDisplayHex}`);
 

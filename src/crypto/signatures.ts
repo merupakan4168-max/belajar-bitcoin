@@ -1,4 +1,4 @@
-import { bytesToHex, hexToBytes, sha256, sha256d, utf8ToBytes } from './hash';
+import { bytesToHex, hexToBytes, sha256, sha256dFast, utf8ToBytes } from './hash';
 import {
   bigIntToHex32,
   ECPoint,
@@ -521,13 +521,13 @@ export function computeTransactionSighash(params: {
     );
     const hashPrevouts = effectiveAnyoneCanPay
       ? zero32
-      : sha256d(prevoutsBuf).secondPass.digestBytes;
+      : sha256dFast(prevoutsBuf).digestBytes;
 
     const seqBuf = concatBytes(...inputs.map((inp) => writeU32LE(inp.sequence)));
     const hashSequence =
       effectiveAnyoneCanPay || baseFlag === 'NONE' || baseFlag === 'SINGLE'
         ? zero32
-        : sha256d(seqBuf).secondPass.digestBytes;
+        : sha256dFast(seqBuf).digestBytes;
 
     const outpoint = concatBytes(
       txidToInternalBytes(currentIn.txidDisplayHex),
@@ -546,13 +546,13 @@ export function computeTransactionSighash(params: {
           return concatBytes(writeU64LE(out.amountSat), writeCompactSize(spk.length), spk);
         })
       );
-      hashOutputs = sha256d(outsBuf).secondPass.digestBytes;
+      hashOutputs = sha256dFast(outsBuf).digestBytes;
     } else if (baseFlag === 'SINGLE' && inputIndex < outputs.length) {
       const targetOut = outputs[inputIndex];
       const spk = hexToBytes(targetOut.scriptPubKeyHex).bytes ?? new Uint8Array(0);
-      hashOutputs = sha256d(
+      hashOutputs = sha256dFast(
         concatBytes(writeU64LE(targetOut.amountSat), writeCompactSize(spk.length), spk)
-      ).secondPass.digestBytes;
+      ).digestBytes;
     } else {
       hashOutputs = zero32;
     }
@@ -574,7 +574,7 @@ export function computeTransactionSighash(params: {
       sigTypeBytes
     );
 
-    const digest = sha256d(preimage).secondPass.digestBytes;
+    const digest = sha256dFast(preimage).digestBytes;
 
     return {
       scheme: 'bip143',

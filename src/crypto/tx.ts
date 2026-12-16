@@ -1,5 +1,5 @@
 import { decodeBase58Check, decodeSegwitAddress, encodeBase58Check, encodeSegwitAddress } from './address';
-import { bytesToHex, hexToBytes, sha256d } from './hash';
+import { bytesToHex, hexToBytes, sha256dFast } from './hash';
 
 export interface CompactSizeReadResult {
   value: number;
@@ -694,11 +694,11 @@ export function parseRawTransaction(hexInput: string): ParsedTransaction {
       pos += chunk.length;
     }
 
-    const txidHash = sha256d(baseTxBytes).secondPass.digestBytes;
+    const txidHash = sha256dFast(baseTxBytes).digestBytes;
     const txid = bytesToHex(reverseBytes(txidHash));
 
     const wtxid = isSegwit
-      ? bytesToHex(reverseBytes(sha256d(bytes).secondPass.digestBytes))
+      ? bytesToHex(reverseBytes(sha256dFast(bytes).digestBytes))
       : txid;
 
     const totalBytes = bytes.length;

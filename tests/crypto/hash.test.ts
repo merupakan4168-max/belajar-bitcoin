@@ -6,6 +6,8 @@ import {
   hexToBytes,
   sha256,
   sha256d,
+  sha256dFast,
+  sha256Fast,
   sha256WithTrace,
   utf8ToBytes,
 } from '../../src/crypto/hash';
@@ -124,5 +126,39 @@ describe('hexToBytes', () => {
 
   it('menolak panjang hex ganjil', () => {
     expect(hexToBytes('abc').error).toBe('Panjang hex harus genap (2 karakter per byte).');
+  });
+});
+
+describe('jalur hash cepat vs trace', () => {
+  const inputs = ['', 'abc', 'bitcoin', 'a'.repeat(1000), GENESIS_HEADER_HEX];
+
+  it('sha256Fast identik dengan sha256 dan jalur trace untuk semua vektor', () => {
+    expect(sha256Fast).toBe(sha256);
+    for (const text of inputs) {
+      const bytes = text === GENESIS_HEADER_HEX ? hexToBytes(text).bytes! : utf8ToBytes(text);
+      const fast = bytesToHex(sha256Fast(bytes));
+      expect(fast).toBe(bytesToHex(sha256(bytes)));
+      expect(fast).toBe(sha256WithTrace(bytes).digestHex);
+      expect(fast).toBe(nodeDigest('sha256', bytes));
+    }
+  });
+
+  it('sha256dFast identik dengan sha256d untuk digest, rawHex, dan tampilan big-endian', () => {
+    for (const text of inputs) {
+      const bytes = text === GENESIS_HEADER_HEX ? hexToBytes(text).bytes! : utf8ToBytes(text);
+      const traced = sha256d(bytes);
+      const fast = sha256dFast(bytes);
+      expect(bytesToHex(fast.digestBytes)).toBe(bytesToHex(traced.secondPass.digestBytes));
+      expect(fast.rawHex).toBe(traced.rawHex);
+      expect(fast.displayHexBigEndian).toBe(traced.displayHexBigEndian);
+      expect(nodeDigest('sha256', nodeDigest('sha256', bytes) === '' ? bytes : traced.firstPass.digestBytes)).toBe(fast.rawHex);
+    }
+  });
+
+  it('hash160 memakai jalur cepat dan tetap cocok dengan Node crypto', () => {
+    for (const text of inputs.slice(1)) {
+      const bytes = utf8ToBytes(text);
+      expect(hash160(bytes).ripemd160Hex).toBe(nodeDigest('ripemd160', sha256Fast(bytes)));
+    }
   });
 });

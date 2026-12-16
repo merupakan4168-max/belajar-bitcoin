@@ -101,50 +101,63 @@ export function formatWordHex(word: number): string {
   return (word >>> 0).toString(16).padStart(8, '0');
 }
 
-export function sha256WithTrace(inputBytes: Uint8Array): Sha256TraceResult {
+interface Sha256CoreResult {
+  digestBytes: Uint8Array;
+  paddedBytes?: PaddedByteInfo[];
+  blocks?: Sha256BlockTrace[];
+}
+
+// Satu implementasi kompresi inti yang dipakai dua jalur:
+// - jalur cepat: tidak membangun array trace sama sekali
+// - jalur trace: membangun paddedBytes, blok, dan detail 64 putaran untuk visualisasi
+function padSha256Message(
+  inputBytes: Uint8Array,
+  withTrace: boolean,
+): { paddedRaw: Uint8Array; paddedBytes?: PaddedByteInfo[] } {
   const msgLen = inputBytes.length;
   const bitLen = BigInt(msgLen) * 8n;
-
-  // Compute total padded length: multiple of 64 bytes with at least 9 extra bytes (0x80 + 8-byte length)
   const rem = (msgLen + 9) % 64;
   const zeroCount = rem === 0 ? 0 : 64 - rem;
   const totalLen = msgLen + 1 + zeroCount + 8;
 
   const paddedRaw = new Uint8Array(totalLen);
-  const paddedBytes: PaddedByteInfo[] = [];
-
-  for (let i = 0; i < msgLen; i++) {
-    paddedRaw[i] = inputBytes[i];
-    paddedBytes.push({ value: inputBytes[i], role: 'data', index: i });
-  }
-
+  paddedRaw.set(inputBytes, 0);
   paddedRaw[msgLen] = 0x80;
-  paddedBytes.push({ value: 0x80, role: 'delimiter', index: msgLen });
 
-  for (let i = 0; i < zeroCount; i++) {
-    const idx = msgLen + 1 + i;
-    paddedRaw[idx] = 0x00;
-    paddedBytes.push({ value: 0x00, role: 'zero', index: idx });
-  }
-
-  // 64-bit big-endian bit length
   const lenView = new DataView(paddedRaw.buffer, paddedRaw.byteOffset + totalLen - 8, 8);
   lenView.setBigUint64(0, bitLen, false);
+
+  if (!withTrace) return { paddedRaw };
+
+  const paddedBytes: PaddedByteInfo[] = [];
+  for (let i = 0; i < msgLen; i++) {
+    paddedBytes.push({ value: paddedRaw[i], role: 'data', index: i });
+  }
+  paddedBytes.push({ value: 0x80, role: 'delimiter', index: msgLen });
+  for (let i = 0; i < zeroCount; i++) {
+    const idx = msgLen + 1 + i;
+    paddedBytes.push({ value: 0, role: 'zero', index: idx });
+  }
   for (let i = totalLen - 8; i < totalLen; i++) {
     paddedBytes.push({ value: paddedRaw[i], role: 'length', index: i });
   }
+  return { paddedRaw, paddedBytes };
+}
 
-  const h = new Uint32Array(SHA256_IV);
-  const blocks: Sha256BlockTrace[] = [];
-  const blockCount = totalLen / 64;
+function compressSha256Blocks(
+  paddedRaw: Uint8Array,
+  withTrace: boolean,
+): { state: Uint32Array; blocks?: Sha256BlockTrace[] } {
+  const state = new Uint32Array(SHA256_IV);
+  const blockCount = paddedRaw.length / 64;
+  const blocks = withTrace ? ([] as Sha256BlockTrace[]) : undefined;
+  const paddedView = new DataView(paddedRaw.buffer, paddedRaw.byteOffset, paddedRaw.length);
+  const w = new Uint32Array(64);
 
   for (let blockIdx = 0; blockIdx < blockCount; blockIdx++) {
-    const blockBytes = paddedRaw.slice(blockIdx * 64, (blockIdx + 1) * 64);
-    const blockView = new DataView(blockBytes.buffer);
-    const w = new Uint32Array(64);
-
+    const offset = blockIdx * 64;
     for (let t = 0; t < 16; t++) {
-      w[t] = blockView.getUint32(t * 4, false);
+      w[t] = paddedView.getUint32(offset + t * 4, false);
     }
     for (let t = 16; t < 64; t++) {
       const s0 = (rotr32(w[t - 15], 7) ^ rotr32(w[t - 15], 18) ^ (w[t - 15] >>> 3)) >>> 0;
@@ -153,11 +166,11 @@ export function sha256WithTrace(inputBytes: Uint8Array): Sha256TraceResult {
     }
 
     const initialState: [number, number, number, number, number, number, number, number] = [
-      h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7],
+      state[0], state[1], state[2], state[3], state[4], state[5], state[6], state[7],
     ];
 
     let [a, b, c, d, e, f, g, hh] = initialState;
-    const rounds: Sha256RoundTrace[] = [];
+    const rounds = withTrace ? ([] as Sha256RoundTrace[]) : undefined;
 
     for (let t = 0; t < 64; t++) {
       const S1 = (rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25)) >>> 0;
@@ -176,52 +189,73 @@ export function sha256WithTrace(inputBytes: Uint8Array): Sha256TraceResult {
       b = a;
       a = (t1 + t2) >>> 0;
 
-      rounds.push({
-        round: t,
-        w: w[t],
-        k: SHA256_K[t],
-        t1,
-        t2,
-        registers: [a, b, c, d, e, f, g, hh],
-      });
+      if (rounds) {
+        rounds.push({
+          round: t,
+          w: w[t],
+          k: SHA256_K[t],
+          t1,
+          t2,
+          registers: [a, b, c, d, e, f, g, hh],
+        });
+      }
     }
 
-    h[0] = (h[0] + a) >>> 0;
-    h[1] = (h[1] + b) >>> 0;
-    h[2] = (h[2] + c) >>> 0;
-    h[3] = (h[3] + d) >>> 0;
-    h[4] = (h[4] + e) >>> 0;
-    h[5] = (h[5] + f) >>> 0;
-    h[6] = (h[6] + g) >>> 0;
-    h[7] = (h[7] + hh) >>> 0;
+    state[0] = (state[0] + a) >>> 0;
+    state[1] = (state[1] + b) >>> 0;
+    state[2] = (state[2] + c) >>> 0;
+    state[3] = (state[3] + d) >>> 0;
+    state[4] = (state[4] + e) >>> 0;
+    state[5] = (state[5] + f) >>> 0;
+    state[6] = (state[6] + g) >>> 0;
+    state[7] = (state[7] + hh) >>> 0;
 
-    blocks.push({
-      blockIndex: blockIdx,
-      bytes: blockBytes,
-      initialState,
-      rounds,
-      finalState: [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7]],
-    });
+    if (blocks) {
+      blocks.push({
+        blockIndex: blockIdx,
+        bytes: paddedRaw.slice(offset, offset + 64),
+        initialState,
+        rounds: rounds!,
+        finalState: [
+          state[0], state[1], state[2], state[3], state[4], state[5], state[6], state[7],
+        ],
+      });
+    }
   }
+
+  return { state, blocks };
+}
+
+function sha256Core(inputBytes: Uint8Array, withTrace: boolean): Sha256CoreResult {
+  const { paddedRaw, paddedBytes } = padSha256Message(inputBytes, withTrace);
+  const { state, blocks } = compressSha256Blocks(paddedRaw, withTrace);
 
   const digestBytes = new Uint8Array(32);
   const outView = new DataView(digestBytes.buffer);
   for (let i = 0; i < 8; i++) {
-    outView.setUint32(i * 4, h[i], false);
+    outView.setUint32(i * 4, state[i], false);
   }
 
+  return { digestBytes, paddedBytes, blocks };
+}
+
+export function sha256WithTrace(inputBytes: Uint8Array): Sha256TraceResult {
+  const core = sha256Core(inputBytes, true);
   return {
     inputBytes,
-    paddedBytes,
-    blocks,
-    digestBytes,
-    digestHex: bytesToHex(digestBytes),
+    paddedBytes: core.paddedBytes!,
+    blocks: core.blocks!,
+    digestBytes: core.digestBytes,
+    digestHex: bytesToHex(core.digestBytes),
   };
 }
 
 export function sha256(inputBytes: Uint8Array): Uint8Array {
-  return sha256WithTrace(inputBytes).digestBytes;
+  return sha256Core(inputBytes, false).digestBytes;
 }
+
+// Nama eksplisit untuk jalur tanpa trace; `sha256` tetap tersedia sebagai alias.
+export const sha256Fast = sha256;
 
 export interface Sha256dResult {
   firstPass: Sha256TraceResult;
@@ -238,6 +272,24 @@ export function sha256d(inputBytes: Uint8Array): Sha256dResult {
     secondPass,
     rawHex: secondPass.digestHex,
     displayHexBigEndian: reverseHexBytes(secondPass.digestHex),
+  };
+}
+
+export interface Sha256dFastResult {
+  digestBytes: Uint8Array;
+  rawHex: string;
+  displayHexBigEndian: string;
+}
+
+// Jalur SHA-256d tanpa trace untuk perhitungan internal (txid, checksum, Merkle, PoW).
+export function sha256dFast(inputBytes: Uint8Array): Sha256dFastResult {
+  const first = sha256Core(inputBytes, false).digestBytes;
+  const digestBytes = sha256Core(first, false).digestBytes;
+  const rawHex = bytesToHex(digestBytes);
+  return {
+    digestBytes,
+    rawHex,
+    displayHexBigEndian: reverseHexBytes(rawHex),
   };
 }
 

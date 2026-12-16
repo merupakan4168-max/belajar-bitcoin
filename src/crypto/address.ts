@@ -1,4 +1,4 @@
-import { bytesToHex, hash160, hexToBytes, sha256, sha256d, utf8ToBytes } from './hash';
+import { bytesToHex, hash160, hexToBytes, sha256, sha256dFast, utf8ToBytes } from './hash';
 import {
   bigIntToHex32,
   ECPoint,
@@ -48,7 +48,7 @@ export function encodeBase58Check(versionByte: number, payload: Uint8Array): Bas
   versioned[0] = versionByte & 0xff;
   versioned.set(payload, 1);
 
-  const hash = sha256d(versioned).secondPass.digestBytes;
+  const hash = sha256dFast(versioned).digestBytes;
   const checksum = hash.slice(0, 4);
 
   const full = new Uint8Array(versioned.length + 4);
@@ -109,7 +109,7 @@ export function decodeBase58Check(address: string): {
 
   const body = full.slice(0, full.length - 4);
   const checksum = full.slice(full.length - 4);
-  const expected = sha256d(body).secondPass.digestBytes.slice(0, 4);
+  const expected = sha256dFast(body).digestBytes.slice(0, 4);
 
   for (let i = 0; i < 4; i++) {
     if (checksum[i] !== expected[i]) {

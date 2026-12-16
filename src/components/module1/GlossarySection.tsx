@@ -39,14 +39,14 @@ export const MODULE1_GLOSSARY: GlossaryTerm[] = [
   {
     id: 'avalanche',
     term: 'Efek Avalanche (Efek Longsor) & Tamper-Evident',
-    shortMeaning: 'Mengubah 1 bit saja di masukan merombak separuh lebih bit keluaran secara acak.',
+    shortMeaning: 'Secara statistik, mengubah 1 bit masukan merombak sekitar separuh bit keluaran; jumlah pastinya berbeda tiap percobaan.',
     plainExplanation:
       'Penjelasan lanjutan: Di dalam 64 putaran kompresi SHA-256, tiap bit masukan dicampur melalui operasi bitwise (pergeseran dan penggabungan bit logika AND, XOR, ROTR). Akibatnya perubahan sekecil 1 bit (dari 0 ke 1) menyebar ke seluruh 256 bit keluaran sehingga sifat datanya tamper-evident (langsung ketahuan jika dimanipulasi).',
     bitcoinRole:
       'Menjadikan penambangan Bitcoin murni berbasis probabilitas (tidak bisa dicari polanya) serta mencegah pengubahan nilai transaksi di jaringan.',
     specReference: 'src/crypto/sha256.cpp (Transform · 64 Putaran)',
     example:
-      'Mengubah satu karakter di simulator Input A vs Input B langsung menggeser ~128 dari 256 bit hasil SHA-256.',
+      'Simulator Input A vs Input B adalah satu percobaan: rasio bit yang berubah bisa di atas atau di bawah ~50%, dengan rata-rata mendekati separuh dari 256 bit.',
   },
   {
     id: 'bit-byte',
@@ -91,7 +91,7 @@ export const MODULE1_GLOSSARY: GlossaryTerm[] = [
     plainExplanation:
       'Penjelasan lanjutan: Karena SHA-256 tunggal memiliki celah teoretis bernama length-extension attack (pihak luar bisa menyambung pesan tambahan tanpa tahu pesan awal hanya bermodal digest akhirnya), Bitcoin Core menjalankan SHA-256 putaran kedua terhadap 32 byte hasil putaran pertama.',
     bitcoinRole:
-      'Wajib digunakan pada perhitungan TXID, hash header blok Proof-of-Work, Merkle Tree, dan checksum alamat Base58Check.',
+      'Wajib digunakan pada perhitungan TXID, hash header blok Proof-of-Work, Merkle Tree, dan checksum alamat Base58Check. TXID tidak memasukkan witness, sedangkan WTXID memasukkan witness (BIP 141).',
     specReference: 'src/hash.h (CHash256 & Hash())',
     example:
       'Header Blok Genesis #0 (80 byte) setelah melewati SHA-256d menghasilkan hash berawalan 10 angka nol: 000000000019d668...',

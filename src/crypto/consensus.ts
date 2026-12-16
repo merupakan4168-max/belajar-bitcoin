@@ -3,7 +3,7 @@
 // and GetBlockProof / nChainWork fork selection.
 // References: src/validation.cpp, src/consensus/merkle.cpp, src/chain.cpp, src/pow.cpp
 
-import { bytesToHex, hexToBytes, reverseHexBytes, sha256d } from './hash';
+import { bytesToHex, hexToBytes, reverseHexBytes, sha256dFast } from './hash';
 import { compactBitsToTarget, getBlockSubsidy } from './pow';
 
 export const MAX_BLOCK_WEIGHT = 4_000_000;
@@ -56,8 +56,8 @@ export function computeBlockMerkleRoot(txidsDisplayHex: string[]): MerkleRootRes
       const combined = new Uint8Array(64);
       combined.set(left, 0);
       combined.set(right, 32);
-      const hashed = sha256d(combined);
-      nextLevel.push(hashed.secondPass.digestBytes);
+      const hashed = sha256dFast(combined);
+      nextLevel.push(hashed.digestBytes);
     }
 
     currentLevel = nextLevel;
@@ -140,7 +140,7 @@ export function validateBlockConsensus(input: SimulatedBlockValidationInput): Bl
   const txids = Array.from({ length: Math.max(1, input.txCount) }, (_, idx) => {
     const seed = idx === 1 && input.duplicateTxidInBlock ? 0 : idx + 1;
     const raw = new TextEncoder().encode(`btc-block-${input.height}-tx-${seed}`);
-    return sha256d(raw).displayHexBigEndian;
+    return sha256dFast(raw).displayHexBigEndian;
   });
 
   const merkle = computeBlockMerkleRoot(txids);

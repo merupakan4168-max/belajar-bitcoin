@@ -177,7 +177,7 @@ export function HashSimulator() {
             {
               id: 'm1-sha256',
               title: 'Langkah 2 · Menjalankan 64 Putaran SHA-256',
-              spokenText: `Blok data lalu diputar dan diaduk sebanyak 64 putaran menggunakan konstanta prima dan operasi pergeseran bit. Hasilnya adalah sidik jari 32 byte yang diawali ${sha256dResult.firstPass.digestHex.slice(0, 8)}, dan bila diubah satu huruf saja, sekitar ${Math.round(avalanche.percentage)} persen bit keluarannya langsung berubah total.`,
+              spokenText: `Blok data lalu diputar dan diaduk sebanyak 64 putaran menggunakan konstanta prima dan operasi pergeseran bit. Hasilnya adalah sidik jari 32 byte yang diawali ${sha256dResult.firstPass.digestHex.slice(0, 8)}, dan bila diubah satu huruf saja, percobaan ini menunjukkan ${Math.round(avalanche.percentage)} persen bit yang berubah. Angkanya adalah sifat statistik, bukan angka tetap 50 persen pada setiap percobaan.`,
             },
             {
               id: 'm1-double-hash160',
@@ -533,7 +533,7 @@ export function HashSimulator() {
                   </span>
                   <span className="font-mono text-sm font-bold text-amber-900 dark:text-amber-200 tabular-nums">
                     {avalanche.changedBits} dari {avalanche.totalBits} bit berubah (
-                    {avalanche.percentage.toFixed(1)}%)
+                    {avalanche.percentage.toFixed(1)}%) · satu percobaan, rata-rata ≈50%
                   </span>
                 </div>
               </div>

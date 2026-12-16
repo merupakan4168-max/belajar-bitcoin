@@ -3,7 +3,7 @@
 // Compact Block Relay (BIP 152 short TXID bandwidth savings), and BIP 324 v2 Transport.
 // References: src/net.cpp, src/net_processing.cpp, src/addrman.cpp, src/blockencodings.cpp, BIP 152, BIP 155, BIP 324
 
-import { bytesToHex, reverseHexBytes, sha256, sha256d, utf8ToBytes } from './hash';
+import { bytesToHex, reverseHexBytes, sha256, sha256dFast, utf8ToBytes } from './hash';
 
 export const MAINNET_MAGIC_HEX = 'f9beb4d9';
 export const TESTNET3_MAGIC_HEX = '0b110907';
@@ -54,8 +54,8 @@ export function buildP2PV1MessageFrame(
   new DataView(lengthBytes.buffer).setUint32(0, payloadBytes.length, true);
 
   // Checksum = first 4 bytes of SHA256(SHA256(payload))
-  const hashRes = sha256d(payloadBytes);
-  const checksumBytes = hashRes.secondPass.digestBytes.slice(0, 4);
+  const hashRes = sha256dFast(payloadBytes);
+  const checksumBytes = hashRes.digestBytes.slice(0, 4);
 
   const magicHex = NETWORK_MAGICS[network].magicHex;
   const commandHex12 = bytesToHex(cmdBytes);
@@ -159,7 +159,7 @@ export function calculateCompactBlockSavings(
   const bandwidthSavedPercent =
     legacyFullBlockBytes > 0 ? (bandwidthSavedBytes / legacyFullBlockBytes) * 100 : 0;
 
-  const sampleTxHash = sha256d(utf8ToBytes(`bip152-sample-${safeTx}-${safeHit}`)).displayHexBigEndian;
+  const sampleTxHash = sha256dFast(utf8ToBytes(`bip152-sample-${safeTx}-${safeHit}`)).displayHexBigEndian;
   const shortIdExampleHex6 = reverseHexBytes(sampleTxHash).slice(0, 12); // 6 bytes SipHash-2-4 representation
 
   return {

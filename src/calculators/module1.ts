@@ -1,4 +1,4 @@
-import { bytesToHex, hash160, hexToBytes, reverseHexBytes, sha256d, sha256WithTrace, utf8ToBytes } from '../crypto/hash';
+import { bytesToHex, hash160, hexToBytes, reverseHexBytes, sha256dFast, sha256WithTrace, utf8ToBytes } from '../crypto/hash';
 import type { CalcResult, CalculatorDefinition } from './types';
 
 function normalizeHex(raw: string): string {
@@ -109,7 +109,7 @@ export const MODULE1_CALCULATOR: CalculatorDefinition = {
     }
 
     const trace = sha256WithTrace(inputBytes);
-    const double = sha256d(inputBytes);
+    const double = sha256dFast(inputBytes);
     const h160 = hash160(inputBytes);
 
     const byteLength = inputBytes.length;

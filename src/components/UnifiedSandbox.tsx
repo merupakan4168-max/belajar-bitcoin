@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { deriveAllBitcoinAddresses } from '../crypto/address';
 import { validateBlockConsensus, computeBlockMerkleRoot } from '../crypto/consensus';
-import { bytesToHex, sha256d, utf8ToBytes } from '../crypto/hash';
+import { bytesToHex, sha256dFast, utf8ToBytes } from '../crypto/hash';
 import { buildMultiHopHtlcRoute } from '../crypto/lightning';
 import { assembleMempoolBlock, type MempoolTxItem } from '../crypto/mempool';
 import { buildP2PV1MessageFrame, calculateCompactBlockSavings } from '../crypto/p2p';
@@ -148,9 +148,9 @@ export function UnifiedSandbox({ onOpenModule }: UnifiedSandboxProps) {
       includeSampleWitness: true,
     });
 
-    const msgDigest = sha256d(
+    const msgDigest = sha256dFast(
       utf8ToBytes(built.parsed?.rawHex || `${ownerAddress}:${sendSat}:${feeRateSatVb}`)
-    ).secondPass.digestBytes;
+    ).digestBytes;
 
     const ecdsaSig = signAndVerifyEcdsa(effectivePrivKey, msgDigest, 0x01);
     const schnorrSig = signAndVerifySchnorrBip340(effectivePrivKey, msgDigest);
@@ -192,7 +192,7 @@ export function UnifiedSandbox({ onOpenModule }: UnifiedSandboxProps) {
     const includedTxids = mempoolStage.selected.map((tx) =>
       tx.id === 'tx_user'
         ? userTxid
-        : sha256d(utf8ToBytes(tx.id)).secondPass.digestHex
+        : sha256dFast(utf8ToBytes(tx.id)).rawHex
     );
     const allTxids = [coinbaseTxid, ...includedTxids];
     const merkle = computeBlockMerkleRoot(allTxids);

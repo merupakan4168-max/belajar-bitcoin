@@ -4,7 +4,7 @@ import {
   hexToBytes,
   ripemd160,
   sha256,
-  sha256d,
+  sha256dFast,
   utf8ToBytes,
 } from './hash';
 import { secp256k1DecompressY } from './secp256k1';
@@ -862,7 +862,7 @@ export function executeBitcoinScript(
         digest = hash160(top.bytes).ripemd160Bytes;
         label = 'HASH160 (20 B)';
       } else {
-        digest = sha256d(top.bytes).secondPass.digestBytes;
+        digest = sha256dFast(top.bytes).digestBytes;
         label = 'HASH256 / SHA-256d (32 B)';
       }
       const outEntry = makeStackEntry(digest, label);
