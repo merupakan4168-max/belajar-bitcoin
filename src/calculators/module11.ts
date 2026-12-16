@@ -211,10 +211,12 @@ export const MODULE11_CALCULATOR: CalculatorDefinition = {
       details: [
         `Blok utuh = ${fmt(savings.legacyFullBlockBytes)} B · Compact Block total = ${fmt(savings.totalCompactBytes)} B.`,
         `Penghematan bersih = ${fmt(savings.bandwidthSavedBytes)} B (${savings.bandwidthSavedPercent.toFixed(2)}%).`,
-        `Contoh Short TXID 6-byte SipHash: 0x${savings.shortIdExampleHex6}.`,
+        `Contoh Short ID 6-byte BIP 152 (SipHash-2-4 nyata atas TXID coinbase Genesis, nonce 0): 0x${savings.shortIdExampleHex6} (SipHash penuh 0x${savings.shortIdSipHashHex16}).`,
+        `Asumsi model: header 80 B + nonce 8 B + CompactSize panjang short ID (3 B untuk >=253 short ID) + 6 B per short ID + prefilled coinbase diasumsikan 210 B (bukan konstanta protokol). Transaksi hilang diasumsikan ${fmt(savings.missingTxCount)} dari hit-rate yang dimasukkan.`,
+        `Perkiraan false-match acak: ≈ ${savings.estimatedRandomFalseMatches.toExponential(2)} kejadian per blok (asumsi: kandidat mempool = txCount, dibanding 2^48); indikasi tabrakan cukup untuk meminta ulang via getblocktxn.`,
         `Slot outbound otomatis (${MAX_OUTBOUND_FULL_RELAY} full-relay + ${MAX_BLOCK_RELAY_ONLY} block-relay-only) lebih dipercaya node daripada koneksi inbound pasif.`,
       ],
-      note: 'Berkat BIP 152, blok 1,5 MB yang berisi ~3.000 transaksi biasanya cukup dikirim dalam ~18 KB pesan cmpctblock, memangkas latensi penyebaran blok global dari hitungan detik ke puluhan milidetik dan menekan risiko orphan block.',
+      note: `Penghematan dihitung dari komponen aktual untuk input Anda: blok utuh ${fmt(savings.legacyFullBlockBytes)} byte vs compact ${fmt(savings.totalCompactBytes)} byte (${savings.bandwidthSavedPercent.toFixed(1)}% hemat). Angka ini berubah mengikuti txCount, ukuran rata-rata, dan hit-rate mempool — bukan persentase tetap.`,
     };
   },
 };

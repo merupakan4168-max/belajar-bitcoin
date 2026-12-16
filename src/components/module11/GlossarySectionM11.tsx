@@ -32,7 +32,7 @@ export const MODULE11_GLOSSARY: GlossaryTermM11[] = [
       'Penjelasan lanjutan: Alamat yang baru didengar masuk ke tabel New, lalu dipromosikan ke tabel Tried setelah node berhasil terhubung dan memvalidasi handshake. Pengelompokan berbasis subnet /16 membatasi jumlah IP dari satu ISP/datacenter.',
     bitcoinRole:
       'Menjaga keragaman jaringan peer dan mencegah penyerang menguasai seluruh buku alamat node.',
-    specReference: 'src/addrman.cpp (CAddrMan)',
+    specReference: 'src/addrman.cpp (CAddrMan) — model sederhana di simulator',
     example:
       '10.000 IP dari satu penyedia cloud di blok 185.22.x.x dipetakan terbatas ke bucket tertentu sehingga tidak menyingkirkan peer dari negara lain.',
   },
@@ -101,9 +101,9 @@ export const MODULE11_GLOSSARY: GlossaryTermM11[] = [
     term: 'Compact Blocks (BIP 152)',
     shortMeaning: 'Protokol pengiriman blok ringkas berbasis short TXID 6-byte untuk memotong bandwidth dan latensi propagasi.',
     plainExplanation:
-      'Penjelasan lanjutan: Karena mayoritas transaksi blok sudah berada di mempool penerima, pesan cmpctblock hanya berisi header 80-byte, nonce SipHash, transaksi coinbase, dan ID pendek 6 byte per transaksi. Item yang kurang diminta lewat getblocktxn.',
+      'Penjelasan lanjutan: Karena mayoritas transaksi blok sudah berada di mempool penerima, pesan cmpctblock hanya berisi header 80-byte, nonce, transaksi prefilled (biasanya coinbase), dan Short ID 6 byte per transaksi lain. Short ID = 48 bit terbawah SipHash-2-4 dengan kunci SHA-256(header‖nonce) atas TXID (v1) atau WTXID (v2). Item yang kurang diminta lewat getblocktxn.',
     bitcoinRole:
-      'Menurunkan pemakaian bandwidth blok hingga ~98% dan mempercepat sinkronisasi penambang demi menekan orphan block.',
+      'Besar penghematan bandwidth bergantung pada hit-rate mempool penerima dan ukuran blok; ia dihitung dari komponen aktual (header, nonce, short ID, prefilled, transaksi yang hilang), bukan persentase tetap.',
     specReference: 'BIP 152 · src/blockencodings.cpp',
     example:
       'Blok berisi 3.000 transaksi (~1,26 MB) menyusut menjadi ~18 KB pesan cmpctblock saat cache mempool 100% cocok.',
@@ -123,7 +123,7 @@ export const MODULE11_GLOSSARY: GlossaryTermM11[] = [
   {
     id: 'bip324-v2-transport',
     term: 'Transport v2 Terenkripsi (BIP 324)',
-    shortMeaning: 'Protokol enkripsi oportunistik P2P Bitcoin memakai ElligatorSwift dan ChaCha20-Poly1305.',
+    shortMeaning: 'Konsep protokol enkripsi oportunistik P2P Bitcoin (ElligatorSwift + ChaCha20-Poly1305); di simulator ini hanya diagram, bukan enkripsi nyata.',
     plainExplanation:
       'Penjelasan lanjutan: Dirilis mulai Bitcoin Core v26, BIP 324 mengenkripsi seluruh lalu lintas P2P tanpa sertifikat PKI pusat, menyamarkan kunci publik handshake agar tampak seperti derau acak, dan menyertakan tag otentikasi Poly1305 anti-tamper.',
     bitcoinRole:

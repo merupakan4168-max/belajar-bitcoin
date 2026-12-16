@@ -91,10 +91,10 @@ export function ConceptSectionM11() {
         <div>
           <div className="flex items-center gap-2 text-xs font-medium text-sky-800 dark:text-sky-300">
             <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>02. Protokol Pesan, Compact Blocks (BIP 152), &amp; Transport Terenkripsi (BIP 324)</span>
+            <span>02. Protokol Pesan, Compact Blocks (BIP 152), &amp; Transport v2 (BIP 324)</span>
           </div>
           <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
-            Dari Handshake version/verack hingga Penghematan Bandwidth 98% lewat Compact Blocks
+            Dari Handshake version/verack hingga Compact Blocks (BIP 152)
           </h2>
         </div>
 
@@ -135,14 +135,18 @@ export function ConceptSectionM11() {
               setiap node, mengirim ulang seluruh 1,5 MB data transaksi adalah pemborosan besar.
               Lewat <TermTip moduleId={11} termId="compact-blocks"><strong className="text-slate-900 dark:text-slate-100">BIP 152</strong></TermTip> (pesan{' '}
               <code className="font-mono">cmpctblock</code>), node cukup mengirim header 80-byte +
-              daftar <em>short TXID</em> 6-byte (~18 KB total), lalu meminta transaksi yang kurang
-              saja via <code className="font-mono">getblocktxn</code>.
+              daftar <em>short ID</em> 6-byte, lalu meminta transaksi yang kurang saja via{' '}
+              <code className="font-mono">getblocktxn</code>. Short ID dihitung dengan SipHash-2-4:
+              kunci k0/k1 berasal dari SHA-256(header 80 byte ‖ nonce), inputnya TXID (versi 1)
+              atau WTXID (versi 2), lalu hasilnya dipotong menjadi 48 bit terbawah.
             </p>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               Sementara itu, <strong className="text-slate-900 dark:text-slate-100">BIP 324 (v2 P2P Transport)</strong>{' '}
               sejak Bitcoin Core v26 mengenkripsi seluruh lalu lintas P2P memakai pertukaran kunci{' '}
               <em>ElligatorSwift</em> + cipher <code className="font-mono">ChaCha20-Poly1305</code>{' '}
-              agar penyedia internet tidak mudah menyadap atau menyensor paket Bitcoin.
+              agar penyedia internet tidak mudah menyadap atau menyensor paket Bitcoin. Di
+              simulator ini BIP 324 hanya ditampilkan sebagai konsep/diagram — tidak ada enkripsi
+              nyata yang dijalankan dan byte-nya tidak boleh dianggap identik dengan wire v2 asli.
             </p>
           </div>
         </div>

@@ -12,6 +12,9 @@ import {
   buildP2PV1MessageFrame,
   calculateCompactBlockSavings,
   computeAddrManBucket,
+  computeBip152ShortId,
+  GENESIS_COINBASE_TXID_DISPLAY_HEX,
+  GENESIS_HEADER_HEX,
   MAX_BLOCK_RELAY_ONLY,
   MAX_INBOUND_CONNECTIONS,
   MAX_OUTBOUND_FULL_RELAY,
@@ -38,15 +41,15 @@ const AUDIO_STEPS: AudioGuideStep[] = [
   },
   {
     id: 'm11-step-3',
-    title: 'Compact Block memangkas ukuran pengiriman blok hingga 98 persen',
+    title: 'Compact Block mengirim short ID SipHash 6 byte, bukan seluruh transaksi',
     spokenText:
       'Alih-alih mengirim ulang ribuan transaksi yang sudah ada di mempool penerima, BIP 152 cukup mengirim header blok ditambah daftar short TXID enam byte per transaksi.',
   },
   {
     id: 'm11-step-4',
-    title: 'Transport v2 BIP 324 mengenkripsi lalu lintas peer tanpa mengorbankan kompatibilitas',
+    title: 'Transport v2 BIP 324 adalah konsep di simulator ini, bukan enkripsi nyata',
     spokenText:
-      'Sejak Bitcoin Core versi dua puluh enam, node bernegosiasi kunci ElligatorSwift secara acak sehingga lalu lintas P2P tampak seperti derau acak dan terlindungi dari penyadapan pasif.',
+      'Sebagai konsep, BIP 324 menjelaskan handshake ElligatorSwift dan enkripsi ChaCha20-Poly1305 pada transport v2. Simulator ini hanya menggambarkannya sebagai diagram dan tidak menjalankannya.',
   },
 ];
 
@@ -100,6 +103,9 @@ export function P2pNetworkSimulator() {
   const [txCount, setTxCount] = useState<number>(3000);
   const [avgTxBytes, setAvgTxBytes] = useState<number>(420);
   const [mempoolHit, setMempoolHit] = useState<number>(98);
+  const [compactVersion, setCompactVersion] = useState<'v1' | 'v2'>('v1');
+  const [shortIdNonceHex, setShortIdNonceHex] = useState<string>('0000000000000000');
+  const [shortIdInputHex, setShortIdInputHex] = useState<string>(GENESIS_COINBASE_TXID_DISPLAY_HEX);
 
   const frame = useMemo(
     () => buildP2PV1MessageFrame(network, command, payloadText),
@@ -116,6 +122,26 @@ export function P2pNetworkSimulator() {
     [txCount, avgTxBytes, mempoolHit]
   );
 
+  const shortIdDemo = useMemo(() => {
+    const clean = shortIdNonceHex.trim().replace(/^0x/i, '').toLowerCase();
+    if (!/^[0-9a-f]{16}$/.test(clean)) {
+      return computeBip152ShortId({
+        headerHex: GENESIS_HEADER_HEX,
+        nonce: -1n,
+        txidDisplayHex: shortIdInputHex,
+      });
+    }
+    let nonce = 0n;
+    for (let i = 15; i >= 0; i -= 2) {
+      nonce = (nonce << 8n) | BigInt(`0x${clean.slice(i - 1, i + 1)}`);
+    }
+    return computeBip152ShortId({
+      headerHex: GENESIS_HEADER_HEX,
+      nonce,
+      txidDisplayHex: shortIdInputHex,
+    });
+  }, [shortIdNonceHex, shortIdInputHex]);
+
   return (
     <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
@@ -128,10 +154,12 @@ export function P2pNetworkSimulator() {
         <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300">
           Checksum 4-byte pada paket P2P dihitung langsung dengan{' '}
           <code className="font-mono text-amber-200">SHA-256d</code> asli di browser, dan
-          penempatan bucket <code className="font-mono text-amber-200">AddrMan</code> memakai{' '}
+          penempatan bucket <code className="font-mono text-amber-200">AddrMan</code> di sini{' '}
+          adalah <strong className="text-slate-100">model sederhana</strong> memakai{' '}
           <code className="font-mono text-amber-200">SHA-256</code> atas subnet{' '}
-          <code className="font-mono text-amber-200">/16</code> seperti di{' '}
-          <code className="font-mono text-amber-200">src/addrman.cpp</code>.
+          <code className="font-mono text-amber-200">/16</code> — bukan replika persis{' '}
+          <code className="font-mono text-amber-200">src/addrman.cpp</code>. Short ID Compact Block memakai{' '}
+          <code className="font-mono text-amber-200">SipHash-2-4</code> asli sesuai BIP 152.
         </p>
 
         {/* Tab Bar */}
@@ -234,7 +262,7 @@ export function P2pNetworkSimulator() {
                       className="accent-amber-500"
                     />
                     <Lock className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-                    <span>Aktifkan Mode Enkripsi BIP 324 (v2 Transport)</span>
+                    <span>Lihat konsep Transport v2 BIP 324 (diagram — bukan enkripsi nyata)</span>
                   </label>
                 </div>
               </div>
@@ -242,7 +270,7 @@ export function P2pNetworkSimulator() {
               <SimulatorAudioGuide
                 moduleLabel="Modul 11 — Jaringan P2P & Penemuan Peer"
                 steps={AUDIO_STEPS}
-                bitcoinComparison="Header 24-byte v1 (Magic + 12B Command + 4B LE Length + 4B SHA-256d Checksum) dan pemetaan bucket /16 mengikuti persis src/net.cpp dan src/addrman.cpp."
+                bitcoinComparison="Header 24-byte v1 (Magic + 12B Command + 4B LE Length + 4B SHA-256d Checksum) dihitung nyata. Bucket AddrMan adalah model sederhana /16 (bukan replika persis src/addrman.cpp), Short ID BIP 152 memakai SipHash-2-4 nyata, dan BIP 324 hanya konsep di simulator ini (tidak ada enkripsi yang dijalankan)."
               />
             </div>
 
@@ -251,7 +279,7 @@ export function P2pNetworkSimulator() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-300">
                     {useBip324
-                      ? 'Paket Transport v2 Terenkripsi (BIP 324 ChaCha20-Poly1305)'
+                      ? 'Konsep Transport v2 BIP 324 (diagram saja — bukan enkripsi nyata di simulator ini)'
                       : 'Anatomi Header 24-Byte Protokol P2P v1 (Teks Polos)'}
                   </div>
                   <span className="font-mono text-xs text-slate-400">
@@ -314,10 +342,11 @@ export function P2pNetworkSimulator() {
                       <span>Magic Bytes &amp; Command Hilang dari Pengamatan Pihak Ketiga</span>
                     </div>
                     <p className="leading-relaxed text-slate-300">
-                      Pada Transport v2 (BIP 324), header 24-byte di atas tidak pernah dikirim
-                      dalam bentuk teks polos. Panjang paket (3 byte) dienkripsi terpisah dengan
-                      ChaCha20, sedangkan nama perintah dan payload dibungkus tag otentikasi Poly1305
-                      16-byte. Bagi penyadap atau ISP, paket terlihat seperti aliran byte acak seragam.
+                      Sebagai konsep protokol aslinya, pada Transport v2 (BIP 324) header v1
+                      24-byte tidak dikirim teks polos: handshake ElligatorSwift menyamarkan kunci,
+                      panjang paket dienkripsi terpisah, dan perintah+payload dibungkus tag Poly1305.
+                      Simulator ini TIDAK menjalankan enkripsi itu — panel ini hanya diagram konsep,
+                      bukan representasi byte yang benar-benar terenkripsi.
                     </p>
                   </div>
                 )}
@@ -428,7 +457,7 @@ export function P2pNetworkSimulator() {
             <div className="min-w-0 space-y-4 lg:col-span-7">
               <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                 <div className="text-xs font-semibold text-amber-300">
-                  Hasil Pemetaan Deterministik src/addrman.cpp
+                  Hasil Pemetaan Model Sederhana AddrMan (bukan replika persis Bitcoin Core)
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-lg bg-slate-950 p-3">
@@ -597,6 +626,82 @@ export function P2pNetworkSimulator() {
                       }}
                     />
                   </div>
+                </div>
+
+                <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-2">
+                  <div className="text-[11px] font-semibold text-slate-200">
+                    Contoh nyata derivasi Short ID BIP 152 (SipHash-2-4)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Versi compact block">
+                    {(['v1', 'v2'] as const).map((ver) => (
+                      <button
+                        key={ver}
+                        type="button"
+                        onClick={() => setCompactVersion(ver)}
+                        aria-pressed={compactVersion === ver}
+                        className={`min-h-[34px] rounded-md border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                          compactVersion === ver
+                            ? 'border-amber-500 bg-amber-500 text-slate-950'
+                            : 'border-slate-700 bg-slate-900 dark:bg-slate-950 text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        {ver === 'v1' ? 'Versi 1 — input TXID' : 'Versi 2 — input WTXID'}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-slate-400">
+                    Kunci: SHA-256(header 80 byte ‖ nonce 8 byte LE). k0/k1 = dua uint64 LE
+                    pertama dari hasil hash itu. SipHash-2-4 di atas {compactVersion === 'v1' ? 'TXID' : 'WTXID'}
+                    (urutan byte internal), lalu diambil 48 bit terbawah sebagai Short ID 6 byte.
+                  </p>
+                  <div className="space-y-1">
+                    <label htmlFor="m11-shortid-nonce" className="block text-[11px] text-slate-300">
+                      Nonce 8 byte di kabel (hex little-endian, 16 karakter)
+                    </label>
+                    <input
+                      id="m11-shortid-nonce"
+                      value={shortIdNonceHex}
+                      onChange={(e) => setShortIdNonceHex(e.target.value)}
+                      spellCheck={false}
+                      className="min-h-[38px] w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100 focus:border-amber-500 focus:outline-none [overflow-wrap:anywhere]"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="m11-shortid-input" className="block text-[11px] text-slate-300">
+                      {compactVersion === 'v1' ? 'TXID transaksi (hex tampilan, 64 karakter)' : 'WTXID transaksi (hex tampilan, 64 karakter)'}
+                    </label>
+                    <input
+                      id="m11-shortid-input"
+                      value={shortIdInputHex}
+                      onChange={(e) => setShortIdInputHex(e.target.value)}
+                      spellCheck={false}
+                      className="min-h-[38px] w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100 focus:border-amber-500 focus:outline-none [overflow-wrap:anywhere]"
+                    />
+                  </div>
+                  {shortIdDemo.valid ? (
+                    <div className="space-y-1 font-mono text-[11px] leading-relaxed text-slate-300 [overflow-wrap:anywhere]">
+                      <div>
+                        <span className="text-slate-400">SHA-256(header‖nonce): </span>
+                        {shortIdDemo.keyMaterialHex.slice(0, 32)}…
+                      </div>
+                      <div>
+                        <span className="text-slate-400">SipHash-2-4(k0,k1,id): </span>
+                        <span className="text-sky-300">{shortIdDemo.sipHashHex16}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400">Short ID 6 byte (wire LE): </span>
+                        <span className="font-bold text-emerald-300">0x{shortIdDemo.shortIdHex6}</span>
+                      </div>
+                      <div className="text-slate-400">
+                        Perkiraan false-match acak ≈{' '}
+                        {compactMetrics.estimatedRandomFalseMatches.toExponential(2)} per blok
+                        (asumsi kandidat mempool = jumlah transaksi; bukan jaminan, tabrakan yang
+                        ditemukan memicu permintaan ulang via getblocktxn).
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-red-300">{shortIdDemo.error}</p>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300 pt-1">
