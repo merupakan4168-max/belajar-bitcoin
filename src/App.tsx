@@ -122,6 +122,7 @@ const QuizSectionM6 = lazy(() => import('./components/module6/QuizSectionM6').th
 const CalculatorSectionM6 = lazy(() => import('./components/module6/CalculatorSectionM6').then((m) => ({ default: m.CalculatorSectionM6 })));
 const ConceptSectionM7 = lazy(() => import('./components/module7/ConceptSectionM7').then((m) => ({ default: m.ConceptSectionM7 })));
 const SegwitTaprootSimulator = lazy(() => import('./components/module7/SegwitTaprootSimulator').then((m) => ({ default: m.SegwitTaprootSimulator })));
+const WitnessStructureVisualizer = lazy(() => import('./components/module7/WitnessStructureVisualizer').then((m) => ({ default: m.WitnessStructureVisualizer })));
 const CalculatorSectionM7 = lazy(() => import('./components/module7/CalculatorSectionM7').then((m) => ({ default: m.CalculatorSectionM7 })));
 const CodeComparisonM7 = lazy(() => import('./components/module7/CodeComparisonM7').then((m) => ({ default: m.CodeComparisonM7 })));
 const QuizSectionM7 = lazy(() => import('./components/module7/QuizSectionM7').then((m) => ({ default: m.QuizSectionM7 })));
@@ -807,6 +808,7 @@ export default function App() {
               </StageSection>
               <StageSection stage={4} stageLabel="Eksperimen">
               <SegwitTaprootSimulator />
+              <WitnessStructureVisualizer />
               <CalculatorSectionM7 />
               </StageSection>
               <GlossarySectionM7
