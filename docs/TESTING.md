@@ -20,7 +20,7 @@ Lockfile proyek adalah `bun.lock`; instalasi persis mengikuti lockfile (sama sep
 | --- | --- |
 | `npm run lint` | Typecheck TypeScript penuh (`tsc --noEmit`). |
 | `npm run typecheck` | Sama dengan `lint`. |
-| `npm test` | Jalankan semua test (`vitest run`). Saat ini 13 file, 257 test. |
+| `npm test` | Jalankan semua test (`vitest run`). Saat ini 14 file, 268 test. |
 | `npm run test:watch` | Vitest mode watch untuk pengembangan. |
 | `npm run build` | Build produksi (juga memastikan tidak ada error bundling). |
 
@@ -36,6 +36,7 @@ npx vitest run tests/crypto/signatures.test.ts -t "BIP340"   # filter nama test
 | File test | Isi utama |
 | --- | --- |
 | `hash.test.ts` | SHA-256/SHA-256d/HASH160, vektor standar, padding, cross-check `node:crypto`, fast vs trace, header Genesis. |
+| `sha256-round-details.test.ts` | Turunan Σ0/Σ1/σ0/σ1/Ch/Maj/T1/T2 untuk visualisasi putaran SHA-256 (Fase 2.1 Slice 1), direkonstruksi dari register trace untuk putaran 0, 1, 15, 16, 17, 63. |
 | `secp256k1.test.ts` | Validasi scalar 1 ≤ k < n, k=1/2/n−1, poin off-curve, parse kunci publik, decompress. |
 | `address.test.ts` | Base58Check, Bech32/Bech32m, klasifikasi jaringan mainnet/testnet/regtest/signet, BIP 173 vektor, round-trip buffer alamat. |
 | `tx.test.ts` | Parser transaksi legacy/SegWit, TXID/WTXID, weight, CompactSize kanonis, `validateTransactionStructure`, ambang dust kebijakan. |

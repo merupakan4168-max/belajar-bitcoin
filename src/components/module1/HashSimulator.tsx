@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Pause,
   Play,
@@ -24,6 +25,7 @@ import {
 import { MODULE1_PRESETS, TestVectorPreset } from '../../data/module1Content';
 import { SimulatorAudioGuide } from '../SimulatorAudioGuide';
 import { HashFlowAnimation } from './HashFlowAnimation';
+import { getSha256RoundDetails } from './sha256RoundDetails';
 
 type ExperimentTab = 'animation' | 'avalanche' | 'real-data' | 'internals';
 
@@ -59,6 +61,7 @@ export function HashSimulator() {
   const [selectedBlockIdx, setSelectedBlockIdx] = useState<number>(0);
   const [roundIdx, setRoundIdx] = useState<number>(63);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [showRoundMath, setShowRoundMath] = useState<boolean>(false);
 
   const parsedInput = useMemo(() => {
     if (inputMode === 'text') {
@@ -90,6 +93,7 @@ export function HashSimulator() {
   const safeBlockIdx = Math.min(selectedBlockIdx, Math.max(0, totalBlocks - 1));
   const currentBlock = sha256dResult.firstPass.blocks[safeBlockIdx];
   const currentRound = currentBlock.rounds[roundIdx] ?? currentBlock.rounds[0];
+  const roundDetails = getSha256RoundDetails(currentBlock, roundIdx);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -626,15 +630,46 @@ export function HashSimulator() {
                   </h3>
                   <p className="text-sm text-slate-600 dark:text-slate-400">
                     Tab ini bersifat opsional bagi Anda yang penasaran bagaimana data dipotong
-                    menjadi blok 64-byte dan diacak selama 64 putaran.
+                    menjadi blok 64-byte dan diacak selama 64 putaran. Semua angka di bawah
+                    dihitung dari trace SHA-256 yang sebenarnya untuk input Anda — ubah input di
+                    atas dan seluruh tahap ikut berubah.
                   </p>
                 </div>
+
+                {/* Gambaran keseluruhan pipeline (tahap besar dulu, detail menyusul di bawah) */}
+                <ol className="grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-3 xl:grid-cols-6" aria-label="Tahap besar SHA-256">
+                  {[
+                    { n: 1, title: 'Input → Byte', detail: `${parsedInput.bytes.length} byte` },
+                    { n: 2, title: 'Padding', detail: `${totalBlocks} blok` },
+                    { n: 3, title: 'Blok 512-bit', detail: `Blok ${safeBlockIdx + 1}/${totalBlocks}` },
+                    { n: 4, title: 'Kompresi', detail: `Putaran ${roundIdx} dari 64` },
+                    { n: 5, title: 'Feed-forward', detail: 'state += register' },
+                    { n: 6, title: 'Digest', detail: '256 bit · 32 byte' },
+                  ].map((stage) => (
+                    <li
+                      key={stage.n}
+                      className="min-w-0 rounded-lg border border-line dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[11px] font-bold text-brand-deep dark:bg-amber-950/40 dark:text-amber-200">
+                          {stage.n}
+                        </span>
+                        <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          {stage.title}
+                        </span>
+                      </div>
+                      <div className="mt-1 break-words font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        {stage.detail}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
 
                 {/* Padding grid */}
                 <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      1. Penyesuaian Ukuran (Padding) ke Kelipatan 64 Byte ({totalBlocks} blok)
+                      Tahap 2–3 · Padding menjadi blok 512-bit ({totalBlocks} blok × 64 byte)
                     </div>
                     {totalBlocks > 1 && (
                       <div className="flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5">
@@ -691,7 +726,7 @@ export function HashSimulator() {
                 <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-4 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      2. Pengacakan 8 Register (a–h) Selama 64 Putaran
+                      Tahap 4 · Kompresi: register a–h &amp; W[t] selama 64 putaran
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -777,17 +812,163 @@ export function HashSimulator() {
                     {registerLabels.map((reg, idx) => (
                       <div
                         key={reg}
-                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2"
+                        className="min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2"
                       >
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">
                           Register <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{reg}</span>
                         </div>
-                        <div className="mt-0.5 font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                          0x{formatWordHex(currentRound.registers[idx])}
+                        <div className="mt-0.5 break-all font-mono text-[11px] leading-relaxed tabular-nums">
+                          <span className="text-slate-400 dark:text-slate-500">0x{formatWordHex(roundDetails.preRegisters[idx])}</span>{' '}
+                          <span aria-hidden="true" className="text-amber-700 dark:text-amber-400">→</span>{' '}
+                          <span className="font-semibold text-slate-900 dark:text-slate-100">0x{formatWordHex(roundDetails.postRegisters[idx])}</span>
                         </div>
                       </div>
                     ))}
                   </div>
+                  <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    Setiap kartu menunjukkan nilai sebelum → sesudah putaran ini. Hanya{' '}
+                    <span className="font-mono">a</span> dan <span className="font-mono">e</span> yang
+                    dihitung dari rumus baru; register lain bergeser (
+                    <span className="font-mono">b←a, c←b, d←c, f←e, g←f, h←g</span> dari nilai sebelum putaran).
+                  </p>
+
+                  {/* Progressive disclosure: detail matematis putaran (semua nilai terhitung) */}
+                  <div className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20">
+                    <button
+                      type="button"
+                      aria-expanded={showRoundMath}
+                      onClick={() => setShowRoundMath((v) => !v)}
+                      className="flex min-h-[42px] w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-xs font-semibold text-amber-950 dark:text-amber-100 cursor-pointer"
+                    >
+                      <span>Detail matematis putaran ini — Σ0, Σ1, σ0, σ1, Ch, Maj, T1, T2</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 transition-transform ${showRoundMath ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {showRoundMath && (
+                      <div className="space-y-3 border-t border-amber-200 dark:border-amber-800/70 px-4 py-3">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {[
+                            {
+                              name: 'Σ1(e)',
+                              formula: 'ROTR(e,6) ⊕ ROTR(e,11) ⊕ ROTR(e,25)',
+                              value: roundDetails.bigSigma1,
+                            },
+                            {
+                              name: 'Ch(e, f, g)',
+                              formula: '(e ∧ f) ⊕ (¬e ∧ g)',
+                              value: roundDetails.ch,
+                            },
+                            {
+                              name: 'Σ0(a)',
+                              formula: 'ROTR(a,2) ⊕ ROTR(a,13) ⊕ ROTR(a,22)',
+                              value: roundDetails.bigSigma0,
+                            },
+                            {
+                              name: 'Maj(a, b, c)',
+                              formula: '(a ∧ b) ⊕ (a ∧ c) ⊕ (b ∧ c)',
+                              value: roundDetails.maj,
+                            },
+                          ].map((item) => (
+                            <div
+                              key={item.name}
+                              className="min-w-0 rounded-md border border-amber-200 dark:border-amber-800/60 bg-white dark:bg-slate-900 px-3 py-2"
+                            >
+                              <div className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">{item.name}</div>
+                              <div className="break-all font-mono text-[11px] text-slate-500 dark:text-slate-400">{item.formula}</div>
+                              <div className="mt-0.5 break-all font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                                = 0x{formatWordHex(item.value)}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <dl className="space-y-1.5 break-all font-mono text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+                          <div>
+                            <dt className="inline font-sans font-semibold">T1 = h + Σ1 + Ch + K[t] + W[t] = </dt>
+                            <dd className="inline tabular-nums">
+                              0x{formatWordHex(roundDetails.preRegisters[7])} + 0x{formatWordHex(roundDetails.bigSigma1)} +{' '}
+                              0x{formatWordHex(roundDetails.ch)} + 0x{formatWordHex(roundDetails.k)} +{' '}
+                              0x{formatWordHex(roundDetails.w)} = <strong>0x{formatWordHex(roundDetails.t1)}</strong>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="inline font-sans font-semibold">T2 = Σ0 + Maj = </dt>
+                            <dd className="inline tabular-nums">
+                              0x{formatWordHex(roundDetails.bigSigma0)} + 0x{formatWordHex(roundDetails.maj)} ={' '}
+                              <strong>0x{formatWordHex(roundDetails.t2)}</strong>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="inline font-sans font-semibold">a baru = T1 + T2 = </dt>
+                            <dd className="inline tabular-nums">
+                              <strong>0x{formatWordHex(roundDetails.postRegisters[0])}</strong>
+                              <span className="font-sans"> · </span>
+                              <span className="font-sans font-semibold">e baru = d + T1 = </span>
+                              <strong>0x{formatWordHex(roundDetails.postRegisters[4])}</strong>
+                              <span className="font-sans"> (semua penjumlahan modulo 2³²)</span>
+                            </dd>
+                          </div>
+                        </dl>
+
+                        {roundDetails.smallSigma0 !== undefined &&
+                        roundDetails.smallSigma1 !== undefined &&
+                        roundDetails.wMinus15 !== undefined &&
+                        roundDetails.wMinus2 !== undefined &&
+                        roundDetails.wMinus16 !== undefined &&
+                        roundDetails.wMinus7 !== undefined ? (
+                          <div className="min-w-0 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
+                            <div className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                              Jadwal pesan W[{roundIdx}] (t ≥ 16 dihitung dari W sebelumnya)
+                            </div>
+                            <div className="mt-1 break-all font-mono text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                              σ0(W[{roundIdx - 15}]=0x{formatWordHex(roundDetails.wMinus15)}) = 0x{formatWordHex(roundDetails.smallSigma0)} · σ1(W[
+                              {roundIdx - 2}]=0x{formatWordHex(roundDetails.wMinus2)}) = 0x{formatWordHex(roundDetails.smallSigma1)}
+                              <br />
+                              W[{roundIdx}] = W[{roundIdx - 16}](0x{formatWordHex(roundDetails.wMinus16)}) + σ0 + W[{roundIdx - 7}](
+                              0x{formatWordHex(roundDetails.wMinus7)}) + σ1 ={' '}
+                              <strong className="text-slate-900 dark:text-slate-100">0x{formatWordHex(roundDetails.w)}</strong>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                            Pada putaran {roundIdx} (&lt; 16), W[{roundIdx}] diambil langsung dari kata ke-{roundIdx} blok ini
+                            (big-endian) — σ0/σ1 baru dipakai mulai putaran 16 untuk menghitung W berikutnya.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Tahap 5–6: feed-forward blok & digest */}
+                  <details className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+                    <summary className="min-h-[32px] cursor-pointer text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      Tahap 5–6 · Feed-forward blok ini lalu digest 256-bit
+                    </summary>
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                      Setelah putaran 63, setiap register akhir blok ditambahkan ke state awal blok
+                      (feed-forward, modulo 2³²). Hasil {safeBlockIdx < totalBlocks - 1 ? 'menjadi state awal blok berikutnya' : 'setelah blok terakhir adalah digest SHA-256 (32 byte)'}.
+                    </p>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {registerLabels.map((reg, idx) => (
+                        <div key={reg} className="min-w-0 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5">
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {reg}: <span className="font-mono tabular-nums">0x{formatWordHex(currentBlock.initialState[idx])}</span> +{' '}
+                            <span className="font-mono tabular-nums">0x{formatWordHex(currentBlock.rounds[63].registers[idx])}</span>
+                          </div>
+                          <div className="break-all font-mono text-[11px] font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                            = 0x{formatWordHex(currentBlock.finalState[idx])}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {safeBlockIdx === totalBlocks - 1 && (
+                      <p className="mt-2 break-all font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                        Digest akhir: <strong className="text-slate-900 dark:text-slate-100">{sha256dResult.firstPass.digestHex}</strong>
+                      </p>
+                    )}
+                  </details>
                 </div>
               </div>
             )}
