@@ -120,6 +120,7 @@ const SignatureSimulator = lazy(() => import('./components/module6/SignatureSimu
 const CodeComparisonM6 = lazy(() => import('./components/module6/CodeComparisonM6').then((m) => ({ default: m.CodeComparisonM6 })));
 const QuizSectionM6 = lazy(() => import('./components/module6/QuizSectionM6').then((m) => ({ default: m.QuizSectionM6 })));
 const CalculatorSectionM6 = lazy(() => import('./components/module6/CalculatorSectionM6').then((m) => ({ default: m.CalculatorSectionM6 })));
+const PreimageSigningMap = lazy(() => import('./components/module6/PreimageSigningMap').then((m) => ({ default: m.PreimageSigningMap })));
 const ConceptSectionM7 = lazy(() => import('./components/module7/ConceptSectionM7').then((m) => ({ default: m.ConceptSectionM7 })));
 const SegwitTaprootSimulator = lazy(() => import('./components/module7/SegwitTaprootSimulator').then((m) => ({ default: m.SegwitTaprootSimulator })));
 const WitnessStructureVisualizer = lazy(() => import('./components/module7/WitnessStructureVisualizer').then((m) => ({ default: m.WitnessStructureVisualizer })));
@@ -779,6 +780,7 @@ export default function App() {
               </StageSection>
               <StageSection stage={4} stageLabel="Eksperimen">
               <SignatureSimulator />
+              <PreimageSigningMap />
               <CalculatorSectionM6 />
               </StageSection>
               <GlossarySectionM6

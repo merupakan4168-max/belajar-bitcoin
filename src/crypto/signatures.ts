@@ -955,7 +955,19 @@ export function computeTransactionSighash(params: {
       {
         name: effectiveAnyoneCanPay ? 'spend_type + data input tunggal' : 'spend_type + input_index',
         byteCount: effectiveAnyoneCanPay ? 1 + 36 + 8 + 1 + (hexToBytes(currentIn.scriptPubKeyHex).bytes?.length ?? 0) + 4 : 5,
-        hex: bytesToHex(concatBytes(spendType, effectiveAnyoneCanPay ? txidToInternalBytes(currentIn.txidDisplayHex) : writeU32LE(inputIndex))),
+        hex: bytesToHex(
+          effectiveAnyoneCanPay
+            ? concatBytes(
+                spendType,
+                txidToInternalBytes(currentIn.txidDisplayHex),
+                writeU32LE(currentIn.vout),
+                writeU64LE(currentIn.amountSat),
+                writeCompactSize(hexToBytes(currentIn.scriptPubKeyHex).bytes?.length ?? 0),
+                hexToBytes(currentIn.scriptPubKeyHex).bytes ?? new Uint8Array(0),
+                writeU32LE(currentIn.sequence)
+              )
+            : concatBytes(spendType, writeU32LE(inputIndex))
+        ),
         committed: true,
         note: 'Menandai key-path (0x00) serta indeks atau detail input yang ditandatangani.',
       },
