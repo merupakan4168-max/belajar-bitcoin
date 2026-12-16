@@ -125,6 +125,11 @@ export interface PreimageMapResult {
   preimageByteLength: number;
   preimageHex: string;
   segments: PreimageSegment[];
+  // BIP 341 (Slice 5.1): byte-stream TapSighash = epoch (1 byte 0x00) || SigMsg.
+  // Epoch BUKAN bagian SigMsg; sigMsgByteLength = preimageByteLength - epochByteLength.
+  // Untuk BIP 143 tidak ada epoch: epochByteLength = 0 dan sigMsgByteLength = preimageByteLength.
+  epochByteLength: number;
+  sigMsgByteLength: number;
 }
 
 export function buildPreimageMap(
@@ -195,7 +200,7 @@ export function buildPreimageMap(
         ? seg('hashSequence', 'hashSequence', hashSequence, true, 'SHA256d seluruh nSequence input.')
         : zeroSeg('hashSequence', 'hashSequence', 'Diganti 0×32: nSequence input lain boleh diubah (NONE/SINGLE/ACP).'),
       seg('outpoint', 'Outpoint input ini', outpoint, true, 'TXID internal-order (display dibalik) + vout LE, 36 byte.'),
-      seg('scriptCode', 'scriptCode (P2WPKH)', scriptCodeWithLen, true, 'CompactSize(25) + 76a914<20 byte>88ac — scriptPubKey bentuk P2PKH dari witness program.'),
+      seg('scriptCode', 'scriptCode: CompactSize (1B) + script (25B)', scriptCodeWithLen, true, 'Prefix CompactSize 0x19 (1 byte untuk panjang 25) + script 76a914<20 byte>88ac (25 byte) = total 26 byte — scriptPubKey bentuk P2PKH dari witness program, sesuai BIP 143.'),
       seg('amount', 'Amount input ini', writeU64LE(currentIn.amountSat), true, 'Jumlah satoshi UTXO yang dibelanjakan, 8 byte LE.'),
       seg('nSequence', 'nSequence input ini', writeU32LE(currentIn.sequence), true, 'Sequence input yang ditandatangani selalu dikomit.'),
       seg('hashOutputs', 'hashOutputs', hashOutputs, flag !== 'NONE', hashOutputsNote),
@@ -236,7 +241,7 @@ export function buildPreimageMap(
     const curSpk = spkBytes(currentIn.scriptPubKeyHex);
 
     segments.push(
-      seg('epoch', 'Epoch 0x00', new Uint8Array([0x00]), true, 'Prefix epoch di depan SigMsg sebelum hash_TapSighash (BIP 341).'),
+      seg('epoch', 'Epoch 0x00', new Uint8Array([0x00]), true, 'Prefix epoch 1 byte di depan SigMsg dalam masukan hash_TapSighash (BIP 341). Epoch bukan bagian SigMsg: byte-stream = 0x00 ‖ SigMsg.'),
       seg('hashType', 'hash_type', new Uint8Array([crypto.sighashTypeByte & 0xff]), true, `Byte tipe sighash: ${crypto.sighashLabel}.`),
       seg('version', 'nVersion', writeU32LE(2), true, 'Versi transaksi (setelah hash_type pada SigMsg BIP 341).'),
       seg('locktime', 'nLockTime', writeU32LE(0), true, 'Locktime transaksi.'),
@@ -280,6 +285,7 @@ export function buildPreimageMap(
     }
   }
 
+  const epochByteLength = scheme === 'bip341' ? 1 : 0;
   return {
     scheme,
     sighashLabel: crypto.sighashLabel,
@@ -288,6 +294,8 @@ export function buildPreimageMap(
     preimageByteLength: crypto.preimageByteLength,
     preimageHex: crypto.preimageHex,
     segments,
+    epochByteLength,
+    sigMsgByteLength: crypto.preimageByteLength - epochByteLength,
   };
 }
 

@@ -68,7 +68,15 @@ export function PreimageSigningMap() {
 
   const selectedSeg =
     current.segments.find((s) => s.id === selectedSegId) ?? current.segments[0];
-  const effectiveAcp = baseFlag === 'DEFAULT' ? false : anyoneCanPay;
+  // Slice 5.1: SIGHASH_DEFAULT (0x00) hanya dikenal BIP 341 dan ACP tidak berlaku
+  // bersamanya. Pada BIP 143 DEFAULT dipetakan ke ALL di model, jadi kontrol ACP
+  // sengaja hanya nonaktif pada kombinasi BIP 341 + DEFAULT (dengan penjelasan UI).
+  const acpDisabled = scheme === 'bip341' && baseFlag === 'DEFAULT';
+  const effectiveAcp = acpDisabled ? false : anyoneCanPay;
+  const handleSchemeChange = (next: 'bip143' | 'bip341') => {
+    setScheme(next);
+    if (next === 'bip143' && baseFlag === 'DEFAULT') setBaseFlag('ALL');
+  };
   const totalSegBytes = current.segments.reduce((sum, s) => sum + s.byteCount, 0);
 
   const flagButton = (flag: SighashBaseFlag, label: string) => (
@@ -112,7 +120,7 @@ export function PreimageSigningMap() {
             {
               id: 'sighashmap-1',
               title: 'Langkah 1 · Preimage adalah daftar byte yang dikomit',
-              spokenText: `Skema terpilih ${scheme === 'bip143' ? 'BIP 143' : 'BIP 341'} dengan tipe ${current.sighashLabel}. Preimage berukuran ${current.preimageByteLength} byte dan tersusun dari ${current.segments.filter((s) => !s.omitted).length} segmen.`,
+              spokenText: `Skema terpilih ${scheme === 'bip143' ? 'BIP 143' : 'BIP 341'} dengan tipe ${current.sighashLabel}. ${scheme === 'bip341' ? `SigMsg berukuran ${current.sigMsgByteLength} byte, ditambah epoch 1 byte menjadi ${current.preimageByteLength} byte byte-stream TapSighash.` : `Preimage berukuran ${current.preimageByteLength} byte.`} Tersusun dari ${current.segments.filter((s) => !s.omitted).length} segmen.`,
             },
             {
               id: 'sighashmap-2',
@@ -133,13 +141,13 @@ export function PreimageSigningMap() {
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Skema
             </span>
-            <div className="flex min-w-0 flex-1 flex-wrap gap-1.5 sm:flex-none" role="group" aria-label="Skema sighash">
+            <div className="grid min-w-0 flex-1 grid-cols-1 gap-1.5 min-[480px]:grid-cols-2" role="group" aria-label="Skema sighash">
               <button
                 type="button"
                 id="sighashmap-scheme-bip143"
                 aria-pressed={scheme === 'bip143'}
-                onClick={() => setScheme('bip143')}
-                className={`min-h-[40px] min-w-0 flex-1 rounded-lg px-3 py-2 text-xs font-semibold leading-tight transition sm:flex-none ${scheme === 'bip143' ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'}`}
+                onClick={() => handleSchemeChange('bip143')}
+                className={`min-h-[44px] w-full min-w-0 rounded-lg px-3 py-2 text-xs font-semibold leading-tight transition [overflow-wrap:anywhere] ${scheme === 'bip143' ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'}`}
               >
                 SegWit v0 · BIP 143 (ECDSA)
               </button>
@@ -147,8 +155,8 @@ export function PreimageSigningMap() {
                 type="button"
                 id="sighashmap-scheme-bip341"
                 aria-pressed={scheme === 'bip341'}
-                onClick={() => setScheme('bip341')}
-                className={`min-h-[40px] min-w-0 flex-1 rounded-lg px-3 py-2 text-xs font-semibold leading-tight transition sm:flex-none ${scheme === 'bip341' ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'}`}
+                onClick={() => handleSchemeChange('bip341')}
+                className={`min-h-[44px] w-full min-w-0 rounded-lg px-3 py-2 text-xs font-semibold leading-tight transition [overflow-wrap:anywhere] ${scheme === 'bip341' ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'}`}
               >
                 Taproot · BIP 341 (Schnorr)
               </button>
@@ -159,7 +167,7 @@ export function PreimageSigningMap() {
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Flag
             </span>
-            <div className="flex min-w-0 flex-1 flex-wrap gap-1.5 sm:flex-none" role="group" aria-label="Tipe dasar sighash">
+            <div className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 min-[480px]:flex min-[480px]:flex-wrap" role="group" aria-label="Tipe dasar sighash">
               {scheme === 'bip341' && flagButton('DEFAULT', 'DEFAULT (0x00)')}
               {flagButton('ALL', 'ALL')}
               {flagButton('NONE', 'NONE')}
@@ -190,12 +198,18 @@ export function PreimageSigningMap() {
                 id="sighashmap-acp"
                 type="checkbox"
                 checked={effectiveAcp}
-                disabled={baseFlag === 'DEFAULT'}
+                disabled={acpDisabled}
+                aria-describedby={acpDisabled ? 'sighashmap-acp-hint' : undefined}
                 onChange={(e) => setAnyoneCanPay(e.target.checked)}
                 className="h-4 w-4 shrink-0 accent-amber-600"
               />
               ANYONECANPAY
             </label>
+            {acpDisabled && (
+              <span id="sighashmap-acp-hint" className="w-full text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">
+                ANYONECANPAY tidak berlaku dengan SIGHASH_DEFAULT (0x00) pada BIP 341 — pilih ALL, NONE, atau SINGLE untuk mengaktifkannya.
+              </span>
+            )}
             <button
               type="button"
               id="sighashmap-seq-toggle"
@@ -211,7 +225,9 @@ export function PreimageSigningMap() {
         <div className="mt-5 min-w-0">
           <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
             <h4 className="text-sm font-bold text-ink dark:text-slate-100">
-              {scheme === 'bip143' ? 'Preimage BIP 143' : 'SigMsg BIP 341'} — {current.preimageByteLength} byte
+              {scheme === 'bip143'
+                ? `Preimage BIP 143 — ${current.preimageByteLength} byte`
+                : `SigMsg BIP 341 — ${current.sigMsgByteLength} byte (+ epoch 0x00: ${current.epochByteLength} byte = ${current.preimageByteLength} byte byte-stream TapSighash)`}
             </h4>
             <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
               {current.sighashLabel}
@@ -230,6 +246,7 @@ export function PreimageSigningMap() {
           </div>
           <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
             Bar proporsional per byte. Segmen pudar = diganti nol / tidak mengunci. Klik segmen di daftar untuk membedah isinya.
+            {scheme === 'bip341' && ' Byte pertama (epoch 0x00) bukan bagian SigMsg — ia adalah prefix dalam masukan tagged hash TapSighash: 0x00 ‖ SigMsg.'}
           </p>
 
           <div className="mt-3 flex min-w-0 flex-wrap gap-1.5" role="group" aria-label="Pilih segmen preimage">
@@ -323,7 +340,9 @@ export function PreimageSigningMap() {
                 <div className="text-sm font-bold text-ink dark:text-slate-100">{title}</div>
                 <div className="mt-1 font-mono text-xs text-slate-600 dark:text-slate-300">{m.sighashLabel}</div>
                 <div className="mt-1 min-w-0 break-all font-mono text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-                  preimage {m.preimageByteLength} byte · digest {m.digestHex}
+                  {m.scheme === 'bip341'
+                    ? `SigMsg ${m.sigMsgByteLength} byte + epoch ${m.epochByteLength} byte = ${m.preimageByteLength} byte byte-stream · digest ${m.digestHex}`
+                    : `preimage ${m.preimageByteLength} byte · digest ${m.digestHex}`}
                 </div>
                 <div className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{hash}</div>
               </div>

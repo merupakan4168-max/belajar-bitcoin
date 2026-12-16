@@ -20,7 +20,7 @@ Lockfile proyek adalah `bun.lock`; instalasi persis mengikuti lockfile (sama sep
 | --- | --- |
 | `npm run lint` | Typecheck TypeScript penuh (`tsc --noEmit`). |
 | `npm run typecheck` | Sama dengan `lint`. |
-| `npm test` | Jalankan semua test (`vitest run`). Saat ini 18 file, 316 test. |
+| `npm test` | Jalankan semua test (`vitest run`). Saat ini 18 file, 321 test. |
 | `npm run test:watch` | Vitest mode watch untuk pengembangan. |
 | `npm run build` | Build produksi (juga memastikan tidak ada error bundling). |
 

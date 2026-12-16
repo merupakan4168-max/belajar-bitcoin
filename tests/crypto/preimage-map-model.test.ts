@@ -200,3 +200,52 @@ describe('peta preimage BIP 143 / BIP 341 (Slice 5)', () => {
     }
   });
 });
+
+describe('finalisasi Slice 5.1', () => {
+  it('BIP 341: SigMsg 174 byte, epoch 1 byte, byte-stream TapSighash 175 byte (DEFAULT)', () => {
+    const m = buildPreimageMap('bip341', params({ baseFlag: 'DEFAULT' }));
+    expect(m.epochByteLength).toBe(1);
+    expect(m.sigMsgByteLength).toBe(174);
+    expect(m.preimageByteLength).toBe(175);
+    expect(m.sigMsgByteLength + m.epochByteLength).toBe(m.preimageByteLength);
+    const epoch = m.segments.find((s) => s.id === 'epoch');
+    expect(epoch?.byteCount).toBe(1);
+    expect(epoch?.hex).toBe('00');
+    // Segmen pertama adalah epoch; sisanya persis SigMsg.
+    expect(m.segments[0].id).toBe('epoch');
+    const sigMsgHex = m.segments.slice(1).map((s) => s.hex).join('');
+    expect(sigMsgHex.length).toBe(174 * 2);
+    expect(m.preimageHex).toBe('00' + sigMsgHex);
+  });
+
+  it('BIP 143: tanpa epoch, sigMsgByteLength == panjang preimage', () => {
+    const m = buildPreimageMap('bip143', params({ baseFlag: 'ALL' }));
+    expect(m.epochByteLength).toBe(0);
+    expect(m.sigMsgByteLength).toBe(m.preimageByteLength);
+  });
+
+  it('scriptCode BIP 143 = CompactSize 0x19 (1B) + script 25B = 26B', () => {
+    const m = buildPreimageMap('bip143', params({ baseFlag: 'ALL' }));
+    const seg = m.segments.find((s) => s.id === 'scriptCode');
+    expect(seg?.byteCount).toBe(26);
+    expect(seg?.hex.startsWith('19')).toBe(true);
+    expect(seg?.hex.length).toBe(52);
+    expect(seg?.label).toContain('CompactSize (1B) + script (25B)');
+  });
+
+  it('BIP 143 DEFAULT+ACP di model dipetakan ke ALL+ACP (kontrol ACP aktif setelah pindah skema)', () => {
+    const mapped = buildPreimageMap('bip143', params({ baseFlag: 'DEFAULT', anyoneCanPay: true }));
+    const allAcp = buildPreimageMap('bip143', params({ baseFlag: 'ALL', anyoneCanPay: true }));
+    expect(mapped.digestHex).toBe(allAcp.digestHex);
+    expect(mapped.sighashLabel).toContain('ANYONECANPAY');
+    const hp = mapped.segments.find((s) => s.id === 'hashPrevouts');
+    expect(hp?.committed).toBe(false);
+  });
+
+  it('BIP 341 DEFAULT tetap mengabaikan ACP (semantik SIGHASH_DEFAULT tidak berubah)', () => {
+    const withAcp = buildPreimageMap('bip341', params({ baseFlag: 'DEFAULT', anyoneCanPay: true }));
+    const without = buildPreimageMap('bip341', params({ baseFlag: 'DEFAULT', anyoneCanPay: false }));
+    expect(withAcp.digestHex).toBe(without.digestHex);
+    expect(withAcp.sigMsgByteLength).toBe(174);
+  });
+});
