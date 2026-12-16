@@ -1,5 +1,10 @@
-// Real Bitcoin Core Proof-of-Work, CBlockHeader 80-byte serialization, arith_uint256::SetCompact,
+// Educational implementation of Bitcoin Proof-of-Work arithmetic:
+// CBlockHeader 80-byte serialization, arith_uint256::SetCompact,
 // CalculateNextWorkRequired (2016-block retarget), and GetBlockSubsidy (210,000-block halving).
+// Two DIFFERENT modes must never be conflated:
+// - 'mainnet-limit': target is checked against the real mainnet pow limit.
+// - 'sandbox-demo': an interactive target far above the mainnet limit, so a browser
+//   can find a nonce quickly. Passing a sandbox target proves NOTHING about mainnet.
 // References: src/primitives/block.h, src/arith_uint256.cpp, src/pow.cpp, src/validation.cpp
 
 import { bytesToHex, hexToBytes, reverseHexBytes, sha256dFast } from './hash';
@@ -50,6 +55,8 @@ export interface CompactDecodeResult {
   error?: string;
 }
 
+export type PowCheckMode = 'sandbox-demo' | 'mainnet-limit';
+
 export interface HeaderHashResult {
   valid: boolean;
   headerHex80: string;
@@ -59,6 +66,44 @@ export interface HeaderHashResult {
   meetsTarget: boolean;
   leadingZeroBits: number;
   error?: string;
+  /** Which limit `meetsTarget` was judged against. Never present a sandbox pass as mainnet PoW. */
+  mode: PowCheckMode;
+  powLimit: bigint;
+  /** True when the decoded target itself is above the real mainnet pow limit. */
+  targetAboveMainnetLimit: boolean;
+  /** Human-readable limits statement for the UI. */
+  limitsNote: string;
+}
+
+export interface NbitsValidationResult {
+  valid: boolean;
+  bitsHex: string;
+  target: bigint;
+  targetHex64: string;
+  negative: boolean;
+  overflow: boolean;
+  /** The decoded target is above the mainnet pow limit (possible on sandbox/regtest). */
+  exceedsMainnetPowLimit: boolean;
+  error?: string;
+}
+
+/**
+ * Validates a compact nBits value and separately reports whether its decoded
+ * target exceeds the mainnet pow limit. Exceeding the mainnet limit is not a
+ * decoding error (regtest/sandbox use easier limits) — it is a NETWORK mismatch.
+ */
+export function validateNbits(nCompact: number): NbitsValidationResult {
+  const decoded = compactBitsToTarget(nCompact);
+  return {
+    valid: decoded.valid,
+    bitsHex: decoded.bitsHex,
+    target: decoded.target,
+    targetHex64: decoded.targetHex64,
+    negative: decoded.negative,
+    overflow: decoded.overflow,
+    exceedsMainnetPowLimit: decoded.valid && decoded.target > POW_LIMIT_MAINNET,
+    error: decoded.error,
+  };
 }
 
 export interface RetargetResult {
@@ -127,6 +172,8 @@ export function compactBitsToTarget(nCompact: number): CompactDecodeResult {
   const genesisTarget = compactBitsToTargetUnsafe(GENESIS_COMPACT_BITS);
   const difficulty = Number((genesisTarget * 10000n) / target) / 10000;
   const twoPow256 = 1n << 256n;
+  // Expected number of hash attempts is a PROBABILISTIC average (geometric
+  // distribution), never a guaranteed attempt count for a specific header.
   const expectedHashes = Number(twoPow256 / (target + 1n));
 
   return {
@@ -210,8 +257,19 @@ export function serializeBlockHeader(input: BlockHeaderInput): {
 
 export function evaluateBlockHeaderPow(
   input: BlockHeaderInput,
-  enforceMainnetLimit = false
+  enforceMainnetLimitOrMode: boolean | PowCheckMode = false
 ): HeaderHashResult {
+  const mode: PowCheckMode =
+    typeof enforceMainnetLimitOrMode === 'string'
+      ? enforceMainnetLimitOrMode
+      : enforceMainnetLimitOrMode
+        ? 'mainnet-limit'
+        : 'sandbox-demo';
+  const powLimit = mode === 'mainnet-limit' ? POW_LIMIT_MAINNET : POW_LIMIT_SANDBOX;
+  const limitsNote =
+    mode === 'mainnet-limit'
+      ? 'Mode mainnet-limit: target AND hash diperiksa terhadap pow limit mainnet asli.'
+      : 'Mode sandbox-demo: target sengaja jauh lebih mudah dari mainnet agar browser dapat menemukan nonce. Lolos di sini bukan bukti header memenuhi target mainnet.';
   const targetInfo = compactBitsToTarget(input.bits);
   const serialized = serializeBlockHeader(input);
 
@@ -225,6 +283,10 @@ export function evaluateBlockHeaderPow(
       meetsTarget: false,
       leadingZeroBits: 0,
       error: serialized.error,
+      mode,
+      powLimit,
+      targetAboveMainnetLimit: targetInfo.valid && targetInfo.target > POW_LIMIT_MAINNET,
+      limitsNote,
     };
   }
 
@@ -241,7 +303,6 @@ export function evaluateBlockHeaderPow(
     }
   }
 
-  const powLimit = enforceMainnetLimit ? POW_LIMIT_MAINNET : POW_LIMIT_SANDBOX;
   const meetsTarget =
     targetInfo.valid && targetInfo.target <= powLimit && blockHashBigInt <= targetInfo.target;
 
@@ -254,6 +315,10 @@ export function evaluateBlockHeaderPow(
     meetsTarget,
     leadingZeroBits,
     error: targetInfo.error,
+    mode,
+    powLimit,
+    targetAboveMainnetLimit: targetInfo.valid && targetInfo.target > POW_LIMIT_MAINNET,
+    limitsNote,
   };
 }
 

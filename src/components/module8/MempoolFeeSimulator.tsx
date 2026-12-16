@@ -16,6 +16,7 @@ import {
   RBF_MAX_SEQUENCE,
   SEQUENCE_FINAL,
   type MempoolTxItem,
+  type MempoolRbfMode,
 } from '../../crypto/mempool';
 import { SimulatorAudioGuide, type AudioGuideStep } from '../SimulatorAudioGuide';
 
@@ -115,6 +116,7 @@ export function MempoolFeeSimulator() {
 
   // Tab 2: RBF BIP 125
   const [rbfOptIn, setRbfOptIn] = useState<boolean>(true);
+  const [rbfMode, setRbfMode] = useState<MempoolRbfMode>('opt-in');
   const [origVb, setOrigVb] = useState<string>('141');
   const [origFee, setOrigFee] = useState<string>('423');
   const [childEvictCount, setChildEvictCount] = useState<string>('0');
@@ -184,8 +186,9 @@ export function MempoolFeeSimulator() {
       addsUnconfirmedInput: addsUnconfirmed,
       replacementVBytes: rVb,
       replacementFeeSat: rFee,
+      mode: rbfMode,
     });
-  }, [rbfOptIn, origVb, origFee, childEvictCount, childEvictFee, addsUnconfirmed, replVb, replFee]);
+  }, [rbfOptIn, rbfMode, origVb, origFee, childEvictCount, childEvictFee, addsUnconfirmed, replVb, replFee]);
 
   const cpfpEval = useMemo(() => {
     return evaluateCpfpPackage({
@@ -204,7 +207,7 @@ export function MempoolFeeSimulator() {
           03. Simulator Interaktif (Logika Kebijakan Bitcoin Core)
         </div>
         <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Antrean Mempool, Uji 5 Aturan RBF, dan Paket CPFP
+          Antrean Mempool, Uji Aturan RBF, dan Paket CPFP
         </h2>
         <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300">
           Simulasikan bagaimana <code className="font-mono text-amber-200">BlockAssembler</code>{' '}
@@ -411,6 +414,9 @@ export function MempoolFeeSimulator() {
                 </div>
 
                 <div className="space-y-2.5 pt-1">
+                  <p className="text-[11px] leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
+                    {blockAssembly.policyNote}
+                  </p>
                   {blockAssembly.transactions.map((tx) => (
                     <div
                       key={tx.id}
@@ -471,6 +477,39 @@ export function MempoolFeeSimulator() {
               <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3.5">
                 <div className="text-xs font-semibold text-amber-300">
                   Parameter Transaksi Awal &amp; Pengganti
+                </div>
+
+                <div>
+                  <div className="mb-1.5 text-xs font-semibold text-slate-300">
+                    Kebijakan node simulasi (bukan konsensus)
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-2 sm:flex-row" role="group" aria-label="Mode RBF node simulasi">
+                    {(
+                      [
+                        { value: 'opt-in' as const, label: 'Opt-in BIP 125' },
+                        { value: 'full-rbf' as const, label: 'Full-RBF' },
+                      ]
+                    ).map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={rbfMode === option.value}
+                        onClick={() => setRbfMode(option.value)}
+                        className={`min-h-[40px] min-w-0 flex-1 rounded-lg border px-3 py-2 text-center text-xs font-semibold leading-tight transition ${
+                          rbfMode === option.value
+                            ? 'border-amber-500 bg-amber-500/15 text-amber-200'
+                            : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
+                    {rbfMode === 'full-rbf'
+                      ? 'Full-RBF: node simulasi menerima penggantian walau tx awal final (tanpa sinyal). Ini pilihan kebijakan relay node; aturan fee tetap berlaku dan node lain bisa berbeda.'
+                      : 'Opt-in: penggantian hanya diterima bila tx awal memberi sinyal nSequence ≤ 0xfffffffd (BIP 125 Rule 1).'}
+                  </p>
                 </div>
 
                 <label className="flex min-h-[40px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200">
@@ -609,11 +648,14 @@ export function MempoolFeeSimulator() {
                   </strong>{' '}
                   (incremental relay minimal +{fmt(rbfEval.incrementalFeeRequiredSat)} sat).
                 </p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
+                  {rbfEval.policyLabel} · Kebijakan mempool node ini, bukan aturan konsensus.
+                </p>
               </div>
 
               <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-2.5">
                 <div className="text-xs font-semibold text-amber-300">
-                  Evaluasi 5 Aturan Resmi BIP 125
+                  Evaluasi Aturan RBF ({rbfEval.rules.length} aturan · mode {rbfEval.mode})
                 </div>
                 {rbfEval.rules.map((rule) => (
                   <div

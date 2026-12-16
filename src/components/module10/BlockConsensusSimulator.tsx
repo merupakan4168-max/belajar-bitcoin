@@ -135,7 +135,7 @@ export function BlockConsensusSimulator() {
 
   // Tab 1: Block validation pipeline state
   const [blockInput, setBlockInput] = useState<SimulatedBlockValidationInput>(DEFAULT_VALID_BLOCK);
-  const [activePresetLabel, setActivePresetLabel] = useState<string>('Blok Sah #840.005');
+  const [activePresetLabel, setActivePresetLabel] = useState<string>('Lolos Model Simulasi #840.005');
 
   // Tab 2: Fork / Chainwork Reorg state
   const [blocksA, setBlocksA] = useState<number>(3);
@@ -224,10 +224,10 @@ export function BlockConsensusSimulator() {
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
-                    onClick={() => applyScenario('Blok Sah #840.005', {})}
+                    onClick={() => applyScenario('Lolos Model Simulasi #840.005', {})}
                     className="min-h-[34px] rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-emerald-300 hover:bg-slate-800 cursor-pointer"
                   >
-                    Blok Sah
+                    Lolos Model Simulasi
                   </button>
                   <button
                     type="button"
@@ -422,7 +422,7 @@ export function BlockConsensusSimulator() {
                     )}
                     <span>
                       {report.accepted
-                        ? 'BLOK DITERIMA PENUH (UpdateTip & UTXO Set Diperbarui)'
+                        ? 'LOLOS MODEL SIMULASI (bukan bukti diterima Bitcoin Core)'
                         : `BLOK DITOLAK di ${report.failedStage} · "${report.firstRejectCode}"`}
                     </span>
                   </div>
@@ -435,7 +435,7 @@ export function BlockConsensusSimulator() {
               <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-300">
-                    Daftar Audit Konsensus (12 Pengecekan Berurutan)
+                    Daftar Audit Konsensus ({report.checks.length} Pengecekan Berurutan)
                   </div>
                   <span className="font-mono text-[11px] text-slate-400 [overflow-wrap:anywhere]">
                     Merkle: {report.computedMerkleRoot.slice(0, 18)}…
@@ -467,12 +467,23 @@ export function BlockConsensusSimulator() {
                           )}
                           <span>{chk.label}</span>
                         </div>
-                        <span
-                          className={`font-mono text-[10px] ${
-                            chk.passed ? 'text-slate-400' : 'font-bold text-red-300'
-                          }`}
-                        >
-                          {chk.passed ? chk.stage : `${chk.stage} · ${chk.rejectCode}`}
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                              chk.evidence === 'computed'
+                                ? 'bg-sky-500/20 text-sky-300'
+                                : 'bg-slate-500/20 text-slate-300'
+                            }`}
+                          >
+                            {chk.evidence === 'computed' ? 'DIHITUNG' : 'FIXTURE'}
+                          </span>
+                          <span
+                            className={`font-mono text-[10px] ${
+                              chk.passed ? 'text-slate-400' : 'font-bold text-red-300'
+                            }`}
+                          >
+                            {chk.passed ? chk.stage : `${chk.stage} · ${chk.rejectCode}`}
+                          </span>
                         </span>
                       </div>
                       <p className="mt-1 text-[11px] leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
@@ -481,6 +492,42 @@ export function BlockConsensusSimulator() {
                     </div>
                   ))}
                 </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
+                <div className="text-xs font-semibold text-amber-300">
+                  Batas Model Simulasi Ini ({report.stageSummaries.length} tahap: structural · contextual · state)
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
+                  Status di atas berarti lolos model edukasi ini saja. Nilai{' '}
+                  <code className="font-mono text-amber-200">consensusValidated=false</code> selalu
+                  berlaku: ini bukan validator Bitcoin Core. Cek berlabel FIXTURE berasal dari boolean
+                 /nilai yang diberikan skenario, bukan bukti kriptografis.
+                </p>
+                <p className="text-[11px] leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
+                  Dihitung dari data yang diberikan: {report.computedCheckIds.length} cek · Fixture:{' '}
+                  {report.fixtureCheckIds.length} cek
+                  {report.fixtureCheckIds.length > 0
+                    ? ` (${report.fixtureCheckIds.join(', ')})`
+                    : ''}
+                </p>
+                <ul className="list-disc space-y-1 pl-5 text-[11px] leading-relaxed text-slate-400">
+                  {report.limitations.map((item) => (
+                    <li key={item} className="min-w-0 [overflow-wrap:anywhere]">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <div className="text-[11px] font-semibold text-slate-300">
+                  Belum diimplementasikan model ini:
+                </div>
+                <ul className="list-disc space-y-1 pl-5 text-[11px] leading-relaxed text-slate-400">
+                  {report.notImplementedChecks.map((item) => (
+                    <li key={item} className="min-w-0 [overflow-wrap:anywhere]">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>

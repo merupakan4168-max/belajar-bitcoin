@@ -1,4 +1,7 @@
-// Real Bitcoin Core mempool, CFeeRate, BIP 125 RBF, and CPFP ancestor-package calculations
+// Educational model of mempool policy (CFeeRate, BIP 125 RBF, CPFP ancestor packages).
+// IMPORTANT: mempool acceptance is NODE POLICY, not consensus. Different nodes can use
+// different settings (opt-in RBF vs full-RBF, relay fees, descendant limits). This file
+// models one configurable policy; it is not a Bitcoin Core mempool replica.
 // References: src/policy/feerate.cpp, src/policy/rbf.cpp, src/txmempool.cpp, src/node/miner.cpp
 
 export const MAX_BLOCK_WEIGHT = 4_000_000;
@@ -15,9 +18,84 @@ export interface MempoolTxItem {
   label: string;
   vBytes: number;
   feeSat: number;
+  /** Single-parent convenience (legacy shape). */
   parentId?: string;
+  /** Multiple unconfirmed parents (a tx can spend several unconfirmed outputs). */
+  parentIds?: string[];
   signalsRbf: boolean;
   note?: string;
+}
+
+/** Effective parent ids of a mempool item (parentIds wins when present). */
+export function mempoolParentIds(tx: MempoolTxItem): string[] {
+  if (tx.parentIds && tx.parentIds.length > 0) return [...tx.parentIds];
+  return tx.parentId ? [tx.parentId] : [];
+}
+
+/** All ancestors of `txId` present in `items`, parents before children, de-duplicated. */
+export function getMempoolAncestors(items: MempoolTxItem[], txId: string): MempoolTxItem[] {
+  const byId = new Map(items.map((tx) => [tx.id, tx]));
+  const out: MempoolTxItem[] = [];
+  const seen = new Set<string>();
+  const visit = (id: string, stack: Set<string>) => {
+    if (seen.has(id) || stack.has(id)) return;
+    const tx = byId.get(id);
+    if (!tx) return;
+    stack.add(id);
+    for (const pid of mempoolParentIds(tx)) visit(pid, stack);
+    stack.delete(id);
+    seen.add(id);
+    out.push(tx);
+  };
+  // Visit parents first, then the tx itself, by expanding from the target.
+  const target = byId.get(txId);
+  if (target) {
+    for (const pid of mempoolParentIds(target)) visit(pid, new Set<string>());
+    if (!seen.has(txId)) out.push(target);
+  }
+  return out;
+}
+
+/** All descendants of `txId` present in `items` (children, grandchildren, ...). */
+export function getMempoolDescendants(items: MempoolTxItem[], txId: string): MempoolTxItem[] {
+  const childrenOf = new Map<string, MempoolTxItem[]>();
+  for (const tx of items) {
+    for (const pid of mempoolParentIds(tx)) {
+      const arr = childrenOf.get(pid) ?? [];
+      arr.push(tx);
+      childrenOf.set(pid, arr);
+    }
+  }
+  const out: MempoolTxItem[] = [];
+  const seen = new Set<string>([txId]);
+  const queue: string[] = [txId];
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    for (const child of childrenOf.get(cur) ?? []) {
+      if (seen.has(child.id)) continue;
+      seen.add(child.id);
+      out.push(child);
+      queue.push(child.id);
+    }
+  }
+  return out;
+}
+
+export interface DescendantLimitEvaluation {
+  txId: string;
+  descendantCount: number;
+  maxDescendants: number;
+  withinLimit: boolean;
+}
+
+/** Educational descendant-limit check (Core default mempool limit is 25). */
+export function evaluateDescendantLimit(
+  items: MempoolTxItem[],
+  txId: string,
+  maxDescendants: number
+): DescendantLimitEvaluation {
+  const descendantCount = getMempoolDescendants(items, txId).length;
+  return { txId, descendantCount, maxDescendants, withinLimit: descendantCount <= maxDescendants };
 }
 
 export interface EvaluatedMempoolPackageTx extends MempoolTxItem {
@@ -40,24 +118,45 @@ export interface BlockAssemblyResult {
   includedCount: number;
   waitingCount: number;
   transactions: EvaluatedMempoolPackageTx[];
+  /** Educational policy assumptions used for this assembly. */
+  policyNote: string;
 }
 
 export interface Bip125RuleCheck {
-  ruleNumber: 1 | 2 | 3 | 4 | 5;
+  ruleNumber: 1 | 2 | 3 | 4 | 5 | 6;
   title: string;
   passed: boolean;
   detail: string;
 }
 
+/**
+ * Which replacement policy the (simulated) node applies:
+ * - 'opt-in': replacement allowed only when the original signals RBF (BIP 125).
+ * - 'full-rbf': signal not required; the node's other fee rules still apply.
+ * This is mempool POLICY configuration, never a consensus rule.
+ */
+export type MempoolRbfMode = 'opt-in' | 'full-rbf';
+
 export interface Bip125Evaluation {
   accepted: boolean;
+  /** Policy mode that was evaluated. */
+  mode: MempoolRbfMode;
+  /** Human-readable policy assumption shown in the UI. */
+  policyLabel: string;
+  signalingRequired: boolean;
+  signalingPassed: boolean;
   originalFeeRate: number;
   evictedTotalFeeSat: number;
   evictedTotalVBytes: number;
+  /** Original + evicted children + evicted descendants. */
+  evictedTotalCount: number;
+  evictedDescendantCount: number;
   replacementFeeRate: number;
   incrementalFeeRequiredSat: number;
   minAbsoluteFeeSat: number;
   minFeeRateRequiredSatPerVb: number;
+  minRelayFeePerKvb: number;
+  replacementMeetsMinRelayFee: boolean;
   rules: Bip125RuleCheck[];
 }
 
@@ -98,23 +197,19 @@ export function computeFeeRate(feeSat: number, vBytes: number): number {
  * - A child transaction boosts an unconfirmed low-fee parent if paying together raises
  *   ancestorFee / ancestorVBytes above competing standalone transactions (CPFP).
  */
+export interface AssembleMempoolOptions {
+  /** Skip packages whose ancestor package is larger than this (educational limit). */
+  maxAncestors?: number;
+  /** Skip packages touching a tx with more descendants than this (educational limit). */
+  maxDescendants?: number;
+}
+
 export function assembleMempoolBlock(
   items: MempoolTxItem[],
-  blockCapacityVBytes: number
+  blockCapacityVBytes: number,
+  options?: AssembleMempoolOptions
 ): BlockAssemblyResult {
-  const byId = new Map<string, MempoolTxItem>(items.map((tx) => [tx.id, tx]));
-
-  const getAncestors = (tx: MempoolTxItem): MempoolTxItem[] => {
-    const chain: MempoolTxItem[] = [];
-    const seen = new Set<string>();
-    let current: MempoolTxItem | undefined = tx;
-    while (current && !seen.has(current.id)) {
-      seen.add(current.id);
-      chain.unshift(current);
-      current = current.parentId ? byId.get(current.parentId) : undefined;
-    }
-    return chain;
-  };
+  const getAncestors = (tx: MempoolTxItem): MempoolTxItem[] => getMempoolAncestors(items, tx.id);
 
   // Evaluate static ancestor totals for each entry
   const enriched = items.map((tx) => {
@@ -149,6 +244,14 @@ export function assembleMempoolBlock(
     for (const tx of items) {
       if (includedIds.has(tx.id)) continue;
       const neededChain = getAncestors(tx).filter((anc) => !includedIds.has(anc.id));
+      if (options?.maxAncestors !== undefined && neededChain.length > options.maxAncestors) continue;
+      if (
+        options?.maxDescendants !== undefined &&
+        neededChain.some(
+          (anc) => getMempoolDescendants(items, anc.id).length > options.maxDescendants!
+        )
+      )
+        continue;
       const packageVBytes = neededChain.reduce((sum, item) => sum + item.vBytes, 0);
       if (usedVBytes + packageVBytes > blockCapacityVBytes) continue;
 
@@ -189,7 +292,7 @@ export function assembleMempoolBlock(
         includedInBlock &&
         enriched.some(
           (child) =>
-            child.parentId === tx.id &&
+            mempoolParentIds(child).includes(tx.id) &&
             includedIds.has(child.id) &&
             child.ancestorFeeRate > tx.ownFeeRate
         );
@@ -198,7 +301,7 @@ export function assembleMempoolBlock(
       if (includedInBlock) {
         reason = isBoostedParent
           ? 'Masuk blok berkat dorongan paket CPFP dari transaksi child.'
-          : tx.parentId
+          : mempoolParentIds(tx).length > 0
             ? 'Masuk blok bersama transaksi parent sebagai satu paket.'
             : 'Masuk blok karena fee rate memenuhi batas minimum blok.';
       } else if (tx.vBytes > blockCapacityVBytes) {
@@ -230,11 +333,23 @@ export function assembleMempoolBlock(
     includedCount: includedTxs.length,
     waitingCount: transactions.length - includedTxs.length,
     transactions,
+    policyNote:
+      'Model kebijakan edukasi (bukan konsensus): skor paket = total fee paket ÷ total vByte paket; ' +
+      (options?.maxAncestors !== undefined || options?.maxDescendants !== undefined
+        ? `batas paket yang dipakai: maks ${options.maxAncestors ?? '∞'} ancestor, maks ${options.maxDescendants ?? '∞'} descendant. `
+        : 'tanpa batas ancestor/descendant. ') +
+      'Node lain dapat memakai kebijakan berbeda (mis. batas turunan 25 di Bitcoin Core secara default).',
   };
 }
 
 /**
- * Evaluates all 5 BIP 125 Opt-In Replace-By-Fee rules as implemented in Bitcoin Core (src/policy/rbf.cpp).
+ * Evaluates a configurable mempool replacement policy.
+ *
+ * Default mode 'opt-in' applies the 5 BIP 125 rules. Mode 'full-rbf' drops only the
+ * signaling requirement (Rule 1); the fee/incremental/min-relay rules of the chosen
+ * policy still apply. Either way this is mempool POLICY of one simulated node —
+ * a block containing the replacement is judged by consensus rules (Modul 10),
+ * and other nodes may refuse to relay/replace under their own settings.
  */
 export function evaluateBip125Rbf(params: {
   originalVBytes: number;
@@ -243,16 +358,41 @@ export function evaluateBip125Rbf(params: {
   evictedChildCount: number;
   evictedChildFeeSat: number;
   evictedChildVBytes: number;
+  /** Descendants that would also be evicted together with the conflict. */
+  evictedDescendantCount?: number;
+  evictedDescendantFeeSat?: number;
+  evictedDescendantVBytes?: number;
   addsUnconfirmedInput: boolean;
   replacementVBytes: number;
   replacementFeeSat: number;
   incrementalRelayFeePerKvb?: number;
+  /** Minimum relay fee of the simulated node (sat/kvB). Default 1000 = 1 sat/vB. */
+  minRelayFeePerKvb?: number;
+  /** Replacement policy of the simulated node. Default 'opt-in'. */
+  mode?: MempoolRbfMode;
+  /** Max number of transactions a replacement may evict. Default 100. */
+  maxEvictedTransactions?: number;
+  /** Label of the policy assumption, shown to the user. */
+  policyLabel?: string;
 }): Bip125Evaluation {
+  const mode: MempoolRbfMode = params.mode ?? 'opt-in';
+  const signalingRequired = mode === 'opt-in';
+  const policyLabel =
+    params.policyLabel ??
+    (mode === 'full-rbf'
+      ? 'Kebijakan simulasi node: Full-RBF (sinyal tidak disyaratkan)'
+      : 'Kebijakan simulasi node: Opt-in RBF BIP 125');
   const incrementalPerKvb =
     params.incrementalRelayFeePerKvb ?? DEFAULT_INCREMENTAL_RELAY_FEE_PER_KVB;
-  const evictedTotalFeeSat = params.originalFeeSat + params.evictedChildFeeSat;
-  const evictedTotalVBytes = params.originalVBytes + params.evictedChildVBytes;
-  const evictedCount = 1 + params.evictedChildCount;
+  const minRelayFeePerKvb = params.minRelayFeePerKvb ?? DEFAULT_MIN_RELAY_FEE_PER_KVB;
+  const maxEvicted = params.maxEvictedTransactions ?? MAX_BIP125_REPLACEMENT_CANDIDATES;
+  const descendantCount = Math.max(0, params.evictedDescendantCount ?? 0);
+  const descendantFee = Math.max(0, params.evictedDescendantFeeSat ?? 0);
+  const descendantVBytes = Math.max(0, params.evictedDescendantVBytes ?? 0);
+
+  const evictedTotalFeeSat = params.originalFeeSat + params.evictedChildFeeSat + descendantFee;
+  const evictedTotalVBytes = params.originalVBytes + params.evictedChildVBytes + descendantVBytes;
+  const evictedTotalCount = 1 + params.evictedChildCount + descendantCount;
 
   const originalFeeRate = computeFeeRate(params.originalFeeSat, params.originalVBytes);
   const replacementFeeRate = computeFeeRate(params.replacementFeeSat, params.replacementVBytes);
@@ -262,27 +402,37 @@ export function evaluateBip125Rbf(params: {
     incrementalPerKvb
   );
 
-  // Rule 3 requires >= sum of all evicted fees; Rule 4 requires extra >= incremental relay fee for replacement size;
-  // plus Bitcoin Core's PaysForRBF requires replacement feerate > max conflicting feerate.
+  // The replacement must outpay the whole evicted package, not just the original tx.
   const minAbsoluteFeeSat = evictedTotalFeeSat + incrementalFeeRequiredSat;
-  const minFeeRateRequiredSatPerVb = originalFeeRate;
+  const evictedPackageRate = computeFeeRate(evictedTotalFeeSat, evictedTotalVBytes);
+  const minFeeRateRequiredSatPerVb = Math.max(originalFeeRate, evictedPackageRate);
+  const replacementMeetsMinRelayFee = replacementFeeRate >= minRelayFeePerKvb / 1000;
 
-  const rule1 = params.originalSequence <= RBF_MAX_SEQUENCE;
+  const signalingPassed = params.originalSequence <= RBF_MAX_SEQUENCE;
+  const rule1 = mode === 'full-rbf' ? true : signalingPassed;
   const rule2 = !params.addsUnconfirmedInput;
   const rule3 =
     params.replacementFeeSat >= evictedTotalFeeSat &&
-    replacementFeeRate > originalFeeRate;
+    replacementFeeRate > minFeeRateRequiredSatPerVb ||
+    (params.replacementFeeSat >= evictedTotalFeeSat &&
+      evictedTotalCount === 1 &&
+      replacementFeeRate > originalFeeRate);
   const rule4 = params.replacementFeeSat >= minAbsoluteFeeSat;
-  const rule5 = evictedCount <= MAX_BIP125_REPLACEMENT_CANDIDATES;
+  const rule5 = evictedTotalCount <= maxEvicted;
+  const rule6 = replacementMeetsMinRelayFee;
 
   const rules: Bip125RuleCheck[] = [
     {
       ruleNumber: 1,
-      title: 'Aturan 1 — Sinyal Opt-In (nSequence)',
+      title: signalingRequired
+        ? 'Aturan 1 — Sinyal Opt-In (nSequence)'
+        : 'Aturan 1 — Sinyal Tidak Disyaratkan (Full-RBF)',
       passed: rule1,
-      detail: rule1
-        ? `nSequence = 0x${params.originalSequence.toString(16)} (≤ 0xfffffffd), transaksi awal mengizinkan RBF.`
-        : `nSequence = 0x${params.originalSequence.toString(16)} (> 0xfffffffd), transaksi ditandai final oleh pengirim.`,
+      detail: signalingRequired
+        ? signalingPassed
+          ? `nSequence = 0x${params.originalSequence.toString(16)} (≤ 0xfffffffd), transaksi awal mengizinkan RBF.`
+          : `nSequence = 0x${params.originalSequence.toString(16)} (> 0xfffffffd), transaksi ditandai final oleh pengirim.`
+        : `Mode Full-RBF pada node yang disimulasikan: transaksi boleh diganti walau tanpa sinyal opt-in (nSequence = 0x${params.originalSequence.toString(16)}). Ini pilihan kebijakan node, bukan aturan konsensus; aturan fee di bawah tetap harus lolos.`,
     },
     {
       ruleNumber: 2,
@@ -294,11 +444,11 @@ export function evaluateBip125Rbf(params: {
     },
     {
       ruleNumber: 3,
-      title: 'Aturan 3 — Bayar Lebih Tinggi dari Semua Transaksi yang Diganti',
+      title: 'Aturan 3 — Bayar Lebih Tinggi dari Semua Transaksi yang Digusur',
       passed: rule3,
       detail: rule3
-        ? `Fee baru (${params.replacementFeeSat} sat · ${replacementFeeRate.toFixed(2)} sat/vB) melampaui total fee diganti (${evictedTotalFeeSat} sat · ${originalFeeRate.toFixed(2)} sat/vB).`
-        : `Harus membayar ≥ ${evictedTotalFeeSat} sat dan fee rate > ${originalFeeRate.toFixed(2)} sat/vB.`,
+        ? `Fee baru (${params.replacementFeeSat} sat · ${replacementFeeRate.toFixed(2)} sat/vB) melampaui total fee yang digusur (${evictedTotalFeeSat} sat, termasuk ${descendantCount} descendant) dan fee rate paket tergusur (${minFeeRateRequiredSatPerVb.toFixed(2)} sat/vB).`
+        : `Harus membayar ≥ ${evictedTotalFeeSat} sat (termasuk ${descendantCount} descendant) dan fee rate > ${minFeeRateRequiredSatPerVb.toFixed(2)} sat/vB.`,
     },
     {
       ruleNumber: 4,
@@ -310,29 +460,112 @@ export function evaluateBip125Rbf(params: {
     },
     {
       ruleNumber: 5,
-      title: 'Aturan 5 — Batas Maksimum 100 Transaksi Tergusur',
+      title: 'Aturan 5 — Batas Jumlah Transaksi Tergusur',
       passed: rule5,
       detail: rule5
-        ? `Total transaksi yang digusur = ${evictedCount} (≤ ${MAX_BIP125_REPLACEMENT_CANDIDATES}).`
-        : `Melebihi batas ${MAX_BIP125_REPLACEMENT_CANDIDATES} transaksi (${evictedCount} digusur) untuk mencegah serangan DoS mempool.`,
+        ? `Total transaksi yang digusur = ${evictedTotalCount} (1 konflik + ${params.evictedChildCount} child + ${descendantCount} descendant; ≤ ${maxEvicted}).`
+        : `Melebihi batas ${maxEvicted} transaksi (${evictedTotalCount} digusur) untuk mencegah serangan DoS mempool.`,
+    },
+    {
+      ruleNumber: 6,
+      title: 'Aturan 6 — Memenuhi Minimum Relay Fee Node',
+      passed: rule6,
+      detail: rule6
+        ? `Fee rate pengganti ${replacementFeeRate.toFixed(2)} sat/vB ≥ minimum relay ${minRelayFeePerKvb / 1000} sat/vB dari kebijakan yang dipilih.`
+        : `Fee rate pengganti ${replacementFeeRate.toFixed(2)} sat/vB < minimum relay ${minRelayFeePerKvb / 1000} sat/vB. Naikkan fee atau pilih kebijakan node lain.`,
     },
   ];
 
   return {
-    accepted: rule1 && rule2 && rule3 && rule4 && rule5,
+    accepted: rule1 && rule2 && rule3 && rule4 && rule5 && rule6,
+    mode,
+    policyLabel,
+    signalingRequired,
+    signalingPassed,
     originalFeeRate,
     evictedTotalFeeSat,
     evictedTotalVBytes,
+    evictedTotalCount,
+    evictedDescendantCount: descendantCount,
     replacementFeeRate,
     incrementalFeeRequiredSat,
     minAbsoluteFeeSat,
     minFeeRateRequiredSatPerVb,
+    minRelayFeePerKvb,
+    replacementMeetsMinRelayFee,
     rules,
   };
 }
 
+export interface CpfpPackageItem {
+  vBytes: number;
+  feeSat: number;
+  label?: string;
+}
+
+export interface CpfpMultiEvaluation extends CpfpEvaluation {
+  parentCount: number;
+  childCount: number;
+  parentFeeRates: number[];
+  childFeeRates: number[];
+  /** Aggregate fee rate of all parents (before any child helps). */
+  parentsFeeRate: number;
+  /** Aggregate fee rate of all children. */
+  childrenFeeRate: number;
+  /** Minimum extra fee the children together must add to reach the target. */
+  minAdditionalFeeFromChildrenSat: number;
+  rescuedPackage: boolean;
+}
+
 /**
- * Evaluates Child-Pays-For-Parent (CPFP) ancestor package feerate.
+ * Evaluates a CPFP package with one or more unconfirmed parents and one or more
+ * children. The package score is always total fee ÷ total vBytes of the WHOLE
+ * package — never a single parent's own rate.
+ */
+export function evaluateCpfpPackageMulti(params: {
+  parents: CpfpPackageItem[];
+  children: CpfpPackageItem[];
+  targetMempoolCutoffSatPerVb: number;
+}): CpfpMultiEvaluation {
+  const parents = params.parents.filter((t) => t.vBytes > 0);
+  const children = params.children.filter((t) => t.vBytes > 0);
+  const parentFeeSat = parents.reduce((sum, t) => sum + Math.max(0, t.feeSat), 0);
+  const parentVBytes = parents.reduce((sum, t) => sum + Math.max(0, t.vBytes), 0);
+  const childFeeSat = children.reduce((sum, t) => sum + Math.max(0, t.feeSat), 0);
+  const childVBytes = children.reduce((sum, t) => sum + Math.max(0, t.vBytes), 0);
+
+  const packageFeeSat = parentFeeSat + childFeeSat;
+  const packageVBytes = parentVBytes + childVBytes;
+  const effectiveFeeRate = computeFeeRate(packageFeeSat, packageVBytes);
+  const rescuedPackage = effectiveFeeRate >= params.targetMempoolCutoffSatPerVb;
+
+  const targetTotalFeeSat = Math.ceil(params.targetMempoolCutoffSatPerVb * packageVBytes);
+  const minAdditionalFeeFromChildrenSat = Math.max(0, targetTotalFeeSat - parentFeeSat);
+  const feeShortfallSat = Math.max(0, minAdditionalFeeFromChildrenSat - childFeeSat);
+
+  return {
+    parentFeeRate: computeFeeRate(parentFeeSat, parentVBytes),
+    childFeeRate: computeFeeRate(childFeeSat, childVBytes),
+    packageFeeSat,
+    packageVBytes,
+    effectiveFeeRate,
+    rescuedParent: rescuedPackage,
+    minChildFeeNeededSat: minAdditionalFeeFromChildrenSat,
+    feeShortfallSat,
+    parentCount: parents.length,
+    childCount: children.length,
+    parentFeeRates: parents.map((t) => computeFeeRate(t.feeSat, t.vBytes)),
+    childFeeRates: children.map((t) => computeFeeRate(t.feeSat, t.vBytes)),
+    parentsFeeRate: computeFeeRate(parentFeeSat, parentVBytes),
+    childrenFeeRate: computeFeeRate(childFeeSat, childVBytes),
+    minAdditionalFeeFromChildrenSat,
+    rescuedPackage,
+  };
+}
+
+/**
+ * Evaluates Child-Pays-For-Parent (CPFP) ancestor package feerate (1 parent + 1 child).
+ * Prefer evaluateCpfpPackageMulti for packages with several parents/children.
  */
 export function evaluateCpfpPackage(params: {
   parentVBytes: number;
@@ -341,25 +574,19 @@ export function evaluateCpfpPackage(params: {
   childFeeSat: number;
   targetMempoolCutoffSatPerVb: number;
 }): CpfpEvaluation {
-  const parentFeeRate = computeFeeRate(params.parentFeeSat, params.parentVBytes);
-  const childFeeRate = computeFeeRate(params.childFeeSat, params.childVBytes);
-  const packageFeeSat = params.parentFeeSat + params.childFeeSat;
-  const packageVBytes = params.parentVBytes + params.childVBytes;
-  const effectiveFeeRate = computeFeeRate(packageFeeSat, packageVBytes);
-  const rescuedParent = effectiveFeeRate >= params.targetMempoolCutoffSatPerVb;
-
-  const targetTotalFeeSat = Math.ceil(params.targetMempoolCutoffSatPerVb * packageVBytes);
-  const minChildFeeNeededSat = Math.max(0, targetTotalFeeSat - params.parentFeeSat);
-  const feeShortfallSat = Math.max(0, minChildFeeNeededSat - params.childFeeSat);
-
+  const multi = evaluateCpfpPackageMulti({
+    parents: [{ vBytes: params.parentVBytes, feeSat: params.parentFeeSat }],
+    children: [{ vBytes: params.childVBytes, feeSat: params.childFeeSat }],
+    targetMempoolCutoffSatPerVb: params.targetMempoolCutoffSatPerVb,
+  });
   return {
-    parentFeeRate,
-    childFeeRate,
-    packageFeeSat,
-    packageVBytes,
-    effectiveFeeRate,
-    rescuedParent,
-    minChildFeeNeededSat,
-    feeShortfallSat,
+    parentFeeRate: multi.parentFeeRate,
+    childFeeRate: multi.childFeeRate,
+    packageFeeSat: multi.packageFeeSat,
+    packageVBytes: multi.packageVBytes,
+    effectiveFeeRate: multi.effectiveFeeRate,
+    rescuedParent: multi.rescuedParent,
+    minChildFeeNeededSat: multi.minChildFeeNeededSat,
+    feeShortfallSat: multi.feeShortfallSat,
   };
 }

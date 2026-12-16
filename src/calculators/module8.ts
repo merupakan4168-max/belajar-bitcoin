@@ -98,6 +98,17 @@ export const MODULE8_CALCULATOR: CalculatorDefinition = {
       hint: 'Ambang fee rate minimum agar transaksi terpilih masuk ke blok berikut.',
     },
     {
+      id: 'rbfMode',
+      label: 'Kebijakan RBF node simulasi',
+      type: 'select',
+      defaultValue: 'optin',
+      options: [
+        { value: 'optin', label: 'Opt-in BIP 125 (wajib sinyal nSequence)' },
+        { value: 'full', label: 'Full-RBF (sinyal tidak disyaratkan)' },
+      ],
+      hint: 'Mode Full-RBF hanya menghapus syarat Rule 1. Aturan fee dan minimum relay tetap berlaku. Ini kebijakan node, bukan konsensus.',
+    },
+    {
       id: 'rbfSignal',
       label: 'Status nSequence transaksi awal (BIP 125)',
       type: 'select',
@@ -120,6 +131,7 @@ export const MODULE8_CALCULATOR: CalculatorDefinition = {
         secondFeeSat: '2961',
         targetCutoff: '12',
         rbfSignal: 'optin',
+        rbfMode: 'optin',
       },
     },
     {
@@ -132,6 +144,7 @@ export const MODULE8_CALCULATOR: CalculatorDefinition = {
         secondFeeSat: '1692',
         targetCutoff: '12',
         rbfSignal: 'optin',
+      rbfMode: 'optin',
       },
     },
     {
@@ -144,6 +157,7 @@ export const MODULE8_CALCULATOR: CalculatorDefinition = {
         secondFeeSat: '1541',
         targetCutoff: '10',
         rbfSignal: 'optin',
+      rbfMode: 'optin',
       },
     },
     {
@@ -156,6 +170,20 @@ export const MODULE8_CALCULATOR: CalculatorDefinition = {
         secondFeeSat: '4588',
         targetCutoff: '15',
         rbfSignal: 'final',
+      rbfMode: 'optin',
+      },
+    },
+    {
+      id: 'full-rbf-final',
+      label: 'Full-RBF terima tx final',
+      values: {
+        parentVBytes: '141',
+        parentFeeSat: '423',
+        secondVBytes: '141',
+        secondFeeSat: '1692',
+        targetCutoff: '12',
+        rbfSignal: 'final',
+        rbfMode: 'full',
       },
     },
   ],
@@ -205,6 +233,7 @@ export const MODULE8_CALCULATOR: CalculatorDefinition = {
       replacementVBytes: secondVBytes,
       replacementFeeSat: secondFeeSat,
       incrementalRelayFeePerKvb: DEFAULT_INCREMENTAL_RELAY_FEE_PER_KVB,
+      mode: values.rbfMode === 'full' ? 'full-rbf' : 'opt-in',
     });
 
     const cpfp = evaluateCpfpPackage({
@@ -274,7 +303,7 @@ export const MODULE8_CALCULATOR: CalculatorDefinition = {
           title: 'Cek syarat minimum RBF (BIP 125 Rule 3 + Rule 4)',
           formula: 'minRbfFee = oldFee + ceil(newVBytes × incrementalFeePerKb ÷ 1000)',
           substitution: `${fmt(parentFeeSat)} + ceil(${fmt(secondVBytes)} × 1000 ÷ 1000)`,
-          result: `${fmt(rbf.minAbsoluteFeeSat)} sat — Status BIP 125: ${
+          result: `${fmt(rbf.minAbsoluteFeeSat)} sat — Status kebijakan RBF (${rbf.mode}): ${
             rbf.accepted ? 'LOLOS' : 'DITOLAK'
           }`,
           tone: rbf.accepted ? 'good' : 'warn',
@@ -303,9 +332,11 @@ export const MODULE8_CALCULATOR: CalculatorDefinition = {
         `CPFP child own rate = ${cpfp.childFeeRate.toFixed(2)} sat/vB · package rate = ${cpfp.effectiveFeeRate.toFixed(2)} sat/vB`,
       ],
       note:
-        sequence > RBF_MAX_SEQUENCE
-          ? 'Karena nSequence transaksi awal bersifat final (0xffffffff), node mempool menolak RBF (Rule 1). Pengirim atau penerima tetap bisa mempercepatnya memakai CPFP dengan membelanjakan salah satu output transaksi tersebut.'
-          : 'RBF mengganti transaksi lama secara langsung (lebih hemat vByte), sedangkan CPFP menambah transaksi anak baru agar penambang mau menambang paket parent + child sekaligus.',
+        sequence > RBF_MAX_SEQUENCE && rbf.mode === 'opt-in'
+          ? 'Karena nSequence transaksi awal bersifat final (0xffffffff), kebijakan opt-in menolak RBF (Rule 1). Pengirim atau penerima tetap bisa mempercepatnya memakai CPFP dengan membelanjakan salah satu output transaksi tersebut.'
+          : rbf.mode === 'full-rbf'
+            ? 'Mode Full-RBF pada node simulasi: syarat sinyal Rule 1 dilewati, tetapi aturan fee (Rule 3/4), batas penggusuran (Rule 5), dan minimum relay (Rule 6) tetap harus lolos. Ini kebijakan relay node, bukan konsensus.'
+            : 'RBF mengganti transaksi lama secara langsung (lebih hemat vByte), sedangkan CPFP menambah transaksi anak baru agar penambang mau menambang paket parent + child sekaligus.',
     };
   },
 };

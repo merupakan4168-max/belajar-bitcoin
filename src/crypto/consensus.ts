@@ -1,10 +1,18 @@
-// Real Bitcoin Core Block Validation, Merkle Root (CVE-2012-2459 mutation detection),
-// ContextualCheckBlock (BIP 34, BIP 113 MTP), ConnectBlock (Coinbase maturity & reward),
-// and GetBlockProof / nChainWork fork selection.
+// Educational model of the three block-validation layers, mirroring Bitcoin Core's
+// CheckBlock (structural), ContextualCheckBlock (contextual), and ConnectBlock (state).
+// IMPORTANT LIMIT: unless a real `headerInput` / `txidsDisplayHex` is supplied, several
+// checks are driven by BOOLEAN FIXTURES from the caller (e.g. headerPowValid). A fixture
+// pass is a simulation input, NOT protocol proof; such checks are labelled
+// evidence='fixture-boolean' in the report, and `consensusValidated` is always false.
 // References: src/validation.cpp, src/consensus/merkle.cpp, src/chain.cpp, src/pow.cpp
 
 import { bytesToHex, hexToBytes, reverseHexBytes, sha256dFast } from './hash';
-import { compactBitsToTarget, getBlockSubsidy } from './pow';
+import {
+  compactBitsToTarget,
+  evaluateBlockHeaderPow,
+  getBlockSubsidy,
+  type BlockHeaderInput,
+} from './pow';
 
 export const MAX_BLOCK_WEIGHT = 4_000_000;
 export const MAX_BLOCK_SIGOPS_COST = 80_000;
@@ -110,13 +118,33 @@ export interface SimulatedBlockValidationInput {
   totalInputsSat: number;
   totalRegularOutputsSat: number;
   coinbaseClaimSat: number;
+  /**
+   * Optional REAL header (80-byte fields). When present, PoW is computed from it
+   * (mainnet-limit mode) instead of trusting `headerPowValid`.
+   */
+  headerInput?: BlockHeaderInput;
+  /** Optional REAL txid list (display hex). When present, the Merkle root and
+   *  duplicate detection are computed from these ids instead of synthetic ones. */
+  txidsDisplayHex?: string[];
+  /** Optional expected difficulty (nBits) from the previous block context. */
+  expectedBits?: number;
+  /** Optional previous-block hash the header must point to (contextual check). */
+  previousBlockHashHex?: string;
 }
 
 export type ValidationStage = 'CheckBlock' | 'ContextualCheckBlock' | 'ConnectBlock';
 
+export type ValidationCategory = 'structural' | 'contextual' | 'state';
+
+export type ValidationEvidence = 'computed' | 'fixture-boolean';
+
 export interface ValidationStepCheck {
   id: string;
   stage: ValidationStage;
+  /** Audit grouping: structural (context-free), contextual (chain context), state (UTXO set). */
+  category: ValidationCategory;
+  /** 'computed' = derived here from supplied data; 'fixture-boolean' = caller-supplied boolean. */
+  evidence: ValidationEvidence;
   coreSymbol: string;
   label: string;
   passed: boolean;
@@ -124,8 +152,23 @@ export interface ValidationStepCheck {
   detail: string;
 }
 
+export interface ValidationStageSummary {
+  category: ValidationCategory;
+  stage: ValidationStage;
+  title: string;
+  total: number;
+  passedCount: number;
+  failedCount: number;
+  /** How the checks in this stage obtained their verdicts. */
+  evidenceKinds: ValidationEvidence[];
+}
+
 export interface BlockValidationReport {
+  /** True only when every check in this SIMULATION model passed. */
   accepted: boolean;
+  /** Always false: this educational model is not a Bitcoin Core validator. */
+  consensusValidated: false;
+  isSimulation: true;
   failedStage: ValidationStage | null;
   firstRejectCode: string | null;
   calculatedSubsidySat: number;
@@ -134,32 +177,61 @@ export interface BlockValidationReport {
   computedMerkleRoot: string;
   merkleMutated: boolean;
   checks: ValidationStepCheck[];
+  stageSummaries: ValidationStageSummary[];
+  fixtureCheckIds: string[];
+  computedCheckIds: string[];
+  /** Checks deliberately not implemented by this model (must be shown to the user). */
+  notImplementedChecks: string[];
+  limitations: string[];
 }
 
+export const BLOCK_VALIDATION_NOT_IMPLEMENTED: string[] = [
+  'Eksekusi skrip per transaksi (script validation) — tidak dijalankan di model ini',
+  'Witness commitment (BIP 141) di coinbase — tidak diperiksa',
+  'Aturan deployment/versionhs (BIP 9 lineage) — tidak diperiksa',
+  'SigOps cost dihitung dari transaksi — di sini angka diberikan pemanggil',
+  'Block weight dihitung dari serialisasi — di sini angka diberikan pemanggil',
+  'BIP 68 sequence locks terperinci per input — disederhanakan menjadi satu boolean fixture',
+];
+
 export function validateBlockConsensus(input: SimulatedBlockValidationInput): BlockValidationReport {
-  const txids = Array.from({ length: Math.max(1, input.txCount) }, (_, idx) => {
-    const seed = idx === 1 && input.duplicateTxidInBlock ? 0 : idx + 1;
-    const raw = new TextEncoder().encode(`btc-block-${input.height}-tx-${seed}`);
-    return sha256dFast(raw).displayHexBigEndian;
-  });
+  const usingRealTxids = Array.isArray(input.txidsDisplayHex) && input.txidsDisplayHex.length > 0;
+  const txids = usingRealTxids
+    ? input.txidsDisplayHex!.map((t) => t.trim().toLowerCase())
+    : Array.from({ length: Math.max(1, input.txCount) }, (_, idx) => {
+        const seed = idx === 1 && input.duplicateTxidInBlock ? 0 : idx + 1;
+        const raw = new TextEncoder().encode(`btc-block-${input.height}-tx-${seed}`);
+        return sha256dFast(raw).displayHexBigEndian;
+      });
+  const hasDuplicateRealTxid = new Set(txids).size !== txids.length;
+  const realHeaderPow = input.headerInput
+    ? evaluateBlockHeaderPow(input.headerInput, 'mainnet-limit')
+    : null;
+  const powPassed = realHeaderPow ? realHeaderPow.meetsTarget : input.headerPowValid;
 
   const merkle = computeBlockMerkleRoot(txids);
   const subsidy = Number(getBlockSubsidy(input.height).subsidySat);
   const totalFeesSat = Math.max(0, input.totalInputsSat - input.totalRegularOutputsSat);
   const maxAllowedCoinbaseSat = subsidy + totalFeesSat;
 
-  const checks: ValidationStepCheck[] = [
+  const rawChecks: Array<Omit<ValidationStepCheck, 'category' | 'evidence'>> = [
     // STAGE 1: CheckBlock (Context-free)
     {
       id: 'pow-header',
       stage: 'CheckBlock',
       coreSymbol: 'CheckBlockHeader / CheckProofOfWork',
       label: 'Header 80-byte memenuhi target PoW',
-      passed: input.headerPowValid,
+      passed: powPassed,
       rejectCode: 'high-hash',
-      detail: input.headerPowValid
-        ? 'SHA-256d(header) <= target dari nBits.'
-        : 'Hash header melebihi target nBits sehingga blok ditolak langsung.',
+      detail: realHeaderPow
+        ? realHeaderPow.meetsTarget
+          ? `Dihitung dari header_input: SHA-256d(header)=${realHeaderPow.blockHashDisplayHex.slice(0, 16)}… <= target nBits 0x${(
+              (input.headerInput!.bits >>> 0
+            ).toString(16).padStart(8, '0'))} (mode mainnet-limit).`
+          : `Dihitung dari header_input: hash melebihi target nBits atau target di luar pow limit mainnet.`
+        : input.headerPowValid
+          ? 'FIXTURE: SHA-256d(header) <= target dari nBits (boolean dari pemanggil, bukan dihitung di sini).'
+          : 'FIXTURE: hash header melebihi target nBits sehingga blok ditolak langsung (boolean dari pemanggil).',
     },
     {
       id: 'block-weight',
@@ -198,10 +270,16 @@ export function validateBlockConsensus(input: SimulatedBlockValidationInput): Bl
       stage: 'CheckBlock',
       coreSymbol: 'BlockMerkleRoot',
       label: 'Merkle root cocok & bebas mutasi CVE-2012-2459',
-      passed: !input.merkleRootOverrideBad && !merkle.mutated && !input.duplicateTxidInBlock,
-      rejectCode: merkle.mutated || input.duplicateTxidInBlock ? 'bad-txns-duplicate' : 'bad-txnmrklroot',
+      passed:
+        !input.merkleRootOverrideBad &&
+        !merkle.mutated &&
+        !(usingRealTxids ? hasDuplicateRealTxid : input.duplicateTxidInBlock),
+      rejectCode:
+        merkle.mutated || (usingRealTxids ? hasDuplicateRealTxid : input.duplicateTxidInBlock)
+          ? 'bad-txns-duplicate'
+          : 'bad-txnmrklroot',
       detail:
-        merkle.mutated || input.duplicateTxidInBlock
+        merkle.mutated || (usingRealTxids ? hasDuplicateRealTxid : input.duplicateTxidInBlock)
           ? 'Terdeteksi TXID kembar / pohon Merkle termutasi (mutated = true).'
           : input.merkleRootOverrideBad
             ? 'hashMerkleRoot di header tidak cocok dengan hasil perhitungan isi transaksi.'
@@ -291,10 +369,89 @@ export function validateBlockConsensus(input: SimulatedBlockValidationInput): Bl
     },
   ];
 
+  // Optional computed contextual checks that need a real header.
+  if (input.headerInput && input.expectedBits !== undefined) {
+    rawChecks.splice(5, 0, {
+      id: 'expected-difficulty',
+      stage: 'ContextualCheckBlock',
+      coreSymbol: 'GetNextWorkRequired',
+      label: 'nBits header sama dengan difficulty yang diharapkan konteks rantai',
+      passed: (input.headerInput.bits >>> 0) === (input.expectedBits >>> 0),
+      rejectCode: 'bad-diffbits',
+      detail:
+        (input.headerInput.bits >>> 0) === (input.expectedBits >>> 0)
+          ? `nBits header = 0x${(input.headerInput.bits >>> 0).toString(16).padStart(8, '0')} sesuai konteks.`
+          : `nBits header 0x${(input.headerInput.bits >>> 0).toString(16).padStart(8, '0')} != yang diharapkan 0x${(input.expectedBits >>> 0).toString(16).padStart(8, '0')}.`,
+    });
+  }
+  if (input.headerInput && input.previousBlockHashHex) {
+    const prevOk =
+      input.headerInput.prevBlockHex.trim().toLowerCase() ===
+      input.previousBlockHashHex.trim().toLowerCase();
+    rawChecks.splice(6, 0, {
+      id: 'prev-block-hash',
+      stage: 'ContextualCheckBlock',
+      coreSymbol: 'CBlockHeader::hashPrevBlock',
+      label: 'Header menunjuk ke blok sebelumnya yang benar',
+      passed: prevOk,
+      rejectCode: 'bad-prevblk',
+      detail: prevOk
+        ? `hashPrevBlock cocok dengan konteks: ${input.previousBlockHashHex.slice(0, 16)}…`
+        : 'hashPrevBlock tidak cocok dengan blok sebelumnya pada konteks rantai.',
+    });
+  }
+
+  const computedIds = new Set([
+    'block-weight',
+    'block-sigops',
+    'merkle-root',
+    'value-conservation',
+    'coinbase-reward',
+    ...(realHeaderPow ? ['pow-header'] : []),
+    ...(input.headerInput && input.expectedBits !== undefined ? ['expected-difficulty'] : []),
+    ...(input.headerInput && input.previousBlockHashHex ? ['prev-block-hash'] : []),
+  ]);
+  const checks: ValidationStepCheck[] = rawChecks.map((c) => ({
+    ...c,
+    category:
+      c.stage === 'CheckBlock'
+        ? ('structural' as const)
+        : c.stage === 'ContextualCheckBlock'
+          ? ('contextual' as const)
+          : ('state' as const),
+    evidence: (computedIds.has(c.id) ? 'computed' : 'fixture-boolean') as ValidationEvidence,
+  }));
+
+  const stageMeta: Array<{ stage: ValidationStage; category: ValidationCategory; title: string }> = [
+    { stage: 'CheckBlock', category: 'structural', title: 'Structural — context-free (CheckBlock)' },
+    {
+      stage: 'ContextualCheckBlock',
+      category: 'contextual',
+      title: 'Contextual — konteks rantai (ContextualCheckBlock)',
+    },
+    { stage: 'ConnectBlock', category: 'state', title: 'State — UTXO & ekonomi (ConnectBlock)' },
+  ];
+  const stageSummaries: ValidationStageSummary[] = stageMeta.map((meta) => {
+    const inStage = checks.filter((c) => c.stage === meta.stage);
+    return {
+      category: meta.category,
+      stage: meta.stage,
+      title: meta.title,
+      total: inStage.length,
+      passedCount: inStage.filter((c) => c.passed).length,
+      failedCount: inStage.filter((c) => !c.passed).length,
+      evidenceKinds: [...new Set(inStage.map((c) => c.evidence))],
+    };
+  });
+
   const firstFailed = checks.find((c) => !c.passed) ?? null;
+  const fixtureCheckIds = checks.filter((c) => c.evidence === 'fixture-boolean').map((c) => c.id);
+  const computedCheckIds = checks.filter((c) => c.evidence === 'computed').map((c) => c.id);
 
   return {
     accepted: firstFailed === null,
+    consensusValidated: false,
+    isSimulation: true,
     failedStage: firstFailed ? firstFailed.stage : null,
     firstRejectCode: firstFailed ? firstFailed.rejectCode : null,
     calculatedSubsidySat: subsidy,
@@ -303,6 +460,17 @@ export function validateBlockConsensus(input: SimulatedBlockValidationInput): Bl
     computedMerkleRoot: merkle.merkleRootHex,
     merkleMutated: merkle.mutated,
     checks,
+    stageSummaries,
+    fixtureCheckIds,
+    computedCheckIds,
+    notImplementedChecks: [...BLOCK_VALIDATION_NOT_IMPLEMENTED],
+    limitations: [
+      'Model simulasi edukasi tiga tahap — BUKAN validator Bitcoin Core. Lolos di sini tidak berarti blok diterima node Bitcoin mana pun.',
+      fixtureCheckIds.length > 0
+        ? `Pemeriksaan berbasis boolean fixture dari pemanggil (bukan dihitung): ${fixtureCheckIds.join(', ')}. Berikan headerInput/txidsDisplayHex asli agar PoW, difficulty, prev-hash, dan Merkle dihitung nyata.`
+        : 'Semua pemeriksaan yang dijalankan dihitung dari data yang diberikan; pemeriksaan yang belum diimplementasikan tetap tercantum di bawah.',
+      'Keberadaan UTXO, umur coinbase, posisi coinbase, BIP 34, dan finalitas masih berupa ringkasan/boolean pada model ini — lihat daftar belum diimplementasikan.',
+    ],
   };
 }
 

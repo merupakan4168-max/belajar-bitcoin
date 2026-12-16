@@ -218,7 +218,7 @@ export function PowMiningSimulator() {
     <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-xs font-medium text-amber-300">
-          03. Simulator Interaktif (SHA-256d Header 80-Byte &amp; Konsensus PoW Nyata)
+          03. Simulator Interaktif (SHA-256d Header 80-Byte &amp; CheckProofOfWork)
         </div>
         <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Tambang Header Blok 80-Byte, Dekode nBits, dan Simulasi Retarget
@@ -388,6 +388,25 @@ export function PowMiningSimulator() {
               ) : (
                 <>
                   <div
+                    className={`rounded-xl border p-3 text-xs leading-relaxed sm:p-4 ${
+                      headerEval.mode === 'mainnet-limit'
+                        ? 'border-sky-700 bg-sky-950/35 text-sky-100'
+                        : 'border-amber-600 bg-amber-950/40 text-amber-100'
+                    }`}
+                  >
+                    <strong className="font-semibold [overflow-wrap:anywhere]">
+                      {headerEval.mode === 'mainnet-limit'
+                        ? 'MODE MAINNET-LIMIT — diperiksa terhadap pow limit mainnet asli.'
+                        : 'MODE SANDBOX-DEMO — target latihan jauh lebih mudah dari mainnet.'}
+                    </strong>{' '}
+                    <span className="[overflow-wrap:anywhere]">{headerEval.limitsNote}</span>
+                    {headerEval.targetAboveMainnetLimit ? (
+                      <span className="mt-1 block font-semibold [overflow-wrap:anywhere]">
+                        Target nBits saat ini berada di atas pow limit mainnet.
+                      </span>
+                    ) : null}
+                  </div>
+                  <div
                     className={`rounded-xl border p-4 sm:p-5 ${
                       headerEval.meetsTarget
                         ? 'border-emerald-700 bg-emerald-950/35 text-emerald-100'
@@ -403,7 +422,7 @@ export function PowMiningSimulator() {
                         )}
                         <span>
                           {headerEval.meetsTarget
-                            ? 'CheckProofOfWork() = TRUE (BLOK SAH)'
+                            ? 'CheckProofOfWork() = TRUE (hash <= target)'
                             : 'CheckProofOfWork() = FALSE (Hash > Target)'}
                         </span>
                       </div>
