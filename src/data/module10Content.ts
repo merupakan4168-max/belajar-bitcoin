@@ -132,7 +132,7 @@ export function getBlockProof(nBits: number): bigint {
     originalSummary:
       'Trik aljabar (~target / (target + 1)) + 1 menghindari kebutuhan tipe data 257-bit di C++ karena 2^256 tidak muat di uint256.',
     simplifiedSummary:
-      'Kode TypeScript menerapkan identitas aljabar yang identik sehingga nilai nChainWork cabang fork 100% cocok dengan log Bitcoin Core.',
+      'Kode TypeScript menerapkan identitas aljabar yang identik sehingga nilai nChainWork cabang fork sama dengan rumus GetBlockProof Bitcoin Core untuk input yang sama.',
   },
 ];
 

@@ -27,14 +27,14 @@ export function TechnicalAccuracyPanel({ moduleId }: TechnicalAccuracyPanelProps
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-sky-900 dark:text-sky-300">
               <FileCode2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Catatan Teknis Mendalam &amp; Keakuratan Sistem Asli Bitcoin</span>
+              <span>Catatan Teknis Mendalam &amp; Keakuratan terhadap Spesifikasi Bitcoin</span>
             </div>
-            <h3
+            <span
               id={`tech-note-heading-${moduleId}`}
-              className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+              className="block text-sm font-semibold text-slate-900 dark:text-slate-100"
             >
               {note.title}
-            </h3>
+            </span>
           </div>
 
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 self-start sm:self-center shrink-0">
@@ -120,7 +120,7 @@ export function TechnicalAccuracyPanel({ moduleId }: TechnicalAccuracyPanelProps
               </div>
             </div>
 
-            {/* Audit Transparan: Apa yang 100% Sama vs Penyesuaian Belajar */}
+            {/* Audit Transparan: poin terverifikasi vs penyesuaian belajar */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 border-t border-slate-200 dark:border-slate-800 pt-5">
               <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/30 p-4 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-emerald-900 dark:text-emerald-200">
@@ -128,7 +128,7 @@ export function TechnicalAccuracyPanel({ moduleId }: TechnicalAccuracyPanelProps
                     className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0"
                     aria-hidden="true"
                   />
-                  <span>100% Sama dengan Cara Kerja Bitcoin Asli</span>
+                  <span>Teruji Sama dengan Spesifikasi pada Poin Berikut</span>
                 </div>
                 <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300 list-disc pl-4">
                   {note.exactMatches.map((item, idx) => (

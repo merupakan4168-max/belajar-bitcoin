@@ -83,4 +83,5 @@ Catatan: endpoint TTS (`server.ts`, membutuhkan `GEMINI_API_KEY`) **hanya berjal
 - [`docs/TESTING.md`](docs/TESTING.md) — cara menjalankan dan menambah test.
 - [`docs/PROTOCOL_REFERENCES.md`](docs/PROTOCOL_REFERENCES.md) — BIP/BOLT/RFC dan sumber primernya.
 - [`docs/SIMULATOR_LIMITATIONS.md`](docs/SIMULATOR_LIMITATIONS.md) — apa yang benar-benar dihitung dan apa yang belum didukung tiap simulator.
+- [`docs/SPRINT5_RELEASE_AUDIT.md`](docs/SPRINT5_RELEASE_AUDIT.md) — audit kualitas rilis Sprint 5 (bundle, aksesibilitas, istilah, smoke test).
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — panduan berkontribusi.

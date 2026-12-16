@@ -358,13 +358,13 @@ export const GUIDED_SCENARIOS: Record<number, GuidedScenarioContent> = {
   10: {
     title: 'Tiga Gerbang Audit Sebelum Saldo Berubah',
     intro:
-      'Blok yang lolos PoW belum tentu sah. Skenario ini menjalankan pipeline validasi Bitcoin Core, mematahkannya dengan preset perangkap, lalu membandingkan fork dan kebijakan mempool.',
+      'Blok yang lolos PoW belum tentu sah. Skenario ini menjalankan pipeline validasi 3 tahap pada model simulasi ini (bukan validator Bitcoin Core lengkap), mematahkannya dengan preset perangkap, lalu membandingkan fork dan kebijakan mempool.',
     steps: [
       {
         id: 'm10-pipeline',
-        title: 'Jalankan preset blok sah',
+        title: 'Jalankan preset lolos model simulasi',
         instruction:
-          'Di tab Pipeline Validasi 3 Tahap, jalankan preset Blok Sah #840.005 dan ikuti hasil CheckBlock, ContextualCheckBlock, lalu ConnectBlock.',
+          'Di tab Pipeline Validasi 3 Tahap, jalankan preset Lolos Model Simulasi #840.005 dan ikuti hasil CheckBlock, ContextualCheckBlock, lalu ConnectBlock.',
         observe:
           'Ketiga gerbang lolos berurutan: isi blok, konteks rantai (MTP/BIP 34/timelock), dan verifikasi terhadap UTXO set.',
       },

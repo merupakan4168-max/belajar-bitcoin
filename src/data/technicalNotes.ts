@@ -540,14 +540,14 @@ export const MODULE_TECHNICAL_NOTES: Record<number, ModuleTechnicalNote> = {
       'Konstanta MAX_BLOCK_WEIGHT (4.000.000 WU), MAX_BLOCK_SIGOPS_COST (80.000), COINBASE_MATURITY (100), dan kode penolakan BlockValidationState mengikuti Bitcoin Core.',
     ],
     learningAdjustments: [
-      'Pada tab Pipeline Validasi, kondisi UTXO set dan transaksi dalam blok disimulasikan melalui parameter interaktif agar seluruh jenis penolakan konsensus (inflasi coinbase, maturitas < 100 blok, mutasi Merkle, MTP terlalu tua) dapat diuji instan di browser tanpa mengunduh blockchain 600+ GB.',
+      'Pada tab Pipeline Validasi, kondisi UTXO set dan transaksi dalam blok disimulasikan melalui parameter interaktif agar berbagai jenis penolakan (inflasi coinbase, maturitas < 100 blok, mutasi Merkle, MTP terlalu tua) dapat diuji instan di browser tanpa mengunduh blockchain 600+ GB.',
     ],
   },
   11: {
     moduleId: 11,
     title: 'Referensi Bitcoin Core & Standar Resmi · Modul 11 (Jaringan P2P & Penemuan Peer)',
     intro:
-      'Format framing pesan P2P v1 24-byte (magic bytes + checksum SHA-256d), pemetaan bucket AddrMan berbasis subnet /16, alokasi 10 outbound + 115 inbound, penghematan bandwidth BIP 152 Compact Blocks, serta spesifikasi Transport v2 BIP 324 mengikuti kode sumber Bitcoin Core.',
+      'Format framing pesan P2P v1 24-byte (magic bytes + checksum SHA-256d), pemetaan bucket AddrMan berbasis subnet /16, alokasi 10 outbound + 115 inbound, penghematan bandwidth BIP 152 Compact Blocks, serta spesifikasi Transport v2 BIP 324 merujuk kode sumber Bitcoin Core; di simulator ini AddrMan adalah model sederhana dan BIP 324 hanya konsep diagram (lihat docs/SIMULATOR_LIMITATIONS.md).',
     coreFunctions: [
       {
         symbol: 'V1Transport::SerializeMessage & CMessageHeader',

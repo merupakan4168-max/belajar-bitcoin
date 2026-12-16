@@ -10,6 +10,7 @@ import { ModuleTakeaways } from './components/ModuleTakeaways';
 import { GlossaryTipProvider } from './components/GlossaryTip';
 import { GuidedScenario } from './components/GuidedScenario';
 import { LearningHub } from './components/LearningHub';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { useTheme } from './hooks/useTheme';
 
@@ -500,6 +501,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+        <a
+          href="#konten"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-amber-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          Lewati ke konten utama
+        </a>
         <Header
           workspaceMode={workspaceMode}
           onOpenGlossarySearch={handleOpenGlossarySearch}
@@ -507,7 +514,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
         />
 
-        <main className="flex-1 min-w-0">
+        <main id="konten" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
           <GlossaryTipProvider onOpenGlossary={handleGlossaryNavigate}>
           <CurriculumMap
             workspaceMode={workspaceMode}
@@ -565,6 +572,7 @@ export default function App() {
           />
 
           {workspaceMode === 'sandbox' ? (
+            <ErrorBoundary label="Sandbox">
             <Suspense
               fallback={
                 <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-10 sm:px-6" role="status">
@@ -576,8 +584,10 @@ export default function App() {
             >
               <UnifiedSandbox onOpenModule={handleOpenModuleFromSandbox} />
             </Suspense>
+            </ErrorBoundary>
           ) : (
             <>
+              <ErrorBoundary label="Modul">
               <Suspense
                 fallback={
                   <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-10 sm:px-6" role="status">
@@ -792,6 +802,7 @@ export default function App() {
           )}
 
               </Suspense>
+              </ErrorBoundary>
 
               {/* Bottom Prev/Next Module Navigation */}
               <section

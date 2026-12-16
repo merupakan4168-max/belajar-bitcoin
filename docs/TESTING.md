@@ -47,6 +47,7 @@ npx vitest run tests/crypto/signatures.test.ts -t "BIP340"   # filter nama test
 | `consensus.test.ts` | Model 3 tahap, `consensusValidated === false`, bukti computed vs fixture, reject codes. |
 | `p2p.test.ts` | SipHash-2-4 vektor resmi, Short ID BIP 152 terpin (Genesis), framing v1, AddrMan model. |
 | `lightning.test.ts` | BOLT #3 Appendix D/E (generate_from_seed, derivasi kunci), model output, breach, HTLC outcome, reserve. |
+| `tests/regression/smoke.test.ts` | Sprint 5: integritas konten 12 modul, smoke crypto jalur utama tiap modul, penjaga statis aksesibilitas & istilah. Lihat `docs/SPRINT5_RELEASE_AUDIT.md`. |
 
 ## Cara menambah test vector
 

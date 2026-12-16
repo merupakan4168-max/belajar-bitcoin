@@ -430,7 +430,7 @@ export function SignatureSimulator() {
                   {msgMode === 'text' && (
                     <input
                       type="text"
-                      value={customTextMsg}
+                      aria-label="Pesan transaksi kustom untuk ditandatangani" value={customTextMsg}
                       onChange={(e) => setCustomTextMsg(e.target.value)}
                       className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-amber-700 focus:outline-none"
                       placeholder="Ketik pesan transaksi..."
@@ -787,27 +787,27 @@ export function SignatureSimulator() {
               {/* Editable Tx Values to watch Sighash change or stay invariant! */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-slate-200 dark:border-slate-800 pt-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300" htmlFor="m6-output-0">
                     Output #0 Penerima (satoshi)
                   </label>
                   <input
                     type="number"
                     min={0}
                     step={1000}
-                    value={out1Amount}
+                    id="m6-output-0" value={out1Amount}
                     onChange={(e) => setOut1Amount(Number(e.target.value) || 0)}
                     className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300" htmlFor="m6-output-1">
                     Output #1 Kembalian (satoshi)
                   </label>
                   <input
                     type="number"
                     min={0}
                     step={1000}
-                    value={out2Amount}
+                    id="m6-output-1" value={out2Amount}
                     onChange={(e) => setOut2Amount(Number(e.target.value) || 0)}
                     className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
@@ -816,13 +816,13 @@ export function SignatureSimulator() {
                   </span>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300" htmlFor="m6-locktime">
                     nLockTime Transaksi
                   </label>
                   <input
                     type="number"
                     min={0}
-                    value={txLocktime}
+                    id="m6-locktime" value={txLocktime}
                     onChange={(e) => setTxLocktime(Math.max(0, Number(e.target.value) || 0))}
                     className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
@@ -931,45 +931,45 @@ export function SignatureSimulator() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200" htmlFor="m6-demo-priv">
                     Kunci Privat Rahasia Korban (Angka)
                   </label>
                   <input
                     type="text"
-                    value={demoPrivNum}
+                    id="m6-demo-priv" value={demoPrivNum}
                     onChange={(e) => setDemoPrivNum(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-red-900 dark:text-red-200">
+                  <label className="block text-[11px] font-semibold text-red-900 dark:text-red-200" htmlFor="m6-demo-nonce">
                     Nonce k yang Dipakai Dua Kali
                   </label>
                   <input
                     type="text"
-                    value={demoNonceK}
+                    id="m6-demo-nonce" value={demoNonceK}
                     onChange={(e) => setDemoNonceK(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-red-300 dark:border-red-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-red-950 dark:text-red-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200" htmlFor="m6-reuse-msg1">
                     Transaksi #1 (z1)
                   </label>
                   <input
                     type="text"
-                    value={reuseMsg1}
+                    id="m6-reuse-msg1" value={reuseMsg1}
                     onChange={(e) => setReuseMsg1(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                  <label className="block text-[11px] font-semibold text-slate-800 dark:text-slate-200" htmlFor="m6-reuse-msg2">
                     Transaksi #2 (z2)
                   </label>
                   <input
                     type="text"
-                    value={reuseMsg2}
+                    id="m6-reuse-msg2" value={reuseMsg2}
                     onChange={(e) => setReuseMsg2(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
                   />
