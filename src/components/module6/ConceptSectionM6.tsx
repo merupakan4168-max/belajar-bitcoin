@@ -46,7 +46,7 @@ export function ConceptSectionM6() {
                   SIGHASH_ALL (0x01) / DEFAULT (0x00)
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Mode bawaan 99% transaksi normal: mengunci <strong>semua input</strong> dan{' '}
+                  Mode yang dipakai hampir semua wallet secara bawaan: mengunci <strong>semua input</strong> dan{' '}
                   <strong>semua output</strong>. Jika ada satu angka satoshi atau alamat tujuan
                   diubah di jaringan, nilai sighash berubah total dan tanda tangan langsung batal.
                 </p>
@@ -197,7 +197,7 @@ export function ConceptSectionM6() {
               </li>
               <li>
                 <strong>Linear (MuSig2):</strong> persamaan{' '}
-                <code className="font-mono">s = k + e·d</code> hanyalah penjumlahan biasa sehingga
+                <code className="font-mono">s = k + e·d</code> bersifat linear, sehingga kunci dan nonce dapat diagregasikan (dengan komitmen MuSig2 anti rogue-key) sehingga
                 multisig 3-dari-3 bisa digabung di luar blockchain menjadi 1 pubkey &amp; 1 tanda
                 tangan tunggal (lebih murah &amp; privat).
               </li>

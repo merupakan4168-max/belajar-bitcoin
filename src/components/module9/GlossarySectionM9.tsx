@@ -77,7 +77,7 @@ export const MODULE9_GLOSSARY: GlossaryTermM9[] = [
     term: 'Retarget 2.016 Blok & Batas 4×',
     shortMeaning: 'Penyesuaian otomatis target PoW setiap 2.016 blok dengan batas perubahan maksimal 4× lipat.',
     plainExplanation:
-      'Penjelasan lanjutan: Bitcoin Core mengukur durasi aktual 2.016 blok lalu membandingkannya dengan target 2 minggu (1.209.600 detik). Untuk mencegah lonjakan ekstrem atau manipulasi waktu, rasio perubahan dijepit antara 1/4× sampai 4×.',
+      'Penjelasan lanjutan: Bitcoin Core mengukur selisih timestamp blok pertama dan terakhir dari 2.016 blok — hanya 2.015 interval (off-by-one historis yang dipertahankan demi konsensus) — lalu membandingkannya dengan target 2 minggu (1.209.600 detik). Untuk mencegah lonjakan ekstrem atau manipulasi waktu, rasio perubahan dijepit antara 1/4× sampai 4×.',
     bitcoinRole:
       'Bertindak sebagai termostat otomatis suplai blok terhadap naik-turunnya total hashrate penambang di seluruh dunia.',
     specReference: 'src/pow.cpp (CalculateNextWorkRequired)',

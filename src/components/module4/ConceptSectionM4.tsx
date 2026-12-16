@@ -90,8 +90,7 @@ export function ConceptSectionM4() {
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs">
                 <span className="text-slate-900 dark:text-slate-100 font-semibold">Dihapus Permanen (Spent):</span>{' '}
                 <span className="text-slate-700 dark:text-slate-300">
-                  Setelah transaksi dikonfirmasi, UTXO lama dihapus dari database aktif agar mustahil
-                  terjadi <em>double-spend</em> (pembelanjaan ganda koin yang sama).
+                  Saat transaksi divalidasi masuk ke blok, UTXO lama ditandai terpakai (spent) sehingga tidak dapat dibelanjakan lagi pada rantai aktif. Sebelum konfirmasi, konflik double-spend (pembelanjaan ganda) dan penggantian RBF masih mungkin terjadi di mempool.
                 </span>
               </div>
             </div>

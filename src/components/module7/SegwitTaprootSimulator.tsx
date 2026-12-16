@@ -193,7 +193,7 @@ export function SegwitTaprootSimulator() {
     <section id="simulasi" className="border-y border-slate-200 dark:border-slate-800 bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="text-xs font-medium text-amber-300">
-          03. Simulator Interaktif (Data Byte Transaksi Riil)
+          03. Simulator Interaktif (Struktur Transaksi Nyata, Tanda Tangan Demo)
         </div>
         <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Rakit Transaksi Legacy, SegWit, dan Taproot di Satu Layar

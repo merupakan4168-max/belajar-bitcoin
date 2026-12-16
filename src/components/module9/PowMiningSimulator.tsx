@@ -422,8 +422,8 @@ export function PowMiningSimulator() {
                         )}
                         <span>
                           {headerEval.meetsTarget
-                            ? 'CheckProofOfWork() = TRUE (hash <= target)'
-                            : 'CheckProofOfWork() = FALSE (Hash > Target)'}
+                            ? `CheckProofOfWork() = TRUE (hash <= target · mode ${headerEval.mode})`
+                            : `CheckProofOfWork() = FALSE (Hash > Target · mode ${headerEval.mode})`}
                         </span>
                       </div>
                       <span className="font-mono text-xs">

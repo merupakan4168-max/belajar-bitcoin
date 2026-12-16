@@ -29,7 +29,7 @@ export function ConceptSectionM2() {
             <p>
               Hubungan keduanya berjalan{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">
-                satu arah (mudah dihitung maju, mustahil dihitung mundur)
+                satu arah secara praktis (mudah dihitung maju, sangat tidak layak dihitung mundur pada komputer klasik)
               </strong>
               :
             </p>
@@ -115,7 +115,7 @@ export function ConceptSectionM2() {
           <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             Operasi <code className="font-mono">k × G</code> menggunakan aturan{' '}
             <em>point addition</em> (penjumlahan titik dengan garis potong/singgung lalu memantul
-            simetris) sebanyak <code className="font-mono">k</code> kali.
+            simetris) — secara konseptual Q adalah G yang dijumlahkan berulang, tetapi dalam praktik dihitung dengan double-and-add berdasarkan bit-bit <code className="font-mono">k</code>, bukan k kali penjumlahan harfiah.
           </p>
         </div>
 

@@ -189,6 +189,6 @@ export const MODULE2_QUIZ: QuizQuestionM2[] = [
     ],
     correctIndex: 1,
     explanation:
-      'Betul sekali! Menghitung k × G hanya butuh kurang dari 1 milidetik lewat metode double-and-add, tetapi membalik prosesnya (mencari k dari Q dan G) pada kurva secp256k1 membutuhkan komputasi yang mustahil diselesaikan bahkan oleh seluruh komputer di bumi.',
+      'Betul sekali! Menghitung k × G hanya butuh kurang dari 1 milidetik lewat metode double-and-add, tetapi membalik prosesnya (mencari k dari Q dan G) pada kurva secp256k1 membutuhkan komputasi yang secara praktis tidak layak diselesaikan: serangan terbaik yang diketahui (Pollard rho) memerlukan orde ~2^128 operasi pada komputer klasik.',
   },
 ];

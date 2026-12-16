@@ -58,7 +58,7 @@ export const MODULE3_GLOSSARY: GlossaryTermM3[] = [
       'Menghasilkan alamat yang lebih pendek di kode QR, mendukung deteksi lokasi huruf typo, dan jauh lebih hemat byte di blok.',
     specReference: 'BIP 173 (Bech32) · BIP 350 (Bech32m) · src/bech32.cpp',
     example:
-      'SegWit v0 selalu diawali bc1q (Bech32), sedangkan Taproot v1 selalu diawali bc1p (Bech32m).',
+      'Di mainnet SegWit v0 diawali bc1q (Bech32) dan Taproot v1 diawali bc1p (Bech32m); di testnet/signet menjadi tb1q/tb1p dan di regtest bcrt1q/bcrt1p.',
   },
   {
     id: 'hrp',
@@ -94,7 +94,7 @@ export const MODULE3_GLOSSARY: GlossaryTermM3[] = [
       'Memberikan jalur peningkatan protokol masa depan secara bersih (soft-fork): cukup memperkenalkan versi witness baru tanpa merusak aturan lama.',
     specReference: 'BIP 141 (SegWit Witness Program) · BIP 173',
     example:
-      'bc1q... berarti versi 0 (indeks 15 di tabel Bech32 = "q"). bc1p... berarti versi 1 (indeks 1 = "p").',
+      'bc1q... berarti versi 0 ("q" adalah indeks 0 pada charset Bech32 qpzry9x8gf2tvdw0s3jn54khce6mua7l). bc1p... berarti versi 1 ("p" indeks 1).',
   },
   {
     id: 'taptweak',

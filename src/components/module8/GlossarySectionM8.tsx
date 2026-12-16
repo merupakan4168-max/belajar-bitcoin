@@ -125,12 +125,12 @@ export const MODULE8_GLOSSARY: GlossaryTermM8[] = [
     term: 'Min Relay Fee & Dust Limit',
     shortMeaning: 'Ambang minimum agar transaksi diterima mempool dan output tidak dianggap debu tak bernilai ekonomis.',
     plainExplanation:
-      'Penjelasan lanjutan: Node menolak transaksi dengan fee rate di bawah minRelayTxFee (default 1 sat/vB). Sementara itu, output yang biaya untuk membelanjakannya nanti lebih mahal dari nilainya sendiri disebut dust (misalnya 546 sat untuk P2PKH atau 330 sat untuk P2TR).',
+      'Penjelasan lanjutan: Node menolak transaksi dengan fee rate di bawah minRelayTxFee (default 1 sat/vB). Sementara itu, output yang biaya untuk membelanjakannya nanti lebih mahal dari nilainya sendiri disebut dust (misalnya 546 sat untuk P2PKH atau 300 sat untuk P2TR (pada relay fee 1 sat/vB)).',
     bitcoinRole:
       'Menjaga basis data UTXO (chainstate) tetap bersih dari jutaan output kecil yang selamanya tidak layak dibelanjakan.',
     specReference: 'src/policy/policy.cpp (GetDustThreshold / DEFAULT_MIN_RELAY_TX_FEE)',
     example:
-      'Membuat output P2WPKH bernilai 100 satoshi akan ditolak oleh node standar karena melebihi batas dust 294 satoshi.',
+      'Membuat output P2WPKH bernilai 100 satoshi umumnya tidak direlay node standar karena nilainya di bawah ambang dust P2WPKH pada 1 sat/vB (294 sat) — ambang dust adalah kebijakan relay, bukan konsensus.',
   },
 ];
 

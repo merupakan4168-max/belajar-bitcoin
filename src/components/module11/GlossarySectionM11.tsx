@@ -53,7 +53,7 @@ export const MODULE11_GLOSSARY: GlossaryTermM11[] = [
     term: 'Block-Relay-Only Connections',
     shortMeaning: 'Dua koneksi outbound khusus di Bitcoin Core yang hanya meneruskan blok dan header tanpa mempool atau addr.',
     plainExplanation:
-      'Penjelasan lanjutan: Mulai Bitcoin Core v0.19, selain 8 koneksi full-relay, node membuka 2 koneksi tambahan yang tidak menyiarkan transaksi mempool maupun alamat peer sehingga pengamat eksternal nyaris mustahil menyimpulkan hubungan topologinya.',
+      'Penjelasan lanjutan: Mulai Bitcoin Core v0.19, selain 8 koneksi full-relay, node membuka 2 koneksi tambahan yang tidak menyiarkan transaksi mempool maupun alamat peer sehingga pengamat eksternal sangat sulit menyimpulkan hubungan topologinya.',
     bitcoinRole:
       'Memperkuat ketahanan terhadap pemetaan graf jaringan dan Eclipse Attack.',
     specReference: 'src/net.cpp (MAX_BLOCK_RELAY_ONLY_CONNECTIONS = 2)',

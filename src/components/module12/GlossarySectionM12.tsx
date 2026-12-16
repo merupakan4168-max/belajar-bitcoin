@@ -70,7 +70,7 @@ export const MODULE12_GLOSSARY: GlossaryTermM12[] = [
       'Membentuk jaringan pembayaran terhubung antar siapa saja tanpa perlu kanal langsung ke setiap penerima.',
     specReference: 'BOLT #3 · BOLT #4 (Onion Routing)',
     example:
-      'Alice membayar toko kopi Dave lewat 2 node routing perantara dalam waktu kurang dari 1 detik secara atomik.',
+      'Alice membayar toko kopi Dave lewat 2 node routing perantara; bila semua hop online dan fee terpasang cukup, penyelesaian biasanya cepat — tetapi rute juga dapat gagal atau terlambat, jadi “atomik” di sini merujuk jaminan skema kriptografisnya (all-or-nothing bila berhasil), bukan jaminan waktu.',
   },
   {
     id: 'preimage-payment-hash',

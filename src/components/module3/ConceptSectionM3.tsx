@@ -44,7 +44,7 @@ export function ConceptSectionM3() {
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5">
                 <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">2. Payload (Data Inti)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Berisi ringkasan HASH160 (20 byte) untuk Legacy/P2SH/SegWit v0, atau{' '}
+                  Programnya: HASH160(pubkey) 20 byte untuk P2PKH dan P2WPKH; HASH160(redeemScript) 20 byte untuk P2SH; SHA-256(witnessScript) 32 byte untuk P2WSH; atau{' '}
                   <em>tweaked pubkey</em> (kunci publik yang sudah digeser secara matematis) 32 byte
                   pada Taproot.
                 </p>
@@ -127,7 +127,7 @@ export function ConceptSectionM3() {
               tanpa karakter mirip <code className="font-mono text-xs">0, O, I, l</code>).
             </p>
             <div className="pt-1 text-xs text-slate-500 dark:text-slate-400">
-              Kekurangan: ukuran transaksi paling besar (biaya paling mahal) dan{' '}
+              Kekurangan: untuk jumlah input yang sama, biayanya umumnya paling besar — biaya akhir tetap bergantung jenis/jumlah input dan sat/vB — dan{' '}
               <em>case-sensitive</em> (huruf besar dan kecil harus persis sama).
             </div>
           </div>
@@ -193,9 +193,7 @@ export function ConceptSectionM3() {
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               Memakai witness version <code className="font-mono text-xs">1</code> (huruf{' '}
               <code className="font-mono text-xs">p</code>) dengan checksum versi perbaikan bernama{' '}
-              <strong>Bech32m</strong>. Berisi kunci publik 32 byte langsung (setelah melalui{' '}
-              <em>TapTweak</em> / pergeseran titik dengan hash berlabel khusus) sehingga transaksi
-              skrip kompleks tetap tampak identik dan ringkas seperti transaksi tunggal.
+              <strong>Bech32m</strong>. Berisi output key 32 byte — kunci internal yang digeser <em>TapTweak</em> (hash berlabel khusus) berdasarkan root pohon skrip. Hanya jalur key-path yang tampak seperti transaksi single-sig biasa; bila dibelanjakan lewat script-path, skrip spend justru terbuka.
             </p>
             <div className="pt-1 text-xs text-amber-900 dark:text-amber-200 font-medium">
               Kelebihan: privasi lebih baik, mendukung tanda tangan Schnorr, dan efisien untuk

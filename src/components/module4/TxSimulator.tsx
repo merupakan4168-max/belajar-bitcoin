@@ -186,7 +186,7 @@ export function TxSimulator() {
             Bedah Byte Transaksi Mentah &amp; Simulasi Belanja UTXO
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            Klik setiap potongan byte pada transaksi asli Bitcoin untuk melihat artinya, rakit
+            Klik setiap potongan byte pada transaksi untuk melihat artinya (preset Genesis dan BIP 143 adalah data jaringan/vektor uji; preset lain dibangun oleh simulator), rakit
             sendiri transaksi UTXO dengan kembalian dan fee, atau putar animasi alur matematikanya.
           </p>
         </div>
@@ -235,7 +235,7 @@ export function TxSimulator() {
                     title: 'Langkah 3 · Menghitung TXID & Virtual Bytes',
                     spokenText: parsed.valid
                       ? `Dengan mem-hash byte dasar tanpa blok saksi sebanyak dua kali, node memperoleh TXID yang diawali ${parsed.txid.slice(0, 8)}, dengan bobot ${parsed.weightUnits} weight unit atau sekitar ${parsed.vBytes} virtual byte.`
-                      : 'TXID selalu dihitung tanpa data witness agar tahan terhadap manipulasi tanda tangan pihak luar.',
+                      : 'TXID selalu dihitung tanpa data witness, sehingga perubahan tanda tangan witness tidak mengubah TXID (menutup malleability TXID untuk input SegWit). Catatan: malleability scriptSig tetap ada pada input legacy non-SegWit.',
                   },
                 ]
           }

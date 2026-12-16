@@ -75,14 +75,14 @@ export const MODULE5_GLOSSARY: GlossaryTermM5[] = [
   {
     id: 'cleanstack',
     term: 'CLEANSTACK & CastToBool',
-    shortMeaning: 'Aturan yang mewajibkan stack akhir hanya menyisakan tepat 1 elemen bernilai True.',
+    shortMeaning: 'Flag SCRIPT_VERIFY_CLEANSTACK: stack akhir spend witness wajib tepat 1 elemen True (script legacy cukup puncak True).',
     plainExplanation:
-      'Penjelasan lanjutan: Fungsi CastToBool di Bitcoin Core menganggap array byte kosong (OP_0), seluruh byte bernilai 0x00, atau negatif nol (0x80 pada byte terakhir) sebagai FALSE; selain itu TRUE. Aturan CLEANSTACK memperketat: saat seluruh opcode selesai, ukuran stack wajib tepat 1 (tidak boleh 0 dan tidak boleh tersisa 2+ item di bawah puncak).',
+      'Penjelasan lanjutan: Fungsi CastToBool di Bitcoin Core menganggap array byte kosong (OP_0), seluruh byte bernilai 0x00, atau negatif nol (0x80 pada byte terakhir) sebagai FALSE; selain itu TRUE. CLEANSTACK memperketat itu untuk spend witness: saat seluruh opcode selesai, ukuran stack wajib tepat 1 (tidak boleh 0 dan tidak boleh tersisa 2+ item di bawah puncak). Untuk scriptPubKey legacy, syarat konsensusnya hanya puncak stack TRUE.',
     bitcoinRole:
-      'Mencegah pihak ketiga menyelipkan data sampah ke dalam scriptSig atau witness agar lolos validasi (anti-malleability).',
+      'Untuk spend witness, stack akhir yang bersih mencegah sisa item tak terpakai dan membantu membatasi malleability. Ini flag konsensus khusus jalur witness, bukan syarat semua script.',
     specReference: 'src/script/interpreter.cpp (CastToBool & SCRIPT_VERIFY_CLEANSTACK)',
     example:
-      'Jika Anda lupa menambahkan OP_DROP sesudah OP_CHECKLOCKTIMEVERIFY, hasil akhir stack masih berisi 2 elemen [840000, 1] dan langsung ditolak CLEANSTACK.',
+      'Dalam simulator ini, bila OP_DROP sesudah OP_CHECKLOCKTIMEVERIFY lupa ditambahkan, stack akhir masih berisi 2 elemen [840000, 1] dan simulator menolaknya — pada spend witness nyata perilaku itu memang diwajibkan CLEANSTACK.',
   },
   {
     id: 'cltv',

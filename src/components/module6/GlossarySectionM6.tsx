@@ -22,7 +22,7 @@ export const MODULE6_GLOSSARY: GlossaryTermM6[] = [
       'Memastikan transaksi tidak dapat diubah isinya (misalnya alamat penerima atau jumlah satoshi diganti di mempool) setelah ditandatangani pemilik koin.',
     specReference: 'src/script/interpreter.cpp (SignatureHash & SignatureHashSchnorr)',
     example:
-      'Mengubah nilai output meski cuma 1 satoshi akan mengganti seluruh 32 byte sighash sehingga tanda tangan lama otomatis gagal verifikasi.',
+      'Mengubah nilai output meski cuma 1 satoshi saja mengubah digest sighash (umumnya banyak byte berubah — efek avalanche bersifat probabilistik, bukan jaminan setiap byte berubah) sehingga tanda tangan lama gagal verifikasi.',
   },
   {
     id: 'sighash-flags',
@@ -41,7 +41,7 @@ export const MODULE6_GLOSSARY: GlossaryTermM6[] = [
     term: 'Nonce k & Bahaya Nonce Reuse',
     shortMeaning: 'Skalar rahasia sekali pakai untuk menghasilkan titik R = k·G saat menandatangani.',
     plainExplanation:
-      'Penjelasan lanjutan: Dalam ECDSA (s = k⁻¹(z + r·d)) maupun Schnorr (s = k + e·d), kunci privat d disembunyikan di balik angka rahasia k. Jika k sampai bocor atau dipakai ulang untuk dua hash transaksi z1 dan z2 yang berbeda, nilai r (R.x) menjadi identik, sehingga penyerang langsung memperoleh k = (z1 − z2)/(s1 − s2) mod n dan membongkar kunci privat d = (s1·k − z1)/r mod n.',
+      'Penjelasan lanjutan: Dalam ECDSA (s = k⁻¹(z + r·d)) maupun Schnorr (s = k + e·d), kunci privat d disembunyikan di balik angka rahasia k. Jika k dipakai ulang untuk dua pesan berbeda, pada ECDSA nilai r menjadi identik dan penyerang memperoleh k = (z1 − z2)/(s1 − s2) mod n lalu d = (s1·k − z1)/r mod n. Pada Schnorr BIP 340 rumusnya berbeda (challenge e ikut terlibat), tetapi akibatnya sama fatal: dua persamaan linear terhadap k dan d dapat diselesaikan untuk membongkar kunci privat.',
     bitcoinRole:
       'Menjadi alasan historis mengapa dompet Bitcoin pernah kebobolan (insiden Android SecureRandom 2013) sebelum beralih ke pembangkitan deterministik RFC 6979 dan BIP 340.',
     specReference: 'RFC 6979 & BIP 340 (Nonce Generation)',

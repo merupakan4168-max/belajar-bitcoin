@@ -401,7 +401,7 @@ export function BlockConsensusSimulator() {
               <SimulatorAudioGuide
                 moduleLabel="Modul 10 — Validasi Blok & Konsensus"
                 steps={AUDIO_STEPS}
-                bitcoinComparison="Urutan 12 pemeriksaan di sebelah kanan mencerminkan transisi dari CheckBlock (bebas konteks) -> ContextualCheckBlock -> ConnectBlock di src/validation.cpp."
+                bitcoinComparison="Urutan 12 pemeriksaan di sebelah kanan mengelompokkan pemeriksaan ke dalam tiga tahap ala CheckBlock (bebas konteks) -> ContextualCheckBlock -> ConnectBlock di src/validation.cpp untuk tujuan edukasi; ini model simulasi, bukan replika literal fungsi-fungsi tersebut."
               />
             </div>
 
@@ -767,7 +767,7 @@ export function BlockConsensusSimulator() {
                     )}
                     <span>
                       Gerbang Full Node saat Ditemukan di Blok (Consensus):{' '}
-                      {activePolicyScenario.acceptedInBlock ? 'WAJIB DITERIMA' : 'DITOLAK PERMANEN'}
+                      {activePolicyScenario.acceptedInBlock ? 'DITERIMA OLEH MINER/NODE (MODEL)' : 'DITOLAK — TIDAK DIPRIORITASKAN MASUK (MODEL)'}
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-300">

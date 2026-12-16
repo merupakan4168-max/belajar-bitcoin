@@ -124,7 +124,7 @@ export function ConceptSectionM12() {
             </div>
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               Selisih waktu (<code className="font-mono">cltv_expiry_delta</code>) yang mengecil ke
-              arah penerima memastikan node perantara seperti Bob dan Carol selalu punya cukup blok
+              arah penerima memberi node perantara seperti Bob dan Carol waktu blok yang cukup — dengan asumsi delta dipilih benar, fee memadai, dan node online untuk mengklaim — untuk mengklaim
               untuk mengklaim balik dananya setelah Dave membocorkan <code className="font-mono">R</code>.
             </p>
           </div>

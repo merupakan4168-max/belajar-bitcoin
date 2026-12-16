@@ -126,7 +126,7 @@ export function computeAddrManBucket(
     table,
     bucketIndex,
     slotIndex,
-    diversityNote: `Seluruh IP di grup ${subnetGroup} dipetakan deterministik ke himpunan bucket terbatas sehingga satu subnet /16 tidak bisa membanjiri 1.024 bucket NEW atau 256 bucket TRIED (mitigasi Eclipse Attack).`,
+    diversityNote: `Model sederhana: IP dipetakan deterministik berdasarkan hash(salt+tabel+grup subnet+IP) ke bucket/slot. Berbeda dari AddrMan Bitcoin Core, model ini tidak menegakkan cap jumlah alamat per subnet /16, sehingga tidak boleh dibaca sebagai jaminan satu subnet tidak dapat membanjiri bucket.`,
   };
 }
 

@@ -468,7 +468,7 @@ export function HashFlowAnimation({
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 Ukuran data menyusut <strong>37,5%</strong> (dari 32 byte menjadi 20 byte) agar
-                alamat Bitcoin lebih ringkas tanpa mengorbankan keamanan.
+                alamat Bitcoin lebih ringkas; batas generik collision resistance memang turun (orde ~80 bit), tetap sangat kuat untuk pemakaian Bitcoin.
               </p>
             </motion.div>
           )}

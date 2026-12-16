@@ -21,7 +21,7 @@ export function ConceptSection() {
               Saat komputer memverifikasi keaslian file unduhan, sistem menghitung sebuah{' '}
               <em>checksum</em> (kode penguji kecocokan data).{' '}
               <TermTip moduleId={1} termId="hash"><strong className="font-semibold text-slate-900 dark:text-slate-100">
-                Fungsi hash (rumus satu arah yang mengubah data ukuran apa pun menjadi kode unik
+                Fungsi hash (rumus satu arah yang mengubah data ukuran apa pun menjadi ringkasan
                 berukuran tetap)
               </strong></TermTip>{' '}
               bekerja dengan prinsip yang sama: ia menghasilkan sidik jari matematis dari suatu
@@ -46,8 +46,8 @@ export function ConceptSection() {
                   2. Preimage Resistant (Satu Arah / Tidak Bisa Dibalik)
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Komputer dapat menghitung hash dalam hitungan mikrodetik, tetapi mustahil menebak
-                  isi data aslinya hanya dengan melihat kode hash-nya.
+                  Komputer dapat menghitung hash dalam hitungan mikrodetik, tetapi secara komputasi tidak layak menebak
+                  isi data aslinya hanya dengan melihat kode hash-nya — kecuali bila ruang tebakannya memang kecil (mis. PIN pendek), yang tetap dapat ditemukan lewat pencarian kamus.
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5">
@@ -166,8 +166,7 @@ export function ConceptSection() {
               </div>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Data di-hash dengan SHA-256, lalu hasilnya langsung di-hash lagi dengan SHA-256
-                untuk menutup celah teknis <em>length-extension attack</em> (serangan penyambungan
-                pesan tanpa tahu isi awalnya).
+                sesuai konvensi Bitcoin Core (CHash256). Karena data yang di-hash di sini bersifat publik (TXID/hash blok) — bukan MAC dengan kunci rahasia — pertimbangan utamanya bukan length-extension attack.
               </p>
             </div>
             <div className="mt-4 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs text-slate-600 dark:text-slate-400">

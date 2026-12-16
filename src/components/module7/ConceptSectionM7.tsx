@@ -161,7 +161,7 @@ export function ConceptSectionM7() {
               saudara Merkle.
             </p>
             <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 px-3.5 py-3 font-mono text-[11px] sm:px-4 sm:text-xs text-slate-100 [overflow-wrap:anywhere]">
-              TapLeaf = taggedHash(&quot;TapLeaf&quot;, 0xc0 || script)
+              TapLeaf = taggedHash(&quot;TapLeaf&quot;, 0xc0 || compactSize(len(script)) || script)
               <br />
               TapBranch = taggedHash(&quot;TapBranch&quot;, sorted(A,B))
               <br />
@@ -189,8 +189,8 @@ export function ConceptSectionM7() {
           <div className="mt-3 flex items-center gap-2 text-xs text-amber-900 dark:text-amber-200">
             <GitBranch className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Simulator di bawah merakit byte transaksi nyata untuk keempat format: Legacy, P2WPKH,
-              P2TR key-path, dan P2TR script-path.
+              Simulator di bawah merakit struktur dan ukuran transaksi dari byte yang diserialisasi nyata untuk keempat format: Legacy, P2WPKH,
+              P2TR key-path, dan P2TR script-path. Byte tanda tangannya adalah contoh/demo (dilabeli di simulator), bukan tanda tangan kriptografis yang valid.
             </span>
           </div>
         </div>

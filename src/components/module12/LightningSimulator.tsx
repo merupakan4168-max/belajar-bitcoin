@@ -479,7 +479,7 @@ export function LightningSimulator() {
 
                 <div className="space-y-1">
                   <label htmlFor="m12-preimage" className="block text-xs text-slate-300">
-                    Teks Rahasia Preimage R milik Dave
+                    Teks Rahasia Preimage R milik Dave (contoh — preimage nyata harus berupa 32 byte acak dari RNG aman; teks berentropi rendah dapat ditebak dari payment hash-nya)
                   </label>
                   <input
                     id="m12-preimage"

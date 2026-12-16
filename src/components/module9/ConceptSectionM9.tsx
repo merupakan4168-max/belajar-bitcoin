@@ -32,8 +32,8 @@ export function ConceptSectionM9() {
               detik. Jika semua 4,29 miliar nilai <code className="font-mono">nNonce</code> habis
               terpakai tanpa memenuhi target, penambang mengubah{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">extraNonce</strong> di dalam
-              scriptSig transaksi coinbase atau menggeser <code className="font-mono">nTime</code>—yang
-              otomatis mengubah <code className="font-mono">hashMerkleRoot</code> sehingga ruang
+              scriptSig transaksi coinbase atau menggeser <code className="font-mono">nTime</code> (field header itu sendiri berubah), atau
+              mengubah <code className="font-mono">hashMerkleRoot</code> sehingga ruang
               pencarian dimulai ulang dari nol.
             </p>
             <p>
@@ -41,7 +41,7 @@ export function ConceptSectionM9() {
               <strong className="font-semibold text-slate-900 dark:text-slate-100">satu kali</strong> fungsi{' '}
               <code className="font-mono">CheckProofOfWork()</code> untuk memastikan apakah sebuah
               blok sah. Ketidakseimbangan inilah (<em>mahal dibuat, instan diverifikasi</em>) yang
-              mencegah pemalsuan riwayat blockchain tanpa menguasai mayoritas daya hash fisik dunia.
+              membuat pemalsuan riwayat menjadi sangat mahal. Penyerang bermayoritas hash tetap tidak dapat memalsukan tanda tangan orang lain atau memaksa node menerima aturan di luar konsensus — tetapi ia dapat melakukan reorg, sensor, dan double-spend atas transaksinya sendiri.
             </p>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1">

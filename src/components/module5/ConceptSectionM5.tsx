@@ -60,16 +60,19 @@ export function ConceptSectionM5() {
               </div>
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5">
                 <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  3. Hasil Akhir = 1 Nilai TRUE
+                  3. Hasil Akhir: Puncak Stack TRUE
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                   Setelah semua opcode selesai dijalankan, transaksi dianggap sah hanya jika eksekusi
-                  tidak gagal di tengah jalan dan stack akhir menyisakan tepat 1 elemen bernilai{' '}
+                  tidak gagal di tengah jalan dan nilai puncak stack akhir bernilai{' '}
                   <strong>TRUE</strong> (bukan nol / kosong—disebut aturan{' '}
                   <TermTip moduleId={5} termId="cleanstack">
                     <em>CLEANSTACK</em>
                   </TermTip>
-                  ).
+                  ). Flag CLEANSTACK (
+                  <code className="font-mono">SCRIPT_VERIFY_CLEANSTACK</code>) wajib untuk spend
+                  witness; script legacy cukup puncak TRUE, dan simulator ini memeriksa tepat 1
+                  elemen sebagai penyederhanaan edukasi.
                 </p>
               </div>
             </div>
@@ -181,7 +184,7 @@ export function ConceptSectionM5() {
             <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Tanda Tangan &amp; Timelock</h3>
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               <code className="font-mono">OP_CHECKSIG</code> memeriksa apakah tanda tangan sah
-              untuk kunci publik tersebut lalu menaruh <code className="font-mono">1</code> (TRUE).{' '}
+              untuk kunci publik tersebut lalu menaruh TRUE (1) bila valid atau FALSE (0) bila tidak valid (di simulator ini mode edukasi memakai saklar, bukan verifikasi ECDSA terhadap sighash).{' '}
               <code className="font-mono">OP_CLTV</code> (CheckLockTimeVerify / pengunci waktu)
               mengecek batas blok atau tanggal sebelum dana bisa dicairkan.
             </p>

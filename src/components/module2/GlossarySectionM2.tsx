@@ -53,9 +53,9 @@ export const MODULE2_GLOSSARY: GlossaryTermM2[] = [
     term: 'Titik Generator (G) & Point Addition',
     shortMeaning: 'Titik awal baku tempat penjumlahan titik di kurva selalu dimulai.',
     plainExplanation:
-      'Penjelasan lanjutan: Point addition (penjumlahan dua titik kurva) bekerja dengan menarik garis lurus yang memotong dua titik (atau garis singgung bila menjumlahkan titik dengan dirinya sendiri), mencari titik potong ketiga di kurva, lalu memantulkannya melewati sumbu vertikal tengah.',
+      'Penjelasan lanjutan: Point addition (penjumlahan dua titik kurva) bekerja dengan menarik garis lurus yang memotong dua titik (atau garis singgung bila menjumlahkan titik dengan dirinya sendiri), mencari titik potong ketiga di kurva, lalu memantulkannya terhadap sumbu-x (y → p − y) menjadi titik hasil.',
     bitcoinRole:
-      'Semua wallet Bitcoin di dunia wajib memakai koordinat titik awal G yang persis sama sehingga kunci privat yang sama selalu menghasilkan kunci publik dan alamat yang sama.',
+      'Semua wallet Bitcoin di dunia wajib memakai koordinat titik awal G yang persis sama sehingga kunci privat yang sama selalu menghasilkan titik yang sama. Perhatikan: bentuk compressed/uncompressed menghasilkan HASH160 dan alamat berbeda, dan satu kunci dapat menghasilkan banyak format alamat (Modul 3).',
     specReference: 'SEC 2 Parameter secp256k1 (Konstanta G)',
     example:
       'Untuk k = 2, Bitcoin menghitung 2G = G + G memakai rumus garis singgung modular dan pantulan vertikal.',
@@ -65,7 +65,7 @@ export const MODULE2_GLOSSARY: GlossaryTermM2[] = [
     term: 'Compressed Key & Parity (02 / 03)',
     shortMeaning: 'Penghematan kunci publik dari 65 byte (04) menjadi 33 byte (02 atau 03).',
     plainExplanation:
-      'Penjelasan lanjutan: Untuk setiap nilai x yang sah pada persamaan y² ≡ x³ + 7 (mod p), selalu terdapat dua jawaban y yang saling simetris: satu bernilai genap (y) dan satu bernilai ganjil (p − y). Karena itu, menyimpan x ditambah 1 byte penanda parity (genap=0x02, ganjil=0x03) sudah cukup bagi node untuk menghitung ulang nilai y secara presisi.',
+      'Penjelasan lanjutan: Untuk setiap nilai x yang sah pada persamaan y² ≡ x³ + 7 (mod p), bila x memiliki akar, y-nya berpasangan simetris: satu bernilai genap (y) dan satu bernilai ganjil (p − y) — sebagian nilai x sama sekali tidak punya akar. Karena itu, menyimpan x ditambah 1 byte penanda parity (genap=0x02, ganjil=0x03) sudah cukup bagi node untuk menghitung ulang nilai y secara presisi.',
     bitcoinRole:
       'Memangkas hampir separuh ukuran kunci publik di dalam setiap input transaksi sehingga lebih hemat byte dan lebih murah biaya fee-nya.',
     specReference: 'libsecp256k1 (secp256k1_ec_pubkey_serialize · SECP256K1_EC_COMPRESSED)',
@@ -87,11 +87,11 @@ export const MODULE2_GLOSSARY: GlossaryTermM2[] = [
   {
     id: 'double-and-add',
     term: 'Double-and-Add & ECDLP',
-    shortMeaning: 'Algoritma cepat menghitung k × G vs kemustahilan membaliknya (ECDLP).',
+    shortMeaning: 'Algoritma cepat menghitung k × G vs kesulitan komputasional membaliknya (ECDLP).',
     plainExplanation:
       'Penjelasan lanjutan: Mengubah angka k ke bentuk biner (basis 2) memungkinkan perkalian k × G diselesaikan hanya lewat langkah penggandaan (point doubling) dan penjumlahan bila bit = 1—paling banyak 256 langkah. Sebaliknya, mencari k dari Q dikenal sebagai Elliptic Curve Discrete Logarithm Problem (ECDLP) yang belum memiliki solusi cepat pada komputer klasik.',
     bitcoinRole:
-      'Menjamin proses pembuatan kunci dan tanda tangan terasa instan di perangkat pengguna sementara kunci privat tetap terlindungi secara matematis.',
+      'Menjamin proses pembuatan kunci dan tanda tangan terasa instan di perangkat pengguna sementara memulihkan kunci privat dari kunci publik tetap tidak layak secara komputasi pada komputer klasik (orde ~2^128 operasi Pollard rho; catatan: algoritma Shor pada komputer kuantum secara teoretis dapat menyelesaikannya).',
     specReference: 'libsecp256k1 (ECMult · Pemecahan skalar biner)',
     example:
       'Untuk 13 × G (biner 1101), cukup lakukan: double, add, double, double, add (5 operasi, bukan 12 kali).',

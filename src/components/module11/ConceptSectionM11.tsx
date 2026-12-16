@@ -142,7 +142,7 @@ export function ConceptSectionM11() {
             </p>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               Sementara itu, <strong className="text-slate-900 dark:text-slate-100">BIP 324 (v2 P2P Transport)</strong>{' '}
-              sejak Bitcoin Core v26 mengenkripsi seluruh lalu lintas P2P memakai pertukaran kunci{' '}
+              didukung Bitcoin Core v26+ sebagai transport v2 yang terenkripsi memakai pertukaran kunci (negosiasinya oportunistik — node tetap dapat berkomunikasi dengan peer v1 lama){' '}
               <em>ElligatorSwift</em> + cipher <code className="font-mono">ChaCha20-Poly1305</code>{' '}
               agar penyedia internet tidak mudah menyadap atau menyensor paket Bitcoin. Di
               simulator ini BIP 324 hanya ditampilkan sebagai konsep/diagram — tidak ada enkripsi
@@ -160,7 +160,7 @@ export function ConceptSectionM11() {
             Protokol P2P v1 lama mengirim semua pesan dalam teks polos tanpa enkripsi sehingga ISP
             maupun penyerang di jalur jaringan mudah mengamati atau memanipulasi pesan. Transport v2
             (BIP 324) bersifat oportunistik: node tetap terhubung dengan peer v1 lama sambil
-            mengenkripsi penuh setiap koneksi ke sesama node modern secara otomatis.
+            mengenkripsi koneksi ke peer yang menegosiasikan v2; koneksi ke peer v1 lama tetap memakai transport v1.
           </p>
         </div>
       </div>

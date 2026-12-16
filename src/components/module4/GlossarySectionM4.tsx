@@ -79,7 +79,7 @@ export const MODULE4_GLOSSARY: GlossaryTermM4[] = [
     plainExplanation:
       'Penjelasan lanjutan: Karena setiap UTXO dihabiskan penuh, sisa dana dikembalikan lewat output tambahan (change output) ke alamat baru milik pengirim. Namun jika sisa kembaliannya sangat kecil (lebih murah biaya fee untuk membelanjakannya kelak dibanding nilainya sendiri—disebut dust), wallet memilih menggabungkannya ke fee penambang.',
     bitcoinRole:
-      'Mencegah pembengkakan database UTXO Set dengan koin-koin receh yang secara ekonomi mustahil dibelanjakan lagi.',
+      'Mengurangi pembengkakan UTXO set dari output receh. Ambang dust adalah kebijakan relay mempool (bergantung jenis script dan fee rate; ~546 sat adalah contoh P2PKH pada 1 sat/vB) — bukan larangan konsensus, dan output dust tetap dapat dibelanjakan bila pemiliknya mau membayar biaya fee-nya.',
     specReference: 'src/policy/policy.cpp (GetDustThreshold · batas umum ~546 satoshi P2PKH)',
     example:
       'Jika sisa kembalian setelah dikurangi kirim & fee cuma 300 satoshi, output kembalian ditiadakan agar tidak menjadi UTXO sampah (dust).',
@@ -94,7 +94,7 @@ export const MODULE4_GLOSSARY: GlossaryTermM4[] = [
       'Memisahkan aturan penguncian dari bukti kepemilikan sehingga transaksi bersifat modular (dibahas tuntas di Modul 5).',
     specReference: 'src/primitives/transaction.h (CTxIn & CTxOut)',
     example:
-      'scriptPubKey P2TR (Taproot) panjangnya selalu 34 byte: opcode 51 (OP_1) + 20 (32 byte) + output key.',
+      'scriptPubKey P2TR (Taproot) panjangnya selalu 34 byte: OP_1 (0x51) + push 0x20 (32 byte) + output key 32 byte.',
   },
   {
     id: 'txid-wtxid',

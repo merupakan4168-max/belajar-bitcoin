@@ -80,7 +80,7 @@ export function ConceptSectionM8() {
               </div>
               <p>
                 Node juga memiliki ambang <strong>minRelayTxFee</strong> (default{' '}
-                <code className="font-mono">1 sat/vB</code>) dan <strong>dust limit</strong> agar
+                <code className="font-mono">1 sat/vB</code>) serta ambang <strong>dust</strong> (keduanya kebijakan relay per node, bukan aturan konsensus) agar
                 jaringan tidak dibanjiri spam transaksi nol biaya.
               </p>
               <div className="rounded-lg border border-sky-200 dark:border-sky-800/70 bg-sky-50/50 p-3">
@@ -104,11 +104,11 @@ export function ConceptSectionM8() {
             <span>02. Menyelamatkan Transaksi yang Terjebak di Mempool</span>
           </div>
           <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
-            Dua Cara Resmi Menaikkan Fee: Replace-By-Fee (RBF) dan Child-Pays-For-Parent (CPFP)
+            Dua Cara Menaikkan Fee di Mempool (Kebijakan Relay, Bukan Konsensus): Replace-By-Fee (RBF) dan Child-Pays-For-Parent (CPFP)
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Ketika biaya jaringan tiba-tiba melonjak, transaksi ber-fee rendah bisa tertahan berjam-jam.
-            Protokol menyediakan dua mekanisme percepatan yang saling melengkapi:
+            Bitcoin Core dan node lain menyediakan dua mekanisme kebijakan mempool yang saling melengkapi:
           </p>
         </div>
 
@@ -128,7 +128,7 @@ export function ConceptSectionM8() {
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               Pengirim menyiarkan versi transaksi baru yang membelanjakan input yang sama, tetapi
               membayar fee lebih tinggi. Node hanya menerima penggantian jika{' '}
-              <strong>5 aturan BIP 125</strong> terpenuhi—dimulai dari sinyal{' '}
+              <strong>aturan-aturan BIP 125</strong> (5 aturan inti BIP 125, ditambah syarat minimum relay fee node — di simulator ini dievaluasi sebagai 6 aturan) terpenuhi—dimulai dari sinyal{' '}
               <code className="font-mono">nSequence &le; 0xfffffffd</code> pada transaksi awal.
             </p>
             <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 px-3.5 py-3 font-mono text-[11px] sm:px-4 sm:text-xs text-slate-100 [overflow-wrap:anywhere]">

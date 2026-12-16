@@ -187,7 +187,7 @@ export function AddressSimulator() {
               id: 'm3-legacy-segwit',
               title: 'Langkah 2 · Legacy, P2SH, SegWit v0 & Taproot v1',
               spokenText: derived.valid
-                ? `Generasi pertama Legacy dan kedua P2SH memakai ringkasan 20 byte HASH160 lalu dibungkus Base58Check menjadi alamat berawalan ${derived.p2pkh.address[0]} dan ${derived.p2shNestedSegwit.base58.address[0]}. Generasi ketiga SegWit memakai huruf kecil saja lewat standar Bech32 berawalan ${derived.p2wpkh.address.slice(0, 4)}. Sedangkan generasi terbaru Taproot menggeser kunci publik lewat TapTweak lalu dikodekan dengan Bech32m menjadi ${derived.p2tr.bech32m.address.slice(0, 6)}.`
+                ? `Generasi pertama Legacy (P2PKH) memakai HASH160(pubkey) 20 byte, sedangkan P2SH memakai HASH160(redeemScript) 20 byte — keduanya lalu dibungkus Base58Check menjadi alamat berawalan ${derived.p2pkh.address[0]} dan ${derived.p2shNestedSegwit.base58.address[0]}. Generasi ketiga SegWit memakai huruf kecil saja lewat standar Bech32 berawalan ${derived.p2wpkh.address.slice(0, 4)}. Sedangkan generasi terbaru Taproot menggeser kunci publik lewat TapTweak lalu dikodekan dengan Bech32m menjadi ${derived.p2tr.bech32m.address.slice(0, 6)}.`
                 : 'Setiap generasi alamat memakai pembungkus huruf dan aturan pendeteksi salah ketik yang semakin hemat biaya.',
             },
             {

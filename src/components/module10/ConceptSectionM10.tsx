@@ -84,8 +84,7 @@ export function ConceptSectionM10() {
                   3. ConnectBlock (UTXO &amp; Ekonomi)
                 </div>
                 <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
-                  Semua input ada di UTXO set, umur UTXO coinbase &ge; 100 blok, verifikasi Script /
-                  Schnorr / ECDSA, serta klaim coinbase &le; subsidi + fee.
+                  Semua input ada di UTXO set, umur UTXO coinbase &ge; 100 blok, di Bitcoin Core juga verifikasi Script/Schnorr/ECDSA (model simulasi di bawah tidak menjalankannya per transaksi — lihat SIMULATOR_LIMITATIONS), serta klaim coinbase &le; subsidi + fee.
                 </p>
               </div>
             </div>

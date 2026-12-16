@@ -19,7 +19,7 @@ export const MODULE1_GLOSSARY: GlossaryTerm[] = [
     plainExplanation:
       'Penjelasan lanjutan: Secara matematis, fungsi hash memetakan masukan dengan panjang sembarang (0 byte sampai gigabyte) ke keluaran berpanjang tetap yang disebut digest (ringkasan hash). Sifat deterministik (selalu konsisten) menjamin komputer mana pun di dunia akan menghitung nilai digest yang sama persis untuk masukan yang sama.',
     bitcoinRole:
-      'Dipakai sebagai pengenal unik transaksi (TXID), penyambung rantai blok (Prev Block Hash), struktur Merkle Tree (pohon ringkasan transaksi), hingga bahan alamat Bitcoin.',
+      'Dipakai sebagai pengenal transaksi (TXID) — “unik” secara praktis/probabilistik, tabrakan teoretis tetap mungkin tetapi sangat tidak layak ditemukan — penyambung rantai blok (Prev Block Hash), struktur Merkle Tree (pohon ringkasan transaksi), hingga bahan alamat Bitcoin.',
     specReference: 'src/hash.h · FIPS 180-4',
     example:
       'Kalimat "Kirim 1 BTC" selalu menghasilkan SHA-256 yang sama persis, tetapi mengubah angka 1 menjadi 2 langsung mengubah seluruh digest-nya.',
@@ -27,9 +27,9 @@ export const MODULE1_GLOSSARY: GlossaryTerm[] = [
   {
     id: 'deterministik-preimage',
     term: 'Deterministik & Preimage Resistant',
-    shortMeaning: 'Konsisten hasilnya (deterministik) namun mustahil dibalik ke data asal (satu arah).',
+    shortMeaning: 'Konsisten hasilnya (deterministik) namun secara komputasi tidak layak dibalik ke data asal (satu arah secara praktis).',
     plainExplanation:
-      'Penjelasan lanjutan: Deterministik berarti tidak ada unsur acak di dalam fungsi hash—masukan identik pasti menghasilkan keluaran identik. Preimage resistant (tahan pencarian balik) berarti jika seseorang hanya diberi kode hash-nya, tidak ada cara matematika selain mencoba satu per satu secara brute-force (tebak acak) untuk menemukan pesan aslinya.',
+      'Penjelasan lanjutan: Deterministik berarti tidak ada unsur acak di dalam fungsi hash—masukan identik pasti menghasilkan keluaran identik. Preimage resistant (tahan pencarian balik) berarti jika seseorang hanya diberi kode hash-nya, tidak ada cara yang diketahui selain mencoba satu per satu (brute-force); untuk pesan berentropi rendah seperti PIN atau kata sandi pendek, pencarian kamus justru bisa berhasil karena setiap kandidat dapat diverifikasi dengan hashing.',
     bitcoinRole:
       'Memungkinkan penambang membuktikan kerja Proof-of-Work secara sah dan memungkinkan alamat Bitcoin dibagikan tanpa membocorkan kunci publik mentahnya.',
     specReference: 'FIPS 180-4 (Sifat Keamanan Kriptografis SHA-256)',
@@ -89,7 +89,7 @@ export const MODULE1_GLOSSARY: GlossaryTerm[] = [
     term: 'SHA-256d (Double SHA-256)',
     shortMeaning: 'Menjalankan SHA-256 dua kali: SHA256(SHA256(data)) untuk keamanan ekstra.',
     plainExplanation:
-      'Penjelasan lanjutan: Karena SHA-256 tunggal memiliki celah teoretis bernama length-extension attack (pihak luar bisa menyambung pesan tambahan tanpa tahu pesan awal hanya bermodal digest akhirnya), Bitcoin Core menjalankan SHA-256 putaran kedua terhadap 32 byte hasil putaran pertama.',
+      'Penjelasan lanjutan: SHA-256 memang memiliki sifat length-extension (dari digest suatu pesan dapat disambung tanpa tahu isinya), tetapi itu hanya berbahaya untuk konstruksi MAC secret-prefix. Data yang di-hash Bitcoin bersifat publik, jadi Bitcoin Core memakai SHA-256 dua kali (CHash256) sebagai konvensi protokol untuk TXID, hash blok, Merkle tree, dan checksum Base58Check.',
     bitcoinRole:
       'Wajib digunakan pada perhitungan TXID, hash header blok Proof-of-Work, Merkle Tree, dan checksum alamat Base58Check. TXID tidak memasukkan witness, sedangkan WTXID memasukkan witness (BIP 141).',
     specReference: 'src/hash.h (CHash256 & Hash())',
@@ -101,9 +101,9 @@ export const MODULE1_GLOSSARY: GlossaryTerm[] = [
     term: 'HASH160 & RIPEMD-160',
     shortMeaning: 'Kombinasi RIPEMD160(SHA256(data)) untuk meringkas data menjadi 20 byte.',
     plainExplanation:
-      'Penjelasan lanjutan: RIPEMD-160 adalah fungsi hash 160-bit (20 byte) independen yang rancangannya berbeda dari keluarga SHA. Menjalankan SHA-256 lalu RIPEMD-160 memberi perlindungan ganda sekaligus memperkecil ukuran hash sebesar 37,5% (dari 32 byte menjadi 20 byte).',
+      'Penjelasan lanjutan: RIPEMD-160 adalah fungsi hash 160-bit (20 byte) independen yang rancangannya berbeda dari keluarga SHA. Menjalankan SHA-256 lalu RIPEMD-160 memperkecil ukuran hash sebesar 37,5% (dari 32 byte menjadi 20 byte); trade-off-nya batas generik collision resistance turun ke orde ~80 bit — tetap sangat kuat untuk pemakaian Bitcoin, tetapi bukan tanpa pengorbanan teoretis.',
     bitcoinRole:
-      'Digunakan saat mengonversi kunci publik 33 byte menjadi 20 byte Public Key Hash untuk alamat Legacy (1...), P2SH (3...), dan SegWit v0 (bc1q...).',
+      'Memampatkan data menjadi 20 byte: HASH160(pubkey) untuk P2PKH (Legacy 1...) dan P2WPKH (SegWit v0 bc1q...); HASH160(redeemScript) untuk P2SH (3...) — pada nested P2SH-P2WPKH pola itu diterapkan dua kali: HASH160(0014+HASH160(pubkey)).',
     specReference: 'src/hash.h (CHash160) · src/crypto/ripemd160.cpp',
     example:
       'Kunci publik k=1 (33 byte) diringkas lewat HASH160 menjadi 751e76e8199196d454941c45d1b3a323f1433bd6 (20 byte).',

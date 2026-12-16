@@ -55,7 +55,7 @@ export const MODULE10_GLOSSARY: GlossaryTermM10[] = [
     plainExplanation:
       'Penjelasan lanjutan: Setiap blok menyumbang kerja sebesar (~target / (target + 1)) + 1. Node menjumlahkan nilai kerja setiap blok di sepanjang cabang untuk menentukan cabang terberat.',
     bitcoinRole:
-      'Membuat pemalsuan riwayat blockchain mustahil tanpa mengulangi total energi komputasi seluruh rantai tersebut.',
+      'Membuat pemalsuan riwayat blockchain menjadi sangat tidak layak secara ekonomi: penyerang harus mengulangi total energi komputasi seluruh rantai tersebut — dan tetap tidak dapat memalsukan tanda tangan pihak lain karenanya.',
     specReference: 'src/chain.cpp (GetBlockProof)',
     example:
       '2 blok pada difficulty 2 menghasilkan total kerja lebih besar dari 3 blok pada difficulty 1.',
