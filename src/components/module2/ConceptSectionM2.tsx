@@ -166,7 +166,9 @@ export function ConceptSectionM2() {
           <strong>Peringatan Keamanan:</strong> Semua kunci di modul ini (seperti k = 1, k = 2, k =
           3, maupun tombol acak di simulator) hanya untuk belajar. Kunci uji publik sudah diketahui
           semua orang di internet—jangan pernah mengirim Bitcoin asli ke alamat yang dibuat dari
-          kunci latihan.
+          kunci latihan. Implementasi di halaman ini memakai BigInt JavaScript yang tidak
+          constant-time dan bukan wallet: jangan pernah memasukkan private key atau seed asli
+          milik Anda di sini atau di situs belajar mana pun.
         </div>
       </div>
     </section>

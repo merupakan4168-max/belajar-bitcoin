@@ -1,5 +1,11 @@
 import { hash160 } from './hash';
 
+// CATATAN KEAMANAN (Modul 2 — edukasi, bukan wallet):
+// Seluruh aritmetika modul ini memakai JavaScript BigInt yang TIDAK
+// constant-time. Implementasi ini hanya untuk belajar matematika kurva
+// dan tidak boleh dipakai menyimpan/menandatangani dana sungguhan.
+// Jangan pernah memasukkan private key atau seed asli ke situs ini.
+
 // Real secp256k1 parameters (Certicom SEC 2 / Bitcoin Core libsecp256k1)
 export const SECP256K1_P =
   0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
@@ -113,18 +119,163 @@ function hexToUint8Array(hex: string): Uint8Array {
   return bytes;
 }
 
+export interface Secp256k1PrivateKeyValidation {
+  valid: boolean;
+  error?: string;
+}
+
+/**
+ * Validasi scalar kunci privat secp256k1: harus bilangan bulat (bigint)
+ * dengan 1 <= k < n. Nilai 0, negatif, dan >= n ditolak dengan pesan
+ * yang spesifik. Perhatian: validasi rentang ini TIDAK membuat BigInt
+ * menjadi constant-time; ini hanya pemeriksaan format/rentang edukasi.
+ */
+export function validateSecp256k1PrivateKey(k: bigint): Secp256k1PrivateKeyValidation {
+  if (typeof k !== 'bigint') {
+    return { valid: false, error: 'Kunci privat harus berupa bilangan bulat (integer).' };
+  }
+  if (k === 0n) {
+    return { valid: false, error: 'Kunci privat tidak boleh 0 — titik 0·G adalah titik tak hingga, bukan kunci publik.' };
+  }
+  if (k < 0n) {
+    return { valid: false, error: 'Kunci privat tidak boleh negatif.' };
+  }
+  if (k >= SECP256K1_N) {
+    return { valid: false, error: 'Kunci privat harus lebih kecil dari orde kurva n (k >= n ditolak).' };
+  }
+  return { valid: true };
+}
+
 export function isValidSecp256k1PrivateKey(k: bigint): boolean {
-  return k >= 1n && k < SECP256K1_N;
+  return validateSecp256k1PrivateKey(k).valid;
+}
+
+export interface Secp256k1PrivateKeyHexValidation extends Secp256k1PrivateKeyValidation {
+  value?: bigint;
+}
+
+export function validateSecp256k1PrivateKeyHex(
+  hex: string
+): Secp256k1PrivateKeyHexValidation {
+  const clean = hex.trim().replace(/^0x/i, '').toLowerCase();
+  if (clean === '') {
+    return { valid: false, error: 'Kunci privat kosong.' };
+  }
+  if (!/^[0-9a-f]+$/.test(clean)) {
+    return { valid: false, error: 'Kunci privat hanya boleh berisi karakter heksadesimal 0-9 dan a-f.' };
+  }
+  if (clean.length > 64) {
+    return { valid: false, error: 'Kunci privat heksadesimal maksimal 64 karakter (32 byte).' };
+  }
+  const value = BigInt('0x' + clean.padStart(2, '0'));
+  const check = validateSecp256k1PrivateKey(value);
+  return check.valid ? { valid: true, value } : { valid: false, error: check.error };
+}
+
+/**
+ * True bila titik (x, y) benar-benar berada pada kurva secp256k1:
+ * 0 <= x, y < p dan y^2 ≡ x^3 + 7 (mod p).
+ */
+export function isOnSecp256k1Curve(point: ECPoint): boolean {
+  if (point.x < 0n || point.x >= SECP256K1_P || point.y < 0n || point.y >= SECP256K1_P) {
+    return false;
+  }
+  const lhs = mod(point.y * point.y, SECP256K1_P);
+  const rhs = mod(point.x * point.x * point.x + 7n, SECP256K1_P);
+  return lhs === rhs;
+}
+
+export function isValidSecp256k1PublicPoint(point: ECPoint | null): boolean {
+  return point !== null && isOnSecp256k1Curve(point);
+}
+
+export interface Secp256k1PublicKeyParseResult {
+  valid: boolean;
+  error?: string;
+  point?: ECPoint;
+  compressedHex?: string;
+  uncompressedHex?: string;
+  xOnlyHex?: string;
+  yIsEven?: boolean;
+}
+
+/**
+ * Parse kunci publik secp256k1 format terkompresi (33 byte, awalan 02/03)
+ * atau tidak terkompresi (65 byte, awalan 04). Koordinat diperiksa berada
+ * dalam rentang field dan titik harus benar-benar pada kurva. Format
+ * x-only 32 byte (BIP 340) sengaja tidak diterima di sini karena paritas Y
+ * tidak diketahui dari formatnya; pakai lift-x BIP 340 untuk itu.
+ */
+export function parseSecp256k1PublicKeyHex(hex: string): Secp256k1PublicKeyParseResult {
+  const clean = hex.trim().replace(/[\s:_-]/g, '').toLowerCase();
+  if (!/^[0-9a-f]+$/.test(clean) || clean.length % 2 !== 0) {
+    return { valid: false, error: 'Kunci publik harus berupa heksadesimal dengan jumlah karakter genap.' };
+  }
+
+  if (clean.length === 66) {
+    const prefix = clean.slice(0, 2);
+    if (prefix !== '02' && prefix !== '03') {
+      return { valid: false, error: 'Kunci publik terkompresi (33 byte) harus diawali 02 (Y genap) atau 03 (Y ganjil).' };
+    }
+    const xOnlyHex = clean.slice(2);
+    const decomp = secp256k1DecompressY(xOnlyHex, prefix === '03');
+    if (!decomp.valid) {
+      return { valid: false, error: 'Koordinat x tidak memiliki titik pada kurva secp256k1 (tidak ada Y yang memenuhi persamaan kurva).' };
+    }
+    const point: ECPoint = { x: BigInt('0x' + xOnlyHex), y: BigInt('0x' + decomp.yHex) };
+    if (!isOnSecp256k1Curve(point)) {
+      return { valid: false, error: 'Titik hasil dekompresi tidak berada pada kurva secp256k1.' };
+    }
+    return {
+      valid: true,
+      point,
+      compressedHex: clean,
+      uncompressedHex: `04${xOnlyHex}${decomp.yHex}`,
+      xOnlyHex,
+      yIsEven: prefix === '02',
+    };
+  }
+
+  if (clean.length === 130) {
+    if (!clean.startsWith('04')) {
+      return { valid: false, error: 'Kunci publik tidak terkompresi (65 byte) harus diawali 04.' };
+    }
+    const x = BigInt('0x' + clean.slice(2, 66));
+    const y = BigInt('0x' + clean.slice(66));
+    const point: ECPoint = { x, y };
+    if (x >= SECP256K1_P || y >= SECP256K1_P) {
+      return { valid: false, error: 'Koordinat kunci publik berada di luar rentang field prima p.' };
+    }
+    if (!isOnSecp256k1Curve(point)) {
+      return { valid: false, error: 'Titik tidak berada pada kurva secp256k1 (y^2 ≠ x^3 + 7 mod p).' };
+    }
+    const yIsEven = (y & 1n) === 0n;
+    return {
+      valid: true,
+      point,
+      compressedHex: `${yIsEven ? '02' : '03'}${clean.slice(2, 66)}`,
+      uncompressedHex: clean,
+      xOnlyHex: clean.slice(2, 66),
+      yIsEven,
+    };
+  }
+
+  return {
+    valid: false,
+    error: `Panjang kunci publik tidak dikenal: ${clean.length} karakter hex. Format yang diterima: terkompresi 66 karakter (33 byte) atau tidak terkompresi 130 karakter (65 byte).`,
+  };
+}
+
+export function isValidSecp256k1PublicKeyHex(hex: string): boolean {
+  return parseSecp256k1PublicKeyHex(hex).valid;
 }
 
 export function deriveSecp256k1Key(k: bigint): DerivedKeyResult {
-  if (!isValidSecp256k1PrivateKey(k)) {
+  const validation = validateSecp256k1PrivateKey(k);
+  if (!validation.valid) {
     return {
       valid: false,
-      error:
-        k <= 0n
-          ? 'Kunci privat harus minimal 1 (tidak boleh 0 atau negatif).'
-          : 'Kunci privat harus lebih kecil dari batas kurva n (FFFF...64141).',
+      error: validation.error,
       privateKeyHex: bigIntToHex32(k < 0n ? 0n : k),
       privateKeyDec: k.toString(10),
       point: SECP256K1_G,
@@ -262,7 +413,14 @@ export function findToyGenerator(): ECPoint {
 
 // Compute sqrt mod p for secp256k1 where p % 4 == 3 -> sqrt(a) = a^((p+1)/4) mod p
 export function secp256k1DecompressY(xHex: string, isOdd: boolean): { yHex: string; valid: boolean } {
-  const x = BigInt('0x' + xHex);
+  const clean = xHex.trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(clean)) {
+    return { yHex: '', valid: false };
+  }
+  const x = BigInt('0x' + clean);
+  if (x >= SECP256K1_P) {
+    return { yHex: '', valid: false };
+  }
   const rhs = mod(x * x * x + 7n, SECP256K1_P);
   const exp = (SECP256K1_P + 1n) / 4n;
   let y = modPow(rhs, exp, SECP256K1_P);

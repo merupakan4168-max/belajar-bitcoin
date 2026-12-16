@@ -4,12 +4,15 @@ import {
   decodeSegwitAddress,
   encodeBase58Check,
   encodeSegwitAddress,
+  getBitcoinAddressNetwork,
+  segwitScriptPubKeyHex,
+  type BitcoinNetworkId,
 } from '../crypto/address';
 import { bytesToHex, hexToBytes } from '../crypto/hash';
 import type { CalculatorDefinition, CalcResult } from './types';
 
-type AddressType = 'p2pkh' | 'p2sh' | 'p2wpkh' | 'p2tr';
-type NetworkId = 'mainnet' | 'testnet';
+type AddressType = 'p2pkh' | 'p2sh' | 'p2wpkh' | 'p2wsh' | 'p2tr';
+type NetworkId = BitcoinNetworkId;
 
 interface AddressTypeInfo {
   label: string;
@@ -26,7 +29,7 @@ const ADDRESS_TYPES: Record<AddressType, AddressTypeInfo> = {
     shortLabel: 'P2PKH',
     encoding: 'base58',
     requiredBytes: 20,
-    base58Version: { mainnet: 0x00, testnet: 0x6f },
+    base58Version: { mainnet: 0x00, testnet: 0x6f, regtest: 0x6f, signet: 0x6f },
     witnessVersion: 0,
   },
   p2sh: {
@@ -34,7 +37,7 @@ const ADDRESS_TYPES: Record<AddressType, AddressTypeInfo> = {
     shortLabel: 'P2SH',
     encoding: 'base58',
     requiredBytes: 20,
-    base58Version: { mainnet: 0x05, testnet: 0xc4 },
+    base58Version: { mainnet: 0x05, testnet: 0xc4, regtest: 0xc4, signet: 0xc4 },
     witnessVersion: 0,
   },
   p2wpkh: {
@@ -42,7 +45,15 @@ const ADDRESS_TYPES: Record<AddressType, AddressTypeInfo> = {
     shortLabel: 'P2WPKH',
     encoding: 'bech32',
     requiredBytes: 20,
-    base58Version: { mainnet: 0x00, testnet: 0x6f },
+    base58Version: { mainnet: 0x00, testnet: 0x6f, regtest: 0x6f, signet: 0x6f },
+    witnessVersion: 0,
+  },
+  p2wsh: {
+    label: 'P2WSH — SegWit v0 script hash (Bech32)',
+    shortLabel: 'P2WSH',
+    encoding: 'bech32',
+    requiredBytes: 32,
+    base58Version: { mainnet: 0x00, testnet: 0x6f, regtest: 0x6f, signet: 0x6f },
     witnessVersion: 0,
   },
   p2tr: {
@@ -50,7 +61,7 @@ const ADDRESS_TYPES: Record<AddressType, AddressTypeInfo> = {
     shortLabel: 'P2TR',
     encoding: 'bech32m',
     requiredBytes: 32,
-    base58Version: { mainnet: 0x00, testnet: 0x6f },
+    base58Version: { mainnet: 0x00, testnet: 0x6f, regtest: 0x6f, signet: 0x6f },
     witnessVersion: 1,
   },
 };
@@ -87,7 +98,7 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
   title: 'Hitung Payload, Checksum, dan Alamat Bitcoin',
   subtitle: 'Modul 03 — Format Alamat',
   description:
-    'Masukkan payload hex (20 byte untuk P2PKH/P2SH/P2WPKH atau 32 byte untuk P2TR). Lembar hitung ini menyusun alamat langkah demi langkah: version byte, checksum, encoding Base58Check/Bech32/Bech32m, lalu memverifikasi hasilnya dengan decode ulang.',
+    'Masukkan payload hex (20 byte untuk P2PKH/P2SH/P2WPKH atau 32 byte untuk P2WSH/P2TR). Lembar hitung ini menyusun alamat langkah demi langkah: version byte, checksum, encoding Base58Check/Bech32/Bech32m, lalu memverifikasi hasilnya dengan decode ulang.',
   fields: [
     {
       id: 'addressType',
@@ -98,6 +109,7 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
         { value: 'p2pkh', label: 'P2PKH — Base58Check' },
         { value: 'p2sh', label: 'P2SH — Base58Check' },
         { value: 'p2wpkh', label: 'P2WPKH — Bech32 (v0)' },
+        { value: 'p2wsh', label: 'P2WSH — Bech32 (v0)' },
         { value: 'p2tr', label: 'P2TR — Bech32m (v1)' },
       ],
       hint: 'Menentukan encoding, version byte, dan panjang payload.',
@@ -110,8 +122,10 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
       options: [
         { value: 'mainnet', label: 'Mainnet (bc / 00, 05)' },
         { value: 'testnet', label: 'Testnet (tb / 6f, c4)' },
+        { value: 'regtest', label: 'Regtest (bcrt / 6f, c4)' },
+        { value: 'signet', label: 'Signet (tb / 6f, c4)' },
       ],
-      hint: 'Mainnet memakai prefix bc untuk Bech32, testnet memakai tb.',
+      hint: 'Mainnet bc, testnet/signet tb, regtest bcrt. Testnet, regtest, dan signet berbagi version byte Base58 yang sama.',
     },
     {
       id: 'payloadHex',
@@ -151,6 +165,15 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
       },
     },
     {
+      id: 'p2wsh',
+      label: 'P2WSH (BIP 173)',
+      values: {
+        addressType: 'p2wsh',
+        network: 'mainnet',
+        payloadHex: '1863143c14c5166804bd19203356da136c985678cd4d27a1b8c6329604903262',
+      },
+    },
+    {
       id: 'p2tr',
       label: 'P2TR Taproot',
       values: {
@@ -173,7 +196,11 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
     const rawType = (values.addressType ?? 'p2pkh') as AddressType;
     const addressType: AddressType = rawType in ADDRESS_TYPES ? rawType : 'p2pkh';
     const typeInfo = ADDRESS_TYPES[addressType];
-    const network: NetworkId = values.network === 'testnet' ? 'testnet' : 'mainnet';
+    const network: NetworkId =
+      values.network === 'testnet' || values.network === 'regtest' || values.network === 'signet'
+        ? values.network
+        : 'mainnet';
+    const net = getBitcoinAddressNetwork(network);
 
     const payloadHex = normalizeHex(values.payloadHex ?? '');
     const fieldErrors: Record<string, string> = {};
@@ -259,13 +286,14 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
           `payload = ${payloadBytes}`,
           `checksum (4 byte) = ${details.checksumHex}`,
           `leadingZeroCount = ${details.leadingZeroCount}`,
+          `scriptPubKey = ${addressType === 'p2pkh' ? `76a914${payloadBytes}88ac` : `a914${payloadBytes}87`}`,
           `address = ${details.address}`,
         ],
         note: 'Alamat Base58Check diawali angka 1 untuk P2PKH mainnet atau 3 untuk P2SH mainnet; jumlah karakter "1" di depan mengikuti byte nol di awal data.',
       };
     }
 
-    const hrp = network === 'mainnet' ? 'bc' : 'tb';
+    const hrp = net.bech32Hrp;
     const witnessVersion = typeInfo.witnessVersion;
     const words = convertBits(Array.from(payload), 8, 5, true) ?? [];
     const details = encodeSegwitAddress(hrp, witnessVersion, payload);
@@ -328,6 +356,7 @@ export const MODULE3_CALCULATOR: CalculatorDefinition = {
         `program = ${details.programHex}`,
         `fiveBitWords = ${details.fiveBitWordsCount}`,
         `checksumChars = ${details.checksumChars}`,
+        `scriptPubKey = ${segwitScriptPubKeyHex(witnessVersion, payloadBytes)}`,
         `address = ${details.address}`,
         `roundTrip = ${decoded.valid ? 'valid' : decoded.error ?? 'invalid'}`,
       ],

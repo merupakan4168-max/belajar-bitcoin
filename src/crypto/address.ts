@@ -15,6 +15,45 @@ const BECH32_CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 const BECH32_CONST = 1;
 const BECH32M_CONST = 0x2bc830a3;
 
+// Konfigurasi jaringan eksplisit. Parser generik di bawah TIDAK menanam
+// prefix mainnet: pemanggil memilih jaringan, atau memakai helper
+// *ForNetwork/classify* untuk menolak alamat dari jaringan lain.
+export type BitcoinNetworkId = 'mainnet' | 'testnet' | 'regtest' | 'signet';
+
+export interface BitcoinAddressNetwork {
+  id: BitcoinNetworkId;
+  label: string;
+  bech32Hrp: string;
+  p2pkhVersion: number;
+  p2shVersion: number;
+}
+
+export const BITCOIN_ADDRESS_NETWORKS: Record<BitcoinNetworkId, BitcoinAddressNetwork> = {
+  mainnet: { id: 'mainnet', label: 'Mainnet', bech32Hrp: 'bc', p2pkhVersion: 0x00, p2shVersion: 0x05 },
+  testnet: { id: 'testnet', label: 'Testnet', bech32Hrp: 'tb', p2pkhVersion: 0x6f, p2shVersion: 0xc4 },
+  // Regtest dan signet berbagi version byte Base58 yang sama dengan testnet
+  // (Bitcoin Core chainparams), tetapi HRP SegWit-nya berbeda.
+  regtest: { id: 'regtest', label: 'Regtest', bech32Hrp: 'bcrt', p2pkhVersion: 0x6f, p2shVersion: 0xc4 },
+  signet: { id: 'signet', label: 'Signet', bech32Hrp: 'tb', p2pkhVersion: 0x6f, p2shVersion: 0xc4 },
+};
+
+export function getBitcoinAddressNetwork(id: BitcoinNetworkId): BitcoinAddressNetwork {
+  return BITCOIN_ADDRESS_NETWORKS[id];
+}
+
+function networksForBase58Version(versionByte: number): BitcoinNetworkId[] {
+  if (versionByte === 0x00 || versionByte === 0x05) return ['mainnet'];
+  if (versionByte === 0x6f || versionByte === 0xc4) return ['testnet', 'regtest', 'signet'];
+  return [];
+}
+
+function networksForSegwitHrp(hrp: string): BitcoinNetworkId[] {
+  if (hrp === 'bc') return ['mainnet'];
+  if (hrp === 'tb') return ['testnet', 'signet'];
+  if (hrp === 'bcrt') return ['regtest'];
+  return [];
+}
+
 export interface Base58CheckDetails {
   address: string;
   versionByteHex: string;
@@ -127,6 +166,59 @@ export function decodeBase58Check(address: string): {
   };
 }
 
+export interface Base58CheckClassification extends ReturnType<typeof decodeBase58Check> {
+  type?: 'p2pkh' | 'p2sh';
+  networks?: BitcoinNetworkId[];
+}
+
+/**
+ * Klasifikasi Base58Check berdasarkan version byte. Perhatian: testnet,
+ * regtest, dan signet memakai version byte yang sama, jadi alamat dari
+ * ketiganya tidak dapat dibedakan hanya dari version byte.
+ */
+export function classifyBase58CheckAddress(address: string): Base58CheckClassification {
+  const decoded = decodeBase58Check(address);
+  if (!decoded.valid || decoded.versionByte === undefined) {
+    return decoded;
+  }
+  const networks = networksForBase58Version(decoded.versionByte);
+  if (networks.length === 0) {
+    return {
+      valid: false,
+      versionByte: decoded.versionByte,
+      payloadHex: decoded.payloadHex,
+      error: `Version byte 0x${decoded.versionByte.toString(16).padStart(2, '0')} tidak dikenal untuk alamat Bitcoin (P2PKH/P2SH).`,
+    };
+  }
+  const type: 'p2pkh' | 'p2sh' =
+    decoded.versionByte === 0x00 || decoded.versionByte === 0x6f ? 'p2pkh' : 'p2sh';
+  return { ...decoded, type, networks };
+}
+
+/**
+ * Decode Base58Check DAN pastikan alamat berasal dari jaringan yang
+ * diminta. Alamat mainnet yang diperiksa sebagai testnet (atau sebaliknya)
+ * ditolak dengan pesan spesifik, bukan diterima diam-diam.
+ */
+export function decodeBase58CheckForNetwork(
+  address: string,
+  networkId: BitcoinNetworkId
+): Base58CheckClassification {
+  const classified = classifyBase58CheckAddress(address);
+  if (!classified.valid) return classified;
+  const expected = getBitcoinAddressNetwork(networkId);
+  const expectedVersions = [expected.p2pkhVersion, expected.p2shVersion];
+  if (classified.versionByte === undefined || !expectedVersions.includes(classified.versionByte)) {
+    return {
+      valid: false,
+      error: `Alamat ini bukan alamat ${expected.label}: version byte 0x${(classified.versionByte ?? -1).toString(16).padStart(2, '0')} tidak cocok dengan jaringan ${expected.label} (0x${expected.p2pkhVersion.toString(16).padStart(2, '0')}/0x${expected.p2shVersion.toString(16).padStart(2, '0')}).`,
+      type: classified.type,
+      networks: classified.networks,
+    };
+  }
+  return classified;
+}
+
 // Bech32 / Bech32m (BIP 173 & BIP 350)
 function bech32Polymod(values: number[]): number {
   const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
@@ -194,6 +286,31 @@ export interface Bech32Details {
   programHex: string;
 }
 
+/**
+ * Validasi witness version + panjang witness program sesuai BIP 141/350:
+ * version harus 0..16; program 2..40 byte; v0 wajib 20 (P2WPKH) atau 32
+ * (P2WSH) byte; v1 (P2TR) wajib tepat 32 byte. Mengembalikan pesan error
+ * spesifik, atau null bila valid.
+ */
+export function validateSegwitProgram(
+  witnessVersion: number,
+  programLength: number
+): string | null {
+  if (!Number.isInteger(witnessVersion) || witnessVersion < 0 || witnessVersion > 16) {
+    return `Witness version ${witnessVersion} tidak valid: versi harus bilangan bulat 0 sampai 16.`;
+  }
+  if (programLength < 2 || programLength > 40) {
+    return `Panjang witness program ${programLength} byte tidak valid: harus 2 sampai 40 byte.`;
+  }
+  if (witnessVersion === 0 && programLength !== 20 && programLength !== 32) {
+    return `Witness v0 hanya boleh memakai program 20 byte (P2WPKH) atau 32 byte (P2WSH), bukan ${programLength} byte.`;
+  }
+  if (witnessVersion === 1 && programLength !== 32) {
+    return `Witness v1 (P2TR) wajib memakai program tepat 32 byte, bukan ${programLength} byte.`;
+  }
+  return null;
+}
+
 export function encodeSegwitAddress(
   hrp: string,
   witnessVersion: number,
@@ -245,6 +362,13 @@ export function decodeSegwitAddress(address: string): {
     return { valid: false, error: 'Pemisah "1" tidak ditemukan pada posisi yang valid.' };
   }
   const hrp = lower.slice(0, sep);
+  // BIP 173: karakter HRP harus berada pada rentang ASCII 33..126.
+  for (let i = 0; i < hrp.length; i++) {
+    const code = hrp.charCodeAt(i);
+    if (code < 33 || code > 126) {
+      return { valid: false, error: 'HRP berisi karakter di luar rentang yang diizinkan (ASCII 33-126).' };
+    }
+  }
   const dataPart = lower.slice(sep + 1);
   const dataVals: number[] = [];
   for (const ch of dataPart) {
@@ -268,16 +392,24 @@ export function decodeSegwitAddress(address: string): {
   }
 
   const version = dataVals[0];
+  if (version > 16) {
+    return { valid: false, error: `Witness version ${version} tidak didukung: versi maksimal adalah 16.` };
+  }
   if (version === 0 && encoding !== 'bech32') {
     return { valid: false, error: 'Witness v0 wajib memakai standar Bech32 (bukan Bech32m).' };
   }
   if (version > 0 && encoding !== 'bech32m') {
-    return { valid: false, error: 'Witness v1 (Taproot) wajib memakai standar Bech32m.' };
+    return { valid: false, error: `Witness v${version} wajib memakai standar Bech32m (bukan Bech32).` };
   }
 
   const programBytes = convertBits(dataVals.slice(1, -6), 5, 8, false);
   if (!programBytes) {
     return { valid: false, error: 'Konversi bit program witness tidak valid.' };
+  }
+
+  const programError = validateSegwitProgram(version, programBytes.length);
+  if (programError) {
+    return { valid: false, error: programError };
   }
 
   return {
@@ -287,6 +419,76 @@ export function decodeSegwitAddress(address: string): {
     encoding,
     programHex: bytesToHex(new Uint8Array(programBytes)),
   };
+}
+
+export interface SegwitAddressClassification extends ReturnType<typeof decodeSegwitAddress> {
+  networks?: BitcoinNetworkId[];
+  /** scriptPubKey yang sesuai dengan alamat, bila alamat valid. */
+  scriptPubKeyHex?: string;
+}
+
+/** Susun scriptPubKey standar untuk alamat SegWit: OP_n || push(program). */
+export function segwitScriptPubKeyHex(witnessVersion: number, programHex: string): string {
+  const op = witnessVersion === 0 ? '00' : (0x50 + witnessVersion).toString(16).padStart(2, '0');
+  const push = programHex.length / 2;
+  return `${op}${push.toString(16).padStart(2, '0')}${programHex.toLowerCase()}`;
+}
+
+/**
+ * Klasifikasi alamat SegWit berdasarkan HRP. Testnet dan signet sama-sama
+ * memakai HRP "tb", jadi keduanya dilaporkan; gunakan
+ * decodeSegwitAddressForNetwork bila satu jaringan spesifik wajib cocok.
+ */
+export function classifySegwitAddress(address: string): SegwitAddressClassification {
+  const decoded = decodeSegwitAddress(address);
+  if (!decoded.valid || decoded.hrp === undefined) {
+    return decoded;
+  }
+  const networks = networksForSegwitHrp(decoded.hrp);
+  if (networks.length === 0) {
+    return {
+      valid: false,
+      hrp: decoded.hrp,
+      witnessVersion: decoded.witnessVersion,
+      encoding: decoded.encoding,
+      programHex: decoded.programHex,
+      error: `HRP "${decoded.hrp}" tidak dikenal untuk jaringan Bitcoin (diharapkan bc, tb, atau bcrt).`,
+    };
+  }
+  return {
+    ...decoded,
+    networks,
+    scriptPubKeyHex:
+      decoded.witnessVersion !== undefined && decoded.programHex !== undefined
+        ? segwitScriptPubKeyHex(decoded.witnessVersion, decoded.programHex)
+        : undefined,
+  };
+}
+
+/**
+ * Decode alamat SegWit DAN pastikan HRP cocok dengan jaringan yang
+ * diminta. Alamat mainnet (bc1...) yang diperiksa sebagai testnet
+ * ditolak dengan pesan spesifik, bukan diterima diam-diam.
+ */
+export function decodeSegwitAddressForNetwork(
+  address: string,
+  networkId: BitcoinNetworkId
+): SegwitAddressClassification {
+  const classified = classifySegwitAddress(address);
+  if (!classified.valid) return classified;
+  const expected = getBitcoinAddressNetwork(networkId);
+  if (classified.hrp !== expected.bech32Hrp) {
+    return {
+      valid: false,
+      hrp: classified.hrp,
+      witnessVersion: classified.witnessVersion,
+      encoding: classified.encoding,
+      programHex: classified.programHex,
+      networks: classified.networks,
+      error: `Alamat ini bukan alamat ${expected.label}: HRP "${classified.hrp ?? ''}" tidak cocok, jaringan ${expected.label} memakai HRP "${expected.bech32Hrp}".`,
+    };
+  }
+  return classified;
 }
 
 // BIP 340 / 341 Tagged Hash & Taproot Key-Path Tweaking
@@ -403,7 +605,7 @@ export interface FullAddressBundle {
 
 export function deriveAllBitcoinAddresses(
   compressedPubkeyHex: string,
-  network: 'mainnet' | 'testnet'
+  network: BitcoinNetworkId
 ): FullAddressBundle | { valid: false; error: string } {
   const clean = compressedPubkeyHex.replace(/\s+/g, '').toLowerCase();
   if (!/^(02|03)[0-9a-f]{64}$/.test(clean)) {
@@ -428,9 +630,10 @@ export function deriveAllBitcoinAddresses(
   const h160Bytes = pubHash160.ripemd160Bytes;
   const h160Hex = pubHash160.ripemd160Hex;
 
-  // 1. Legacy P2PKH: version 0x00 (mainnet) / 0x6f (testnet)
-  const p2pkhVersion = network === 'mainnet' ? 0x00 : 0x6f;
-  const p2pkh = encodeBase58Check(p2pkhVersion, h160Bytes);
+  const net = getBitcoinAddressNetwork(network);
+
+  // 1. Legacy P2PKH: version 0x00 (mainnet) / 0x6f (testnet, regtest, signet)
+  const p2pkh = encodeBase58Check(net.p2pkhVersion, h160Bytes);
 
   // 2. Nested SegWit P2SH-P2WPKH: redeemScript = OP_0 (0x00) + PUSH20 (0x14) + hash160
   const redeemScriptBytes = new Uint8Array(22);
@@ -438,11 +641,10 @@ export function deriveAllBitcoinAddresses(
   redeemScriptBytes[1] = 0x14;
   redeemScriptBytes.set(h160Bytes, 2);
   const scriptHash160 = hash160(redeemScriptBytes);
-  const p2shVersion = network === 'mainnet' ? 0x05 : 0xc4;
-  const p2shBase58 = encodeBase58Check(p2shVersion, scriptHash160.ripemd160Bytes);
+  const p2shBase58 = encodeBase58Check(net.p2shVersion, scriptHash160.ripemd160Bytes);
 
-  // 3. Native SegWit v0 P2WPKH: hrp = bc / tb, version = 0, program = hash160
-  const hrp = network === 'mainnet' ? 'bc' : 'tb';
+  // 3. Native SegWit v0 P2WPKH: hrp per jaringan, version = 0, program = hash160
+  const hrp = net.bech32Hrp;
   const p2wpkh = encodeSegwitAddress(hrp, 0, h160Bytes);
 
   // 4. Taproot v1 P2TR: key-path tweak of x-only internal pubkey, version = 1, Bech32m

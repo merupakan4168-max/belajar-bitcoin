@@ -170,7 +170,7 @@ export function KeyCurveSimulator() {
                   : 'Dompet modern menyimpan kunci publik dalam bentuk ringkas 33 byte dengan awalan 02 jika Y genap atau 03 jika Y ganjil.',
             },
           ]}
-          bitcoinComparison="Perhitungan perkalian titik dan kompresi 33-byte pada simulator ini memakai parameter prima p, orde grup n, dan titik G yang 100 persen identik dengan pustaka libsecp256k1 milik Bitcoin Core. Bedanya, grafik visual memakai kurva miniatur modulo 17 agar bisa dilihat mata, dan libsecp256k1 C memakai kode constant-time demi keamanan dompet asli."
+          bitcoinComparison="Perhitungan perkalian titik Q = k × G dan kompresi 33-byte pada simulator ini memakai parameter prima p, orde grup n, dan titik G yang sama dengan secp256k1 Bitcoin Core. Bedanya ada tiga: grafik memakai kurva miniatur modulo 17 yang terpisah dari kurva asli, simulator berjalan dengan BigInt JavaScript yang TIDAK constant-time (libsecp256k1 C sengaja memakai kode constant-time), dan simulator ini hanya untuk belajar — bukan wallet — jadi jangan pernah memasukkan kunci privat atau seed asli di sini."
         />
 
         {/* Input & Derivation Area */}
