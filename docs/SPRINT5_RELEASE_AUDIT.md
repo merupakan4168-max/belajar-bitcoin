@@ -74,10 +74,19 @@ Verifikasi keyboard di Brave nyata (build lokal):
 - Panel catatan teknis dapat dibuka lewat keyboard (button asli) dan
   tidak lagi mengandung `<h3>` di dalam button.
 
-Batasan audit ini (dinyatakan jujur): tidak ada pemindaian axe/Lighthouse
+Batasan audit awal ini (dinyatakan jujur): tidak ada pemindaian axe/Lighthouse
 otomatis yang dipasang; kontras warna tidak diukur secara instrumentalis;
 urutan heading di luar panel catatan teknis tidak diaudit menyeluruh.
-Ketiganya adalah kandidat perbaikan lanjutan, bukan klaim selesai.
+
+**Tindak lanjut (setelah Sprint 5):** ketiganya telah dikerjakan sebagai
+audit manual tambahan — hierarki heading ke-12 modul diperiksa lewat DOM
+(satu `<h1>` per modul, tanpa level yang melompat), dan axe-core 4.10.2
+dijalankan di halaman produksi per modul. Satu-satunya pelanggaran yang
+ditemukan adalah kontras teks kecil (rasio 2,63–4,44:1 < 4,5:1 pada label
+byte Modul 1, panel panduan suara, label kartu selalu-gelap Modul 7/8/12,
+dan badge “MENUNGGU” Modul 8); semuanya diperbaiki dengan penyesuaian kelas
+warna dan diverifikasi ulang hingga bersih. Yang tetap belum dikerjakan:
+Lighthouse otomatis dan integrasi axe ke CI.
 
 ## 3. Audit istilah consensus / policy / wallet
 

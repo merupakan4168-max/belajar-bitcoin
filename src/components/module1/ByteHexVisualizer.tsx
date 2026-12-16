@@ -181,7 +181,7 @@ export function ByteHexVisualizer() {
                         item.displayChar
                       )}
                     </span>
-                    <span className="font-mono text-[10px] text-slate-400">{item.codePoint}</span>
+                    <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">{item.codePoint}</span>
                   </div>
 
                   {/* Byte & Hex List (1 byte for ASCII, 2-4 bytes for UTF-8 symbols like ₿) */}

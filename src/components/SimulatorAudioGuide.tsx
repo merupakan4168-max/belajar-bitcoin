@@ -363,7 +363,7 @@ export function SimulatorAudioGuide({
   return (
     <div className="space-y-3">
       {/* Compact Trigger Button */}
-      <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="flex min-w-0 flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <button
             type="button"

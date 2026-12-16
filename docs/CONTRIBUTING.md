@@ -5,7 +5,7 @@
 Prasyarat: **Node.js 20+**.
 
 ```bash
-npm install --legacy-peer-deps --no-package-lock   # atau: bun install
+bun install --frozen-lockfile   # dari bun.lock (sama seperti CI); alternatif: npm install --legacy-peer-deps --no-package-lock
 npm run dev                                          # jalankan aplikasi
 ```
 

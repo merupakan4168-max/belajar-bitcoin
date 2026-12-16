@@ -459,7 +459,7 @@ export function LightningSimulator() {
                   <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
                     {closeDescription.summary}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-500">
+                  <p className="mt-1 font-mono text-[11px] text-slate-400">
                     Transaksi on-chain: {closeDescription.onchainTransactions.join(' → ')}
                   </p>
                 </div>

@@ -218,7 +218,7 @@ export function HashFlowAnimation({
                     );
                   })}
                   {bytesA.length > 16 && (
-                    <span className="text-xs font-mono text-slate-400 self-center">
+                    <span className="text-xs font-mono text-slate-500 dark:text-slate-400 self-center">
                       +{bytesA.length - 16} byte lagi
                     </span>
                   )}

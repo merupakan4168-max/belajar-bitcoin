@@ -388,7 +388,7 @@ export function MempoolFeeSimulator() {
                     <div className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-slate-50 [overflow-wrap:anywhere]">
                       {stat.value}
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">{stat.hint}</div>
+                    <div className="text-[10px] text-slate-400">{stat.hint}</div>
                   </div>
                 ))}
               </div>
@@ -434,7 +434,7 @@ export function MempoolFeeSimulator() {
                               className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                                 tx.includedInBlock
                                   ? 'bg-emerald-500/20 text-emerald-300'
-                                  : 'bg-slate-800 text-slate-400'
+                                  : 'bg-slate-800 text-slate-300'
                               }`}
                             >
                               {tx.includedInBlock ? 'MASUK BLOK' : 'MENUNGGU'}

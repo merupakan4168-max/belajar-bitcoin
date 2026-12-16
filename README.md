@@ -15,13 +15,13 @@ Setiap modul dilengkapi penjelasan konsep, simulator yang menghitung data nyata 
 **Prasyarat:** Node.js 20+ (Vite 8 dan Vitest 4 membutuhkan Node ≥ 20; Node 18 akan gagal saat build).
 
 ```bash
-npm install --legacy-peer-deps --no-package-lock
+bun install --frozen-lockfile
 npm run dev        # server pengembangan (Vite + endpoint TTS lokal)
 ```
 
 Lalu buka URL yang ditampilkan terminal (umumnya http://localhost:5173 atau :3000 sesuai output server).
 
-Lockfile proyek adalah `bun.lock`. Alternatif: `bun install`.
+Lockfile proyek adalah `bun.lock`; instalasi memakai `--frozen-lockfile` agar persis mengikuti lockfile (sama seperti CI). Alternatif bila tidak memakai Bun: `npm install --legacy-peer-deps --no-package-lock`.
 
 ### Script yang tersedia
 
@@ -64,7 +64,7 @@ Detail arsitektur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Daftar modul 
 ## Test
 
 ```bash
-npm test                    # semua test (12 file, 236 test)
+npm test                    # semua test (13 file, 257 test)
 npx vitest run tests/crypto/hash.test.ts   # satu file saja
 ```
 

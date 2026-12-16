@@ -342,7 +342,7 @@ export function SegwitTaprootSimulator() {
                         <div className="mt-0.5 font-mono text-lg font-semibold text-slate-50">
                           {s.value}
                         </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">{s.hint}</div>
+                        <div className="text-[10px] text-slate-400">{s.hint}</div>
                       </div>
                     ))}
                   </div>
@@ -489,7 +489,7 @@ export function SegwitTaprootSimulator() {
                         <div className="mt-1 [overflow-wrap:anywhere] font-mono text-[11px] text-slate-200">
                           {leaf.scriptHex}
                         </div>
-                        <div className="mt-1 [overflow-wrap:anywhere] font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 [overflow-wrap:anywhere] font-mono text-[10px] text-slate-400">
                           TapLeaf = {leaf.leafHashHex}
                         </div>
                       </div>

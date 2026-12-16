@@ -1,6 +1,6 @@
 # Testing
 
-Seluruh test kripto berjalan dengan Vitest di lingkungan Node (tanpa DOM). Test hanya berada di `tests/crypto/` dan fixture resmi di `tests/fixtures/`.
+Seluruh test berjalan dengan Vitest di lingkungan Node (tanpa DOM): unit kripto di `tests/crypto/`, smoke regression di `tests/regression/`, dan fixture resmi di `tests/fixtures/`.
 
 ## Prasyarat
 
@@ -9,10 +9,10 @@ Node.js 20+ (disarankan 20.19+). Node 18 tidak didukung Vite 8/Vitest 4 dan akan
 ## Install
 
 ```bash
-npm install --legacy-peer-deps --no-package-lock
+bun install --frozen-lockfile
 ```
 
-Lockfile proyek adalah `bun.lock`; alternatifnya `bun install`. Perintah di bawah memakai npm.
+Lockfile proyek adalah `bun.lock`; instalasi persis mengikuti lockfile (sama seperti CI). Alternatif bila tidak memakai Bun: `npm install --legacy-peer-deps --no-package-lock`. Perintah di bawah memakai npm untuk menjalankan script.
 
 ## Perintah
 
@@ -20,7 +20,7 @@ Lockfile proyek adalah `bun.lock`; alternatifnya `bun install`. Perintah di bawa
 | --- | --- |
 | `npm run lint` | Typecheck TypeScript penuh (`tsc --noEmit`). |
 | `npm run typecheck` | Sama dengan `lint`. |
-| `npm test` | Jalankan semua test (`vitest run`). Saat ini 12 file, 236 test. |
+| `npm test` | Jalankan semua test (`vitest run`). Saat ini 13 file, 257 test. |
 | `npm run test:watch` | Vitest mode watch untuk pengembangan. |
 | `npm run build` | Build produksi (juga memastikan tidak ada error bundling). |
 
@@ -59,4 +59,8 @@ npx vitest run tests/crypto/signatures.test.ts -t "BIP340"   # filter nama test
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) menjalankan lint, test, dan build pada setiap push dan pull request ke `main` dengan Node 20.
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan lint, test, dan build pada setiap push dan pull request ke `main` dengan Node 20. Dependensi diinstal persis dari `bun.lock` dengan `bun install --frozen-lockfile` (Bun di-pin 1.4.5) agar hasil CI dapat direproduksi.
+
+## Batasan
+
+Tidak ada modul yang berstatus **integration-tested**: seluruh test berjalan terhadap implementasi TypeScript di repo ini (diverifikasi terhadap vektor resmi yang dipin), bukan terhadap Bitcoin Core asli. Status tiap modul dirinci di [`MODULES.md`](MODULES.md); batasan simulator di [`SIMULATOR_LIMITATIONS.md`](SIMULATOR_LIMITATIONS.md).
