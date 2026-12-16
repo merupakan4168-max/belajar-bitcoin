@@ -195,9 +195,9 @@ const GATE_META: Record<
     numberLabel: 'Gerbang 2',
     title: 'State Transition',
     coreFunction: 'ConnectBlock (CCoinsViewCache)',
-    timing: 'Di Core v28.0 hanya berjalan saat blok menjadi tip terbaik (ConnectTip): CheckTxInputs → BIP 68 SequenceLocks → GetTransactionSigOpCost (≤ 80.000) → CheckInputScripts → UpdateCoins → cek coinbase & control.Wait() → WriteUndoDataForBlock → flush cache.',
-    passedNote: 'CheckTxInputs & skrip lolos, UpdateCoins menerapkan perubahan di cache, undo data ditulis untuk keperluan reorg, dan ConnectTip me-flush cache ke state persisten.',
-    failedNote: 'ConnectBlock gagal sebelum flush — perubahan sementara di cache dibuang dan UTXO set persisten tidak berubah.',
+    timing: 'Di Core v28.0 berjalan saat blok menjadi tip terbaik (ConnectTip). Dalam loop per transaksi (mulai coinbase i=0): CheckTxInputs → BIP 68 SequenceLocks → GetTransactionSigOpCost (≤ 80.000) → CheckInputScripts (sinkron cek langsung, atau paralel antre ke CCheckQueue) → UpdateCoins (ubah cache sementara & siapkan CTxUndo untuk i > 0). Setelah loop: cek batas coinbase (bad-cb-amount) → control.Wait() (hasil akhir skrip paralel) → WriteUndoDataForBlock → flush cache di ConnectTip.',
+    passedNote: 'Di dalam loop, CheckTxInputs & CheckInputScripts mengembalikan kontrol dan UpdateCoins mengubah cache; setelah loop, bad-cb-amount & control.Wait() lolos, WriteUndoDataForBlock menulis undo data (untuk DisconnectBlock saat reorg), dan ConnectTip me-flush cache ke state persisten.',
+    failedNote: 'ConnectBlock gagal sebelum flush — perubahan sementara di cache dibuang (termasuk output coinbase bila loop sudah melewatinya) dan UTXO set persisten tidak berubah.',
     notRunNote: 'Gerbang berikutnya tidak ditampilkan sebagai proses lanjutan dalam simulasi — di Bitcoin Core, ConnectBlock tidak dipanggil bila gerbang sebelumnya sudah menolak blok, sehingga UTXO set persisten tetap utuh.',
   },
 };
@@ -208,6 +208,8 @@ const COIN_A: UtxoCoinView = { id: 'utxo-a', label: 'UTXO-A — input reguler', 
 const COIN_B: UtxoCoinView = { id: 'utxo-b', label: 'UTXO-B — dari coinbase matang (umur 105)', amountSat: 100_000_000, status: 'available' };
 const OUT_RECEIVER: UtxoCoinView = { id: 'out-recv', label: 'Output penerima — UTXO baru', amountSat: 200_000_000, status: 'created' };
 const OUT_CHANGE: UtxoCoinView = { id: 'out-change', label: 'Output kembalian — UTXO baru', amountSat: 35_000_000, status: 'created' };
+const OUT_COINBASE_VALID: UtxoCoinView = { id: 'out-cb', label: 'Output coinbase (i=0, matang +100 blok)', amountSat: 327_500_000, status: 'created' };
+const OUT_COINBASE_EXCESS: UtxoCoinView = { id: 'out-cb-excess', label: 'Output coinbase berlebih (+1 sat di i=0)', amountSat: 327_500_001, status: 'created-temp' };
 
 function coinWith(
   coin: UtxoCoinView,
@@ -247,12 +249,12 @@ const SCRIPT_FIXTURE_CHECK: ValidationStepCheck = {
   stage: 'ConnectBlock',
   category: 'state',
   evidence: 'fixture-boolean',
-  coreSymbol: 'CheckInputScripts',
-  label: 'Verifikasi skrip setiap input (CheckInputScripts) — FIXTURE',
+  coreSymbol: 'CheckInputScripts / control.Wait',
+  label: 'Verifikasi skrip setiap input (CheckInputScripts & control.Wait) — FIXTURE',
   passed: false,
   rejectCode: 'bad-script (fixture)',
   detail:
-    'FIXTURE: panel ini menyatakan skrip input gagal tanpa mengeksekusinya. Di Bitcoin Core, CheckInputScripts memeriksa scriptSig/witness terhadap scriptPubKey input; kegagalan menolak seluruh blok sebelum perubahan UTXO menjadi persisten.',
+    'FIXTURE: panel ini menyatakan pemeriksaan skrip gagal tanpa mengeksekusinya. Di Bitcoin Core, CheckInputScripts pada mode sinkron gagal di dalam loop sebelum UpdateCoins transaksi tersebut; pada mode paralel default (CCheckQueue), CheckInputScripts mengantrekan tugas sehingga UpdateCoins dapat mengubah cache sementara lebih dulu sebelum control.Wait() mendeteksi kegagalan dan membuang cache tanpa flush.',
 };
 
 const MAPPING_NOTICE =
@@ -260,9 +262,9 @@ const MAPPING_NOTICE =
 
 const UNDO_SEMANTICS: UndoSemanticsNote = {
   cacheDiscard:
-    'Pembatalan saat ConnectBlock gagal: perubahan sementara pada CCoinsViewCache langsung dibuang tanpa Flush(). Mekanisme undo TIDAK dipakai untuk membatalkan transaksi atau blok yang gagal.',
+    'UpdateCoins() mengubah CCoinsViewCache sementara di dalam loop (termasuk coinbase i=0). Bila ConnectBlock gagal di tengah atau pada bad-cb-amount / control.Wait(), perubahan sementara cache langsung dibuang tanpa Flush(). Mekanisme undo TIDAK dipakai untuk membatalkan blok yang gagal.',
   undoRecording:
-    'Pencatatan undo data saat blok terhubung: setiap UpdateCoins pada transaksi non-coinbase menyisihkan koin terpakai ke CTxUndo (blockundo), lalu WriteUndoDataForBlock() menyimpannya ke disk setelah semua cek lolos.',
+    'UpdateCoins() juga menyiapkan data undo untuk input yang dibelanjakan ke CTxUndo (i > 0), sedangkan WriteUndoDataForBlock() baru menulis file undo tersebut ke disk setelah bad-cb-amount dan control.Wait() lolos.',
   reorgDisconnect:
     'Penggunaan undo saat reorg (DisconnectBlock / DisconnectTip): file undo baru dibaca kembali hanya ketika blok yang sebelumnya sudah terhubung persisten perlu dilepas saat rantai pindah ke cabang ber-nChainWork lebih tinggi.',
 };
@@ -311,13 +313,15 @@ export function buildValidationPipeline(scenarioId: ValidationScenarioId): Valid
     ? 'Blok diterapkan: view di-flush ke UTXO set'
     : `Blok ditolak di ${failedGate?.numberLabel ?? '—'} (${firstRejectCode ?? '—'})`;
   const outcomeNote = applied
-    ? 'Semua gerbang lolos pada model ini. UTXO-A dan UTXO-B lolos pemeriksaan lalu dihapus oleh UpdateCoins (dengan CTxUndo disimpan lewat WriteUndoDataForBlock untuk kebutuhan DisconnectTip saat reorg), output penerima dan kembalian menjadi UTXO baru, lalu CCoinsViewCache di-flush oleh ConnectTip. Ini tetap model simulasi — bukan bukti diterima Bitcoin Core.'
+    ? 'Semua gerbang lolos pada model ini. Di Core v28.0, pemrosesan transaksi di loop memanggil UpdateCoins() pada CCoinsViewCache (bahkan saat tugas skrip paralel masih menunggu control.Wait()), lalu setelah bad-cb-amount dan control.Wait() lolos, WriteUndoDataForBlock() menyimpan undo data untuk DisconnectTip saat reorg dan ConnectTip() me-flush cache ke state persisten. Ini tetap model simulasi — bukan bukti diterima Bitcoin Core.'
     : failedGate && failedCheck
       ? `${failedCheck.label}: ${failedCheck.detail} Pada tampilan alur simulasi ini, gerbang berikutnya tidak ditampilkan sebagai proses lanjutan dan UTXO set persisten tidak berubah${
           firstFailedGateId === 'state'
             ? scenario.stateFailureKind === 'coinbase-amount'
-              ? ' — perubahan sementara yang sempat ditulis ke CCoinsViewCache oleh transaksi reguler dibuang tanpa flush (bukan rollback undo)'
-              : ' — transaksi yang gagal tidak menerapkan UpdateCoins ke state persisten dan setiap perubahan sementara cache dibuang tanpa flush'
+              ? ' — UpdateCoins sempat menulis output coinbase (+1 sat) dan transaksi reguler ke CCoinsViewCache sementara di loop sebelum bad-cb-amount gagal setelah loop; seluruh cache dibuang tanpa WriteUndoDataForBlock maupun flush (bukan rollback undo)'
+              : scenario.stateFailureKind === 'script'
+                ? ' — pada mode paralel default (CCheckQueue), UpdateCoins sempat mengubah CCoinsViewCache sementara di dalam loop sebelum control.Wait() gagal; cache dibuang tanpa WriteUndoDataForBlock maupun flush (pada mode sinkron, kegagalan terjadi sebelum UpdateCoins transaksi tersebut)'
+                : ' — transaksi yang gagal pada CheckTxInputs() tidak menjalankan UpdateCoins(); setiap perubahan sementara cache dari transaksi sebelumnya dibuang tanpa flush'
             : ' — di Core, ConnectBlock tidak dijalankan ketika header atau badan blok sudah ditolak'
         }.`
       : '';
@@ -362,23 +366,37 @@ function buildUtxoTimeline(
       {
         id: 'checking',
         phaseKind: 'checking',
-        title: '2 · Memeriksa input & skrip (belum dibelanjakan)',
-        note: 'CheckTxInputs, BIP 68 SequenceLocks, GetTransactionSigOpCost, dan CheckInputScripts memverifikasi input terlebih dahulu. Selama tahap pemeriksaan ini, belum ada UTXO yang dihapus atau output yang ditambahkan.',
+        title: '2 · Loop tx: CheckTxInputs, BIP 68 & CheckInputScripts',
+        note: 'Untuk tiap transaksi non-coinbase di loop, CheckTxInputs(), SequenceLocks(), dan GetTransactionSigOpCost() memeriksa input sebelum UpdateCoins(). Dalam mode paralel default (CCheckQueue), CheckInputScripts() mengantrekan tugas verifikasi skrip dan langsung mengembalikan kontrol sebelum hasil skrip akhir diketahui.',
         coins: [
-          coinWith(COIN_A, 'checking', 'Input sedang diperiksa — belum dibelanjakan'),
-          coinWith(COIN_B, 'checking', 'Input sedang diperiksa (maturitas 105 ≥ 100) — belum dibelanjakan'),
+          coinWith(COIN_A, 'checking', 'CheckTxInputs & SequenceLocks diperiksa; cek skrip diantrekan ke CCheckQueue'),
+          coinWith(COIN_B, 'checking', 'CheckTxInputs (umur 105 ≥ 100) & SequenceLocks diperiksa; cek skrip diantrekan'),
+        ],
+      },
+      {
+        id: 'temp-cache',
+        phaseKind: 'temp-cache',
+        title: '3 · Loop tx: UpdateCoins ubah cache sementara (sebelum control.Wait)',
+        note: 'UpdateCoins() dipanggil DI DALAM loop transaksi—termasuk coinbase (i=0, undoDummy) dan tx reguler (menyiapkan CTxUndo)—sebelum batas coinbase diperiksa dan sambil verifikasi skrip paralel masih menunggu control.Wait(). State ini hanya di CCoinsViewCache sementara, belum persisten.',
+        coins: [
+          coinWith(COIN_A, 'spent-temp', 'Dihapus sementara di cache oleh UpdateCoins; cek skrip paralel masih berjalan'),
+          coinWith(COIN_B, 'spent-temp', 'Dihapus sementara di cache oleh UpdateCoins; cek skrip paralel masih berjalan'),
+          coinWith(OUT_RECEIVER, 'created-temp', 'Output baru sementara di CCoinsViewCache (belum di-flush)'),
+          coinWith(OUT_CHANGE, 'created-temp', 'Output kembalian sementara di CCoinsViewCache (belum di-flush)'),
+          coinWith(OUT_COINBASE_VALID, 'created-temp', 'Iterasi i=0: output coinbase masuk cache sementara (tanpa CTxUndo)'),
         ],
       },
       {
         id: 'applied',
         phaseKind: 'persistent-after',
-        title: '3 · UpdateCoins, catat undo, lalu flush',
-        note: 'Setelah semua pemeriksaan input & skrip (termasuk control.Wait()) serta batas coinbase lolos, UpdateCoins menghapus UTXO terpakai dan menambah output baru ke cache. WriteUndoDataForBlock mencatat undo data ke disk untuk dipakai hanya jika nanti terjadi DisconnectBlock saat reorg, lalu ConnectTip me-flush cache ke state persisten.',
+        title: '4 · bad-cb-amount & control.Wait() lolos → WriteUndoDataForBlock → flush',
+        note: 'Setelah loop transaksi selesai, Core mengecek bad-cb-amount dan memanggil control.Wait() untuk memastikan seluruh skrip paralel berhasil. Baru setelah keduanya lolos, WriteUndoDataForBlock() menulis undo data ke disk (untuk DisconnectBlock saat reorg) dan ConnectTip() me-flush cache menjadi state persisten.',
         coins: [
-          coinWith(COIN_A, 'spent', 'Berhasil dibelanjakan (UpdateCoins) · dicatat ke CTxUndo'),
-          coinWith(COIN_B, 'spent', 'Berhasil dibelanjakan (UpdateCoins) · dicatat ke CTxUndo'),
-          coinWith(OUT_RECEIVER, 'created', 'Output baru aktif di UTXO set persisten'),
-          coinWith(OUT_CHANGE, 'created', 'Output kembalian aktif di UTXO set persisten'),
+          coinWith(COIN_A, 'spent', 'Berhasil dibelanjakan · undo ditulis ke disk oleh WriteUndoDataForBlock'),
+          coinWith(COIN_B, 'spent', 'Berhasil dibelanjakan · undo ditulis ke disk oleh WriteUndoDataForBlock'),
+          coinWith(OUT_RECEIVER, 'created', 'UTXO baru aktif di state persisten setelah flush'),
+          coinWith(OUT_CHANGE, 'created', 'Output kembalian aktif di state persisten setelah flush'),
+          coinWith(OUT_COINBASE_VALID, 'created', 'Coinbase persisten di state (terkunci 100 blok COINBASE_MATURITY)'),
         ],
       },
     ];
@@ -440,21 +458,35 @@ function buildUtxoTimeline(
         {
           id: 'checking',
           phaseKind: 'checking',
-          title: '2 · CheckInputScripts (FIXTURE) gagal sebelum UpdateCoins tx ini',
-          note: 'CheckTxInputs dan SequenceLocks lolos, tetapi CheckInputScripts menolak skrip input (dinyatakan FIXTURE di panel ini). Untuk transaksi yang gagal verifikasi skrip, UpdateCoins tidak diterapkan ke state persisten. (Pada mode paralel CheckQueue di Core, kontrol penuh diverifikasi sebelum WriteUndoDataForBlock dan flush.)',
+          title: '2 · Loop tx: CheckInputScripts (FIXTURE) — mode paralel vs sinkron',
+          note: 'Simulasi ini menggambarkan mode paralel default Core (CCheckQueue): CheckTxInputs() & SequenceLocks() lolos, lalu CheckInputScripts() mengantrekan tugas verifikasi skrip tanpa menunggu hasil akhir. (Pada mode sinkron -par=1, CheckInputScripts() mengeksekusi langsung dan menggagalkan transaksi sebelum UpdateCoins().)',
           coins: [
-            coinWith(COIN_A, 'checking', 'Sedang diperiksa — belum dibelanjakan'),
-            coinWith(COIN_B, 'checking', 'FIXTURE: skrip input ditolak CheckInputScripts'),
+            coinWith(COIN_A, 'checking', 'CheckTxInputs lolos; skrip diantrekan ke CCheckQueue (mode paralel)'),
+            coinWith(COIN_B, 'checking', 'FIXTURE: verifikasi skrip diantrekan; hasil akhir menunggu control.Wait()'),
+          ],
+        },
+        {
+          id: 'temp-cache',
+          phaseKind: 'temp-cache',
+          title: '3 · Mode paralel: UpdateCoins ubah cache sementara sebelum control.Wait()',
+          note: 'Dalam mode paralel, UpdateCoins() dipanggil di dalam loop setelah CheckInputScripts() mengembalikan kontrol—sehingga CCoinsViewCache berubah sementara bahkan sebelum control.Wait() mengetahui skrip ini gagal! (Tahap cache sementara untuk tx gagal tidak terjadi pada mode sinkron -par=1.)',
+          coins: [
+            coinWith(COIN_A, 'spent-temp', 'Diubah sementara di cache sementara antrean skrip masih berjalan'),
+            coinWith(COIN_B, 'spent-temp', 'Diubah sementara di cache sementara antrean skrip masih berjalan'),
+            coinWith(OUT_RECEIVER, 'created-temp', 'Output sementara di CCoinsViewCache (hasil skrip belum diketahui)'),
+            coinWith(OUT_CHANGE, 'created-temp', 'Output sementara di CCoinsViewCache (hasil skrip belum diketahui)'),
           ],
         },
         {
           id: 'discarded',
           phaseKind: 'discarded',
-          title: '3 · Verifikasi skrip gagal — perubahan cache dibuang',
-          note: 'Kegagalan CheckInputScripts menggagalkan seluruh blok. Perubahan cache sementara apa pun dari transaksi sebelumnya dibuang tanpa flush (tanpa mekanisme undo), sehingga tidak ada UTXO lama yang terhapus maupun output baru yang persisten.',
+          title: '4 · control.Wait() gagal (FIXTURE) — perubahan cache dibuang',
+          note: 'Setelah loop selesai, control.Wait() mendeteksi kegagalan skrip (FIXTURE) dan menggagalkan ConnectBlock sebelum WriteUndoDataForBlock() maupun flush. Seluruh perubahan cache sementara dibuang tanpa memakai undo data; state persisten tetap utuh.',
           coins: [
-            coinWith(COIN_A, 'discarded', 'Perubahan dibatalkan — UTXO-A tetap tersedia di state persisten'),
-            coinWith(COIN_B, 'discarded', 'Perubahan dibatalkan — UTXO-B tetap tersedia di state persisten'),
+            coinWith(COIN_A, 'discarded', 'Cache dibuang — UTXO-A tetap tersedia di state persisten'),
+            coinWith(COIN_B, 'discarded', 'Cache dibuang — UTXO-B tetap tersedia di state persisten'),
+            coinWith(OUT_RECEIVER, 'discarded', 'Dibatalkan — tidak pernah menjadi UTXO persisten'),
+            coinWith(OUT_CHANGE, 'discarded', 'Dibatalkan — tidak pernah menjadi UTXO persisten'),
           ],
         },
       ];
@@ -465,7 +497,7 @@ function buildUtxoTimeline(
           id: 'checking',
           phaseKind: 'checking',
           title: '2 · CheckTxInputs menolak nilai — gagal sebelum UpdateCoins',
-          note: 'CheckTxInputs memeriksa konservasi nilai sebelum CheckInputScripts maupun UpdateCoins untuk transaksi ini. Total output (260.000.000 sat) melebihi input (250.000.000 sat), sehingga UpdateCoins tidak pernah dipanggil untuk transaksi ini.',
+          note: 'CheckTxInputs() memeriksa konservasi nilai sebelum CheckInputScripts() maupun UpdateCoins() untuk transaksi ini. Total output (260.000.000 sat) melebihi input (250.000.000 sat), sehingga UpdateCoins() tidak pernah dipanggil untuk transaksi ini.',
           coins: [
             coinWith(COIN_A, 'checking', 'Sedang diperiksa — tidak dibelanjakan'),
             coinWith(COIN_B, 'checking', 'Gagal cek nilai di CheckTxInputs (bad-txns-in-belowout)'),
@@ -475,7 +507,7 @@ function buildUtxoTimeline(
           id: 'discarded',
           phaseKind: 'discarded',
           title: '3 · Nilai melampaui input — perubahan dibatalkan',
-          note: 'Transaksi ditolak sebelum UpdateCoins; cache sementara dari transaksi sebelumnya (bila ada di blok multi-transaksi) dibuang tanpa flush, dan tidak ada output baru yang masuk ke UTXO set persisten.',
+          note: 'Transaksi ditolak sebelum UpdateCoins(); perubahan cache sementara dari transaksi sebelumnya (bila ada di blok multi-transaksi) dibuang tanpa WriteUndoDataForBlock() maupun flush, dan tidak ada output baru yang masuk ke UTXO set persisten.',
           coins: [
             coinWith(COIN_A, 'discarded', 'Perubahan dibatalkan — UTXO-A tetap tersedia di state persisten'),
             coinWith(COIN_B, 'discarded', 'Perubahan dibatalkan — UTXO-B tetap tersedia di state persisten'),
@@ -488,9 +520,10 @@ function buildUtxoTimeline(
         {
           id: 'temp-cache',
           phaseKind: 'temp-cache',
-          title: '2 · Tx reguler lolos per-tx → UpdateCoins hanya di cache sementara',
-          note: 'Seluruh transaksi reguler lolos CheckTxInputs, SequenceLocks, SigOps Cost, dan CheckInputScripts, sehingga UpdateCoins menulis perubahan ke CCoinsViewCache sementara (termasuk menyiapkan CTxUndo di memori). State persisten belum tersentuh.',
+          title: '2 · Loop tx (termasuk coinbase i=0): UpdateCoins ubah cache sementara',
+          note: 'Di dalam loop ConnectBlock(), Core memanggil UpdateCoins() untuk transaksi coinbase (i=0, memakai undoDummy) dan juga transaksi reguler (i>0, mengisi CTxUndo) sebelum pemeriksaan bad-cb-amount dijalankan setelah loop. Jadi output coinbase berlebih maupun UTXO reguler sama-sama sempat berada di CCoinsViewCache sementara.',
           coins: [
+            coinWith(OUT_COINBASE_EXCESS, 'created-temp', 'Iterasi i=0: output coinbase (+1 sat berlebih) masuk cache sementara'),
             coinWith(COIN_A, 'spent-temp', 'Terpakai sementara di CCoinsViewCache (belum persisten)'),
             coinWith(COIN_B, 'spent-temp', 'Terpakai sementara di CCoinsViewCache (belum persisten)'),
             coinWith(OUT_RECEIVER, 'created-temp', 'Output sementara di cache (belum di-flush)'),
@@ -500,9 +533,10 @@ function buildUtxoTimeline(
         {
           id: 'discarded',
           phaseKind: 'discarded',
-          title: '3 · bad-cb-amount di akhir ConnectBlock — cache sementara dibuang',
-          note: 'Setelah loop transaksi selesai, klaim coinbase melampaui subsidy + total fee sebesar 1 satoshi. ConnectBlock berhenti sebelum WriteUndoDataForBlock dan sebelum flush: seluruh perubahan sementara di cache dibuang (bukan lewat mekanisme undo), sehingga state persisten tetap utuh.',
+          title: '3 · bad-cb-amount setelah loop — seluruh cache (termasuk coinbase) dibuang',
+          note: 'Setelah loop transaksi selesai, block.vtx[0]->GetValueOut() > blockReward gagal sebesar 1 satoshi. ConnectBlock berhenti sebelum control.Wait(), sebelum WriteUndoDataForBlock(), dan sebelum flush: seluruh perubahan sementara cache—termasuk output coinbase—dibuang tanpa mekanisme undo, sehingga state persisten tetap utuh.',
           coins: [
+            coinWith(OUT_COINBASE_EXCESS, 'discarded', 'Dibatalkan — output coinbase berlebih tidak pernah menjadi UTXO persisten'),
             coinWith(COIN_A, 'discarded', 'Perubahan cache dibuang — UTXO-A tetap ada di state persisten'),
             coinWith(COIN_B, 'discarded', 'Perubahan cache dibuang — UTXO-B tetap ada di state persisten'),
             coinWith(OUT_RECEIVER, 'discarded', 'Dibatalkan — tidak pernah menjadi UTXO persisten'),

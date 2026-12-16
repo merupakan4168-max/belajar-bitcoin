@@ -274,7 +274,7 @@ export const MODULE10_CALCULATOR: CalculatorDefinition = {
         label: 'Status Audit Blok & Keputusan ActivateBestChain',
         value:
           weightOk && sigopsOk
-            ? `BLOK LOLOS BATAS STRUKTUR · ${winnerLabel.toUpperCase()}`
+            ? `BLOK LOLOS BATAS KAPASITAS (WEIGHT & SIGOPS) · ${winnerLabel.toUpperCase()}`
             : `BLOK DITOLAK (${!weightOk ? 'bad-blk-weight' : 'bad-blk-sigops'})`,
         hint: fork.summary,
       },

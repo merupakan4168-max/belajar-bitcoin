@@ -505,7 +505,7 @@ export const MODULE_TECHNICAL_NOTES: Record<number, ModuleTechnicalNote> = {
         symbol: 'Chainstate::ConnectBlock & ActivateBestChain',
         filePath: 'src/validation.cpp',
         githubUrl: 'https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp',
-        role: 'Memvalidasi setiap input terhadap CCoinsViewCache UTXO aktif (CheckTxInputs), menguji BIP 68 SequenceLocks, menghitung GetTransactionSigOpCost <= 80.000, memverifikasi skrip (CheckInputScripts), memperbarui cache (UpdateCoins), menulis undo data (WriteUndoDataForBlock) untuk DisconnectBlock saat reorg, dan menegakkan batas reward coinbase.',
+        role: 'Di dalam loop transaksi: memvalidasi input terhadap CCoinsViewCache (CheckTxInputs), menguji BIP 68 SequenceLocks, menghitung GetTransactionSigOpCost <= 80.000, memanggil CheckInputScripts (langsung pada mode sinkron atau antre ke CCheckQueue pada mode paralel), lalu menjalankan UpdateCoins di cache sementara (termasuk coinbase i=0). Setelah loop: menegakkan batas reward coinbase (bad-cb-amount), menunggu control.Wait(), lalu menulis undo data (WriteUndoDataForBlock) untuk DisconnectBlock saat reorg sebelum flush via ConnectTip.',
       },
       {
         symbol: 'BlockMerkleRoot',

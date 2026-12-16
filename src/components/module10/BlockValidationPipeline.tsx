@@ -72,10 +72,10 @@ export function BlockValidationPipeline() {
             },
             {
               id: 'valpipe-2',
-              title: 'Langkah 2 · Bedakan pemeriksaan input, cache sementara, dan flush persisten',
+              title: 'Langkah 2 · Bedakan pemeriksaan input, UpdateCoins di cache sementara, & flush persisten',
               spokenText: result.applied
-                ? `Input diperiksa dulu di CheckTxInputs dan CheckInputScripts sebelum dibelanjakan. Setelah lolos, UpdateCoins menghapus UTXO terpakai dan menulis undo data untuk kebutuhan DisconnectBlock saat reorg, lalu cache di-flush.`
-                : `Pada kegagalan ini UTXO set persisten tidak berubah${result.firstFailedGateId === 'state' ? ', karena transaksi gagal tidak masuk state persisten dan perubahan sementara pada cache dibuang tanpa flush' : ''}.`,
+                ? `Di dalam loop transaksi, CheckTxInputs memeriksa input lalu CheckInputScripts mengantrekan cek skrip paralel sehingga UpdateCoins langsung memperbarui cache sementara—termasuk output coinbase i=0—sebelum control.Wait dan batas coinbase selesai. Setelah keduanya lolos, WriteUndoDataForBlock menulis data undo ke disk untuk kebutuhan DisconnectBlock saat reorg, baru ConnectTip me-flush cache ke state persisten.`
+                : `Pada kegagalan ini UTXO set persisten tidak berubah${result.firstFailedGateId === 'state' ? ', karena setiap perubahan sementara pada CCoinsViewCache—termasuk dari UpdateCoins sebelum bad-cb-amount atau control.Wait gagal—langsung dibuang tanpa WriteUndoDataForBlock maupun flush' : ''}.`,
             },
             {
               id: 'valpipe-3',
@@ -83,7 +83,7 @@ export function BlockValidationPipeline() {
               spokenText: `Panel ini memetakan laporan validateBlockConsensus() ke alur gerbang Core v28.0, bukan menjalankan node Bitcoin Core.`,
             },
           ]}
-          bitcoinComparison="Gerbang mengikuti alur Bitcoin Core v28.0: AcceptBlockHeader (CheckBlockHeader + ContextualCheckBlockHeader) saat header diterima, CheckBlock (ukuran pra-witness & legacy sigops) + ContextualCheckBlock (nLockTime BIP 113, BIP 34, witness commitment, bobot penuh 4M WU) saat badan blok diterima, lalu ConnectBlock (CheckTxInputs, BIP 68 SequenceLocks, SigOps Cost penuh 80.000, CheckInputScripts, UpdateCoins, batas coinbase, WriteUndoDataForBlock) saat blok menjadi tip terbaik."
+          bitcoinComparison="Gerbang mengikuti alur Bitcoin Core v28.0: AcceptBlockHeader (CheckBlockHeader + ContextualCheckBlockHeader) saat header diterima, CheckBlock (ukuran pra-witness & legacy sigops) + ContextualCheckBlock (nLockTime BIP 113, BIP 34, witness commitment, bobot penuh 4M WU) saat badan blok diterima, lalu ConnectBlock saat blok menjadi tip terbaik: loop per tx (CheckTxInputs, BIP 68 SequenceLocks, GetTransactionSigOpCost <= 80.000, CheckInputScripts [mode sinkron atau antre ke CCheckQueue], lalu UpdateCoins pada CCoinsViewCache termasuk coinbase i=0), diikuti pasca-loop bad-cb-amount, control.Wait(), WriteUndoDataForBlock(), dan flush cache di ConnectTip."
         />
 
         <div className="mt-5">
@@ -218,7 +218,11 @@ export function BlockValidationPipeline() {
             <Coins className="h-4 w-4 text-brand-deep dark:text-amber-300" aria-hidden="true" />
             Timeline UTXO — dari pemeriksaan input hingga cache &amp; state persisten
           </h4>
-          <div className="mt-2 grid min-w-0 gap-2 lg:grid-cols-3">
+          <div
+            className={`mt-2 grid min-w-0 gap-2 ${
+              result.utxoTimeline.length === 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'lg:grid-cols-3'
+            }`}
+          >
             {result.utxoTimeline.map((stage) => (
               <div key={stage.id} className="min-w-0 rounded-xl border border-line bg-surface-soft p-3 dark:border-slate-700 dark:bg-slate-800/60">
                 <div className="text-xs font-bold text-ink [overflow-wrap:anywhere] dark:text-slate-100">{stage.title}</div>
@@ -250,15 +254,15 @@ export function BlockValidationPipeline() {
 
           <div className="mt-3 grid min-w-0 gap-2 rounded-xl border border-line bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-200 lg:grid-cols-3">
             <div className="min-w-0 [overflow-wrap:anywhere]">
-              <div className="font-bold text-slate-900 dark:text-slate-100">1. Cache dibuang saat gagal</div>
+              <div className="font-bold text-slate-900 dark:text-slate-100">1. Cache sementara (UpdateCoins) dibuang saat gagal</div>
               <p className="mt-0.5 text-slate-600 dark:text-slate-300">{result.undoSemantics.cacheDiscard}</p>
             </div>
             <div className="min-w-0 [overflow-wrap:anywhere]">
-              <div className="font-bold text-slate-900 dark:text-slate-100">2. Undo dicatat saat blok terhubung</div>
+              <div className="font-bold text-slate-900 dark:text-slate-100">2. Undo disiapkan &amp; ditulis setelah lolos (WriteUndoDataForBlock)</div>
               <p className="mt-0.5 text-slate-600 dark:text-slate-300">{result.undoSemantics.undoRecording}</p>
             </div>
             <div className="min-w-0 [overflow-wrap:anywhere]">
-              <div className="font-bold text-slate-900 dark:text-slate-100">3. Undo dipakai saat reorg</div>
+              <div className="font-bold text-slate-900 dark:text-slate-100">3. Undo dipakai hanya saat reorg (DisconnectBlock)</div>
               <p className="mt-0.5 text-slate-600 dark:text-slate-300">{result.undoSemantics.reorgDisconnect}</p>
             </div>
           </div>

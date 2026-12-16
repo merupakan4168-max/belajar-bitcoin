@@ -67,7 +67,7 @@ if (blockWeight > MAX_BLOCK_WEIGHT) {
     id: 'connect-block',
     title: 'Verifikasi UTXO, BIP 68, SigOps Cost & Batas Imbalan (ConnectBlock)',
     plainGuide:
-      'Penjelasan sederhana: Pada tahap ConnectBlock(), node memeriksa input dari CCoinsViewCache (CheckTxInputs), menguji BIP 68 SequenceLocks, menghitung SigOps Cost penuh (GetTransactionSigOpCost <= 80.000), memvalidasi skrip (CheckInputScripts), memperbarui cache (UpdateCoins), mengecek batas coinbase (subsidi + fee), lalu mencatat undo data lewat WriteUndoDataForBlock() sebelum flush.',
+      'Penjelasan sederhana: Di dalam loop ConnectBlock() (mulai coinbase i=0), node menjalankan CheckTxInputs, BIP 68 SequenceLocks, SigOps Cost penuh (<= 80.000), CheckInputScripts (sinkron atau antre ke CCheckQueue), dan UpdateCoins pada CCoinsViewCache sementara. Baru setelah loop selesai, node mengecek batas coinbase (bad-cb-amount), menunggu control.Wait(), lalu menulis undo data via WriteUndoDataForBlock() sebelum ConnectTip() me-flush cache.',
     filePath: 'src/validation.cpp',
     functionName: 'Chainstate::ConnectBlock',
     githubUrl: 'https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp#L2406',
@@ -86,8 +86,8 @@ for (size_t i = 0; i < block.vtx.size(); i++) {
     nSigOpsCost += GetTransactionSigOpCost(tx, view, flags);
     if (nSigOpsCost > MAX_BLOCK_SIGOPS_COST)
         return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-blk-sigops");
-    if (!tx.IsCoinBase() && fScriptChecks && !CheckInputScripts(...))
-        return false;
+    if (!tx.IsCoinBase() && fScriptChecks && !CheckInputScripts(tx, state, &view, flags, true, true, txdata[i], nSigOpsCost, &vChecks))
+        return false; // Mode paralel: vChecks diantrekan ke CCheckQueue, hasil akhir dicek nanti di control.Wait()
     UpdateCoins(tx, view, i == 0 ? undoDummy : blockundo.vtxundo.back(), pindex->nHeight);
 }
 CAmount blockReward = nFees + GetBlockSubsidy(pindex->nHeight, params.GetConsensus());
@@ -107,7 +107,7 @@ if (input.coinbaseClaimSat > maxAllowedCoinbaseSat) {
   return fail('ConnectBlock', 'bad-cb-amount');
 }`,
     originalSummary:
-      'Bila gagal di tengah ConnectBlock, perubahan sementara pada CCoinsViewCache dibuang tanpa flush; WriteUndoDataForBlock hanya ditulis setelah blok lolos dan dipakai bila suatu saat DisconnectBlock melepas blok saat reorg.',
+      'UpdateCoins() berjalan di dalam loop (termasuk coinbase i=0) sebelum bad-cb-amount dan control.Wait() selesai. Bila ConnectBlock gagal di titik mana pun (termasuk bad-cb-amount atau control.Wait()), perubahan sementara pada CCoinsViewCache langsung dibuang tanpa flush maupun rollback undo; WriteUndoDataForBlock() baru ditulis setelah semua lolos untuk kebutuhan DisconnectBlock saat reorg.',
     simplifiedSummary:
       'Fungsi validateBlockConsensus() menghitung tepat subsidi era blok dan total fee transaksi untuk menangkap kelebihan klaim sekecil 1 satoshi.',
   },

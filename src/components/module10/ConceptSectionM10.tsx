@@ -58,23 +58,30 @@ export function ConceptSectionM10() {
             </p>
             <p>
               Hanya ketika cabang blok menjadi tip terbaik (<code className="font-mono">ConnectTip</code>),{' '}
-              <TermTip moduleId={10} termId="connect-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">ConnectBlock()</strong></TermTip> memverifikasi
-              setiap transaksi terhadap himpunan UTXO aktif (<code className="font-mono">CCoinsViewCache</code>):
-              memeriksa ketersediaan input, usia coinbase minimal{' '}
+              <TermTip moduleId={10} termId="connect-block"><strong className="font-semibold text-slate-900 dark:text-slate-100">ConnectBlock()</strong></TermTip> memproses
+              seluruh transaksi dalam sebuah loop terhadap himpunan UTXO sementara (<code className="font-mono">CCoinsViewCache</code>):
+              untuk transaksi non-coinbase, node menjalankan{' '}
+              <code className="font-mono">CheckTxInputs()</code> (keberadaan UTXO, usia minimal{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">100 blok</strong>{' '}
-              (<code className="font-mono">COINBASE_MATURITY</code>), dan konservasi nilai di{' '}
-              <code className="font-mono">CheckTxInputs()</code>; menguji{' '}
+              <code className="font-mono">COINBASE_MATURITY</code>, dan konservasi nilai), menguji{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">BIP 68 Sequence Locks</strong>{' '}
-              (<code className="font-mono">SequenceLocks</code>) yang memang membutuhkan tinggi &amp; MTP
-              UTXO asal; menjumlahkan{' '}
+              (<code className="font-mono">SequenceLocks</code>), mengakumulasi{' '}
               <strong className="font-semibold text-slate-900 dark:text-slate-100">SigOps Cost penuh</strong>{' '}
-              (<code className="font-mono">GetTransactionSigOpCost &le; 80.000</code> mencakup legacy, P2SH,
-              dan witness); memvalidasi skrip lewat <code className="font-mono">CheckInputScripts()</code>{' '}
-              (serta <code className="font-mono">control.Wait()</code>); memperbarui cache lewat{' '}
-              <code className="font-mono">UpdateCoins()</code>; memeriksa klaim coinbase &le;{' '}
-              <code className="font-mono">subsidy + fee</code>; lalu menulis undo data via{' '}
-              <code className="font-mono">WriteUndoDataForBlock()</code> untuk kebutuhan reorg
-              sebelum cache di-flush.
+              (<code className="font-mono">GetTransactionSigOpCost &le; 80.000</code>), lalu memanggil{' '}
+              <code className="font-mono">CheckInputScripts()</code> (pada mode sinkron langsung mengecek
+              skrip; pada mode paralel default <code className="font-mono">CCheckQueue</code>, tugas
+              diantrekan ke pekerja). Di dalam loop yang sama (termasuk untuk coinbase{' '}
+              <code className="font-mono">i = 0</code>),{' '}
+              <code className="font-mono">UpdateCoins()</code> langsung memperbarui{' '}
+              <code className="font-mono">CCoinsViewCache</code> sementara dan menyiapkan data undo
+              (<code className="font-mono">CTxUndo</code> untuk <code className="font-mono">i &gt; 0</code>).
+              Baru <em>setelah loop selesai</em>, Core memeriksa batas imbalan coinbase &le;{' '}
+              <code className="font-mono">subsidy + fee</code> (<code className="font-mono">bad-cb-amount</code>),
+              memanggil <code className="font-mono">control.Wait()</code> untuk memastikan seluruh
+              verifikasi skrip paralel berhasil, menulis data undo ke disk lewat{' '}
+              <code className="font-mono">WriteUndoDataForBlock()</code> (untuk kebutuhan{' '}
+              <code className="font-mono">DisconnectBlock</code> saat reorg), dan meneruskannya ke{' '}
+              <code className="font-mono">ConnectTip()</code> untuk me-flush cache menjadi state persisten.
             </p>
           </div>
 
@@ -122,13 +129,20 @@ export function ConceptSectionM10() {
                   3. ConnectBlock (UTXO Cache &amp; Ekonomi)
                 </div>
                 <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
-                  <code className="font-mono">CheckTxInputs</code> (UTXO ada, maturitas &ge; 100 blok,
-                  nilai), BIP 68 <code className="font-mono">SequenceLocks</code> (butuh UTXO), SigOps
-                  Cost penuh <code className="font-mono">GetTransactionSigOpCost</code> &le; 80.000,{' '}
-                  <code className="font-mono">CheckInputScripts</code>,{' '}
-                  <code className="font-mono">UpdateCoins</code>, batas coinbase &le; subsidi + fee,
-                  serta <code className="font-mono">WriteUndoDataForBlock</code> sebelum flush (bila
-                  gagal, cache dibuang tanpa flush).
+                  <strong>Loop per tx:</strong> <code className="font-mono">CheckTxInputs</code> (UTXO ada,
+                  maturitas &ge; 100 blok, nilai), BIP 68 <code className="font-mono">SequenceLocks</code>,
+                  SigOps Cost penuh <code className="font-mono">GetTransactionSigOpCost</code> &le; 80.000,{' '}
+                  <code className="font-mono">CheckInputScripts</code> (sinkron atau antre ke{' '}
+                  <code className="font-mono">CCheckQueue</code>), lalu{' '}
+                  <code className="font-mono">UpdateCoins</code> di{' '}
+                  <code className="font-mono">CCoinsViewCache</code> (termasuk coinbase{' '}
+                  <code className="font-mono">i=0</code>).{' '}
+                  <strong>Pasca-loop:</strong> cek batas coinbase &le; subsidi + fee (
+                  <code className="font-mono">bad-cb-amount</code>),{' '}
+                  <code className="font-mono">control.Wait()</code>,{' '}
+                  <code className="font-mono">WriteUndoDataForBlock</code>, lalu flush via{' '}
+                  <code className="font-mono">ConnectTip</code> (bila gagal, cache dibuang tanpa flush
+                  maupun undo).
                 </p>
               </div>
             </div>

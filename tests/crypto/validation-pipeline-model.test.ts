@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { validateBlockConsensus } from '../../src/crypto/consensus';
+import { MODULE10_CALCULATOR } from '../../src/calculators/module10';
 import {
   buildValidationPipeline,
   VALIDATION_SCENARIOS,
@@ -8,7 +9,7 @@ import {
   type ValidationScenarioId,
 } from '../../src/components/module10/validationPipelineModel';
 
-// Slice 6 & 6.1: pemetaan skenario gerbang validasi Modul 10 ke model existing.
+// Slice 6, 6.1 & 6.2: pemetaan skenario gerbang validasi Modul 10 ke model existing.
 // Verdict harus berasal dari validateBlockConsensus() — panel tidak boleh
 // membuat validator kedua; satu-satunya tambahan adalah check skrip FIXTURE.
 
@@ -21,23 +22,39 @@ function readM10(rel: string): string {
   return readFileSync(new URL(`../../src/${rel}`, import.meta.url), 'utf8');
 }
 
-describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
-  it('baseline valid: input diperiksa dulu lalu UpdateCoins menghapus UTXO & menambah output baru', () => {
+describe('peta gerbang validasi blok & timeline UTXO (Slice 6.2)', () => {
+  it('baseline valid: CheckTxInputs -> temp-cache (UpdateCoins di loop, sebelum control.Wait) -> WriteUndoDataForBlock -> flush', () => {
     const r = buildValidationPipeline('valid');
     expect(r.accepted).toBe(true);
     expect(r.applied).toBe(true);
     expect(r.firstFailedGateId).toBeNull();
     expect(r.gates.every((g) => g.status === 'passed')).toBe(true);
 
-    // Tahap pemeriksaan mendahului tahap UpdateCoins/flush
-    expect(r.utxoTimeline[1].phaseKind).toBe('checking');
+    expect(r.utxoTimeline.map((s) => s.phaseKind)).toEqual([
+      'persistent-before',
+      'checking',
+      'temp-cache',
+      'persistent-after',
+    ]);
+
+    // Tahap pemeriksaan & antre CCheckQueue
     expect(r.utxoTimeline[1].coins.every((c) => c.status === 'checking')).toBe(true);
 
-    const last = r.utxoTimeline[r.utxoTimeline.length - 1];
+    // Tahap cache sementara terjadi DI DALAM loop (termasuk coinbase i=0) sebelum control.Wait() selesai
+    const tempStage = r.utxoTimeline[2];
+    expect(tempStage.phaseKind).toBe('temp-cache');
+    expect(tempStage.note).toContain('UpdateCoins()');
+    expect(tempStage.note).toContain('control.Wait()');
+    expect(tempStage.coins.some((c) => c.status === 'spent-temp')).toBe(true);
+    expect(tempStage.coins.some((c) => c.id === 'out-cb' && c.status === 'created-temp')).toBe(true);
+
+    // Tahap persisten baru terjadi setelah bad-cb-amount & control.Wait() lolos -> WriteUndoDataForBlock -> flush
+    const last = r.utxoTimeline[3];
     expect(last.phaseKind).toBe('persistent-after');
     expect(last.coins.some((c) => c.status === 'spent')).toBe(true);
-    expect(last.coins.some((c) => c.status === 'created')).toBe(true);
-    expect(r.utxoTimeline.map((s) => s.note).join(' ')).toContain('WriteUndoDataForBlock');
+    expect(last.coins.some((c) => c.id === 'out-cb' && c.status === 'created')).toBe(true);
+    expect(last.note).toContain('WriteUndoDataForBlock');
+    expect(last.note).toContain('control.Wait()');
   });
 
   it('PoW gagal: Gerbang 0 (header), high-hash, tidak ada perubahan UTXO', () => {
@@ -81,7 +98,7 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
     expect(r.utxoTimeline.flatMap((s) => s.coins).every((c) => c.status === 'available')).toBe(true);
   });
 
-  it('UTXO tidak ditemukan: input gagal diperiksa & TIDAK PERNAH ditandai berhasil dibelanjakan', () => {
+  it('UTXO tidak ditemukan: CheckTxInputs gagal sebelum UpdateCoins & tidak pernah ditandai terpakai', () => {
     const r = buildValidationPipeline('missing-utxo');
     expect(r.firstFailedGateId).toBe('state');
     expect(r.firstRejectCode).toBe('bad-txns-inputs-missingorspent');
@@ -96,7 +113,7 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
     expect(r.outcomeNote).toContain('dibuang');
   });
 
-  it('output melebihi input: transaksi gagal pemeriksaan nilai sebelum UpdateCoins', () => {
+  it('output melebihi input: CheckTxInputs gagal sebelum UpdateCoins & tidak mengubah state persisten', () => {
     const r = buildValidationPipeline('output-exceeds');
     expect(r.firstFailedGateId).toBe('state');
     expect(r.firstRejectCode).toBe('bad-txns-in-belowout');
@@ -109,7 +126,7 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
     expect(allCoins.some((c) => c.status === 'created' || c.status === 'created-temp')).toBe(false);
   });
 
-  it('script gagal (fixture): model dasar tetap accepted, transaksi gagal skrip tidak menerapkan UpdateCoins', () => {
+  it('script gagal (fixture): membedakan mode paralel CCheckQueue (cache sementara lalu dibuang saat control.Wait gagal) vs mode sinkron', () => {
     const r = buildValidationPipeline('script-fail');
     // Perilaku consensus.ts tidak diubah: tanpa check fixture, model lolos.
     expect(r.baseReport.accepted).toBe(true);
@@ -122,30 +139,45 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
       ?.checks.find((c) => c.id === 'script-verify');
     expect(scriptCheck?.evidence).toBe('fixture-boolean');
     expect(scriptCheck?.label).toContain('FIXTURE');
-    expect(scriptCheck?.coreSymbol).toBe('CheckInputScripts');
+    expect(scriptCheck?.coreSymbol).toBe('CheckInputScripts / control.Wait');
+    expect(scriptCheck?.detail).toContain('mode sinkron');
+    expect(scriptCheck?.detail).toContain('CCheckQueue');
 
+    expect(r.utxoTimeline.map((s) => s.phaseKind)).toEqual([
+      'persistent-before',
+      'checking',
+      'temp-cache',
+      'discarded',
+    ]);
+    // Tahap checking membedakan mode paralel vs sinkron
+    expect(r.utxoTimeline[1].note).toContain('CCheckQueue');
+    expect(r.utxoTimeline[1].note).toContain('-par=1');
+    // Mode paralel memperbarui cache sementara sebelum control.Wait() gagal
+    expect(r.utxoTimeline[2].coins.some((c) => c.status === 'spent-temp')).toBe(true);
+    expect(r.utxoTimeline[2].coins.some((c) => c.status === 'created-temp')).toBe(true);
+    // Tahap akhir membuang perubahan cache tanpa menjadi state persisten
+    expect(r.utxoTimeline[3].coins.every((c) => c.status === 'discarded')).toBe(true);
     const allCoins = r.utxoTimeline.flatMap((s) => s.coins);
-    expect(allCoins.some((c) => c.status === 'checking')).toBe(true);
-    expect(allCoins.some((c) => c.status === 'discarded')).toBe(true);
-    expect(allCoins.some((c) => c.status === 'spent' || c.status === 'spent-temp')).toBe(false);
-    expect(allCoins.some((c) => c.status === 'created' || c.status === 'created-temp')).toBe(false);
+    expect(allCoins.some((c) => c.status === 'spent' || c.status === 'created')).toBe(false);
   });
 
-  it('coinbase berlebih 1 sat: bad-cb-amount membedakan perubahan cache sementara vs pembatalan (tidak persisten)', () => {
+  it('coinbase berlebih 1 sat: UpdateCoins memproses coinbase (i=0) & tx reguler ke cache sementara lalu seluruhnya dibuang saat bad-cb-amount gagal', () => {
     const r = buildValidationPipeline('coinbase-excess');
     expect(r.firstFailedGateId).toBe('state');
     expect(r.firstRejectCode).toBe('bad-cb-amount');
     expect(r.applied).toBe(false);
 
-    // Tahap 2 menunjukkan perubahan sementara di CCoinsViewCache (bukan state persisten)
+    // Tahap 2 menunjukkan perubahan sementara di CCoinsViewCache termasuk output coinbase i=0
     const tempStage = r.utxoTimeline[1];
     expect(tempStage.phaseKind).toBe('temp-cache');
+    expect(tempStage.coins.some((c) => c.id === 'out-cb-excess' && c.status === 'created-temp')).toBe(true);
     expect(tempStage.coins.some((c) => c.status === 'spent-temp')).toBe(true);
     expect(tempStage.coins.some((c) => c.status === 'created-temp')).toBe(true);
 
-    // Tahap 3 menunjukkan perubahan cache dibuang, tanpa ada status persisten spent/created
+    // Tahap 3 menunjukkan seluruh perubahan cache (termasuk coinbase) dibuang tanpa undo & tanpa status persisten
     const finalStage = r.utxoTimeline[r.utxoTimeline.length - 1];
     expect(finalStage.phaseKind).toBe('discarded');
+    expect(finalStage.coins.some((c) => c.id === 'out-cb-excess' && c.status === 'discarded')).toBe(true);
     expect(finalStage.coins.every((c) => c.status === 'discarded')).toBe(true);
     const allCoins = r.utxoTimeline.flatMap((s) => s.coins);
     expect(allCoins.some((c) => c.status === 'spent' || c.status === 'created')).toBe(false);
@@ -179,6 +211,7 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
     const r = buildValidationPipeline('valid');
     expect(r.undoSemantics.cacheDiscard).toContain('CCoinsViewCache');
     expect(r.undoSemantics.cacheDiscard).toContain('TIDAK dipakai');
+    expect(r.undoSemantics.undoRecording).toContain('CTxUndo');
     expect(r.undoSemantics.undoRecording).toContain('WriteUndoDataForBlock');
     expect(r.undoSemantics.reorgDisconnect).toContain('DisconnectBlock');
   });
@@ -198,7 +231,7 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
     expect(ui).toContain('Tidak dilanjutkan di simulasi');
   });
 
-  it('pemetaan gerbang dan materi Modul 10 selaras dengan Bitcoin Core v28.0', () => {
+  it('pemetaan gerbang, materi Modul 10, & kalkulator selaras dengan Bitcoin Core v28.0', () => {
     const r = buildValidationPipeline('valid');
     expect(r.gates.map((g) => g.id)).toEqual(['header', 'structural', 'contextual', 'state']);
     expect(r.gates[0].coreFunction).toContain('AcceptBlockHeader');
@@ -211,7 +244,7 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
     expect(r.gates[2].checks.map((c) => c.id)).toContain('block-weight');
     expect(r.gates[3].checks.map((c) => c.id)).toContain('block-sigops');
 
-    // Materi Konsep & Glosarium konsisten dengan Core v28.0
+    // Materi Konsep & Konten Modul 10 konsisten dengan urutan UpdateCoins -> bad-cb-amount -> control.Wait -> WriteUndoDataForBlock
     const concept = readM10('components/module10/ConceptSectionM10.tsx');
     expect(concept).toContain('TX_NO_WITNESS');
     expect(concept).toContain('GetBlockWeight');
@@ -219,6 +252,27 @@ describe('peta gerbang validasi blok & timeline UTXO (Slice 6.1)', () => {
     expect(concept).toContain('SequenceLocks');
     expect(concept).toContain('BIP 113');
     expect(concept).toContain('BIP 68');
+    expect(concept).toContain('CCheckQueue');
+    expect(concept).not.toContain('memvalidasi skrip lewat <code className="font-mono">CheckInputScripts()</code> (serta <code className="font-mono">control.Wait()</code>); memperbarui cache');
+
+    const glossary = readM10('components/module10/GlossarySectionM10.tsx');
+    expect(glossary).toContain('CCheckQueue');
+    expect(glossary).not.toContain('klaim coinbase (<= subsidi + fee) dan control.Wait()');
+
+    // Kalkulator Modul 10 tidak lagi menyebut batas weight + sigops sebagai 'BATAS STRUKTUR'
+    const calcResult = MODULE10_CALCULATOR.compute({
+      blockHeight: '840000',
+      totalFeesSat: '45000000',
+      blockWeight: '3960000',
+      sigopsCost: '16400',
+      forkABlocks: '3',
+      forkABits: '0x1d00ffff',
+      forkBBlocks: '2',
+      forkBBits: '0x1c7fffff',
+    });
+    expect(calcResult.highlight?.value).toContain('BLOK LOLOS BATAS KAPASITAS (WEIGHT & SIGOPS)');
+    expect(calcResult.highlight?.value).not.toContain('BATAS STRUKTUR');
   });
 });
+
 
