@@ -106,6 +106,7 @@ const CodeComparisonM3 = lazy(() => import('./components/module3/CodeComparisonM
 const QuizSectionM3 = lazy(() => import('./components/module3/QuizSectionM3').then((m) => ({ default: m.QuizSectionM3 })));
 const ConceptSectionM4 = lazy(() => import('./components/module4/ConceptSectionM4').then((m) => ({ default: m.ConceptSectionM4 })));
 const TxSimulator = lazy(() => import('./components/module4/TxSimulator').then((m) => ({ default: m.TxSimulator })));
+const UtxoSetVisualizer = lazy(() => import('./components/module4/UtxoSetVisualizer').then((m) => ({ default: m.UtxoSetVisualizer })));
 const CalculatorSectionM4 = lazy(() => import('./components/module4/CalculatorSectionM4').then((m) => ({ default: m.CalculatorSectionM4 })));
 const CodeComparisonM4 = lazy(() => import('./components/module4/CodeComparisonM4').then((m) => ({ default: m.CodeComparisonM4 })));
 const QuizSectionM4 = lazy(() => import('./components/module4/QuizSectionM4').then((m) => ({ default: m.QuizSectionM4 })));
@@ -717,6 +718,7 @@ export default function App() {
               </StageSection>
               <StageSection stage={4} stageLabel="Eksperimen">
               <TxSimulator />
+              <UtxoSetVisualizer />
               <CalculatorSectionM4 />
               </StageSection>
               <GlossarySectionM4
