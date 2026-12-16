@@ -155,8 +155,12 @@ export function ConceptSectionM6() {
                 <strong>Normalisasi Low-S (BIP 62 / BIP 146):</strong> karena{' '}
                 <code className="font-mono">(r, s)</code> dan{' '}
                 <code className="font-mono">(r, n - s)</code> sama-sama sah secara matematika,
-                Bitcoin Core mewajibkan memilih <code className="font-mono">s &le; n/2</code> agar
-                tidak dapat dibalik pihak luar (malleability).
+                penanda tangan memilih <code className="font-mono">s &le; n/2</code> agar bentuknya
+                tunggal dan tidak dapat dibalik pihak luar (malleability). Perlu dicatat konteksnya:
+                BIP 146 menjadikan low-S syarat <strong>konsensus</strong> hanya untuk spend witness
+                SegWit v0; pada input legacy, tanda tangan high-S tetap valid secara konsensus,
+                tetapi dianggap non-standard oleh kebijakan relay/mempool. Karena itu signer di
+                halaman ini selalu menormalisasi ke low-S.
               </li>
               <li>
                 <strong>Tidak linear:</strong> karena mengandung pembagian invers{' '}

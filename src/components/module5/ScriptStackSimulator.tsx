@@ -22,6 +22,16 @@ import {
 } from '../../crypto/script';
 import { MODULE5_PRESETS, ScriptPreset } from '../../data/module5Content';
 import { SimulatorAudioGuide } from '../SimulatorAudioGuide';
+import { bytesToHex, hexToBytes } from '../../crypto/hash';
+import { parseDerSignature, verifyEcdsaRaw } from '../../crypto/signatures';
+import { parseSecp256k1PublicKeyHex } from '../../crypto/secp256k1';
+
+const VERIFIED_DEFAULT_PUBKEY_HEX =
+  '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
+const VERIFIED_DEFAULT_MSG_HASH_HEX =
+  'dc9f96cb907866cabb114fd3a2529513e14a4b484a4647808c2f0eefb1e5f8fa';
+const VERIFIED_DEFAULT_DER_HEX =
+  '3045022100df4ff54565cee603164b43a827c1abcdbb3ae331d7ea3916ba548e261709947702202029c125986bfc24b096ea27ac7defdd8068f44d79e644ab19bed665bdd134f801';
 
 const QUICK_OPCODES = [
   'OP_DUP',
@@ -44,6 +54,12 @@ export function ScriptStackSimulator() {
   const [lockingInput, setLockingInput] = useState<string>(MODULE5_PRESETS[0].lockingScript);
   const [locktime, setLocktime] = useState<number>(MODULE5_PRESETS[0].defaultLocktime);
   const [simulateValidSig, setSimulateValidSig] = useState<boolean>(true);
+  const [signatureMode, setSignatureMode] = useState<'educational' | 'verified'>('educational');
+  const [verifiedPubkeyHex, setVerifiedPubkeyHex] = useState<string>(VERIFIED_DEFAULT_PUBKEY_HEX);
+  const [verifiedMsgHashHex, setVerifiedMsgHashHex] = useState<string>(
+    VERIFIED_DEFAULT_MSG_HASH_HEX
+  );
+  const [verifiedDerHex, setVerifiedDerHex] = useState<string>(VERIFIED_DEFAULT_DER_HEX);
   const [showEditor, setShowEditor] = useState<boolean>(false);
 
   const [currentStepIdx, setCurrentStepIdx] = useState<number>(0);
@@ -54,18 +70,56 @@ export function ScriptStackSimulator() {
     (p) => p.id === selectedPresetId
   );
 
-  const execResult = useMemo(
-    () =>
-      executeBitcoinScript(unlockingInput, lockingInput, {
+  const verifiedExampleStatus = useMemo(() => {
+    const msg = hexToBytes(verifiedMsgHashHex.trim()).bytes;
+    const der = hexToBytes(verifiedDerHex.trim()).bytes;
+    const pk = parseSecp256k1PublicKeyHex(verifiedPubkeyHex.trim());
+    if (!msg || msg.length !== 32) return { ok: false, message: 'Hash pesan harus tepat 32 byte hex.' };
+    if (!der) return { ok: false, message: 'Tanda tangan DER bukan hex valid.' };
+    const parsed = parseDerSignature(der);
+    if (!parsed) return { ok: false, message: 'Tanda tangan DER tidak valid (strict DER).' };
+    if (!pk.valid || !pk.point) return { ok: false, message: pk.error ?? 'Kunci publik tidak valid.' };
+    const ok = verifyEcdsaRaw(msg, parsed.r, parsed.s, pk.point);
+    return {
+      ok,
+      message: ok
+        ? 'Contoh valid: verifikasi ECDSA nyata terhadap hash 32-byte ini lolos.'
+        : 'Contoh tidak lolos verifikasi: signature/pubkey/hash tidak cocok.',
+    };
+  }, [verifiedPubkeyHex, verifiedMsgHashHex, verifiedDerHex]);
+
+  const execResult = useMemo(() => {
+    if (signatureMode === 'verified') {
+      const msg = hexToBytes(verifiedMsgHashHex.trim()).bytes;
+      return executeBitcoinScript(unlockingInput, lockingInput, {
         locktime,
         sequence: 0xfffffffd,
-        simulateValidSig,
-        // UI ini SENGAJA selalu mode edukasi: hasil OP_CHECKSIG adalah
-        // simulasi saklar, bukan verifikasi ECDSA terhadap sighash.
-        signatureMode: 'educational',
-      }),
-    [unlockingInput, lockingInput, locktime, simulateValidSig]
-  );
+        simulateValidSig: false,
+        signatureMode: 'verified',
+        verifySignature: (sigBytes: Uint8Array, pubkeyBytes: Uint8Array) => {
+          if (!msg || msg.length !== 32) return false;
+          const parsed = parseDerSignature(sigBytes);
+          if (!parsed) return false;
+          const pk = parseSecp256k1PublicKeyHex(bytesToHex(pubkeyBytes));
+          if (!pk.valid || !pk.point) return false;
+          return verifyEcdsaRaw(msg, parsed.r, parsed.s, pk.point);
+        },
+      });
+    }
+    return executeBitcoinScript(unlockingInput, lockingInput, {
+      locktime,
+      sequence: 0xfffffffd,
+      simulateValidSig,
+      signatureMode: 'educational',
+    });
+  }, [
+    unlockingInput,
+    lockingInput,
+    locktime,
+    simulateValidSig,
+    signatureMode,
+    verifiedMsgHashHex,
+  ]);
 
   const maxStepIdx = Math.max(0, execResult.steps.length - 1);
   const safeStepIdx = Math.min(currentStepIdx, maxStepIdx);
@@ -204,7 +258,7 @@ export function ScriptStackSimulator() {
                 : 'Setelah semua instruksi selesai, stack akhir harus tepat menyisakan 1 nilai TRUE saja tanpa sisa data lain.',
             },
           ]}
-          bitcoinComparison="Simulator stack ini adalah replika edukasi EvalScript (bukan Bitcoin Core): opcode hash, CScriptNum little-endian bertanda, OP_CLTV BIP 65, OP_CSV BIP 112, dan pengecekan dummy OP_0 BIP 147 berjalan nyata. Pada OP_CHECKSIG dan OP_CHECKMULTISIG halaman ini SELALU memakai mode edukasi: titik kurva secp256k1 dan struktur DER asli diperiksa, lalu saklar simulasi menentukan hasil — bukan verifikasi ECDSA terhadap sighash. Antarmuka mode verified (verifier kriptografi nyata dari Modul 6) sudah disiapkan di kode dan diuji terpisah, tetapi sengaja belum dihubungkan ke halaman ini."
+          bitcoinComparison="Simulator stack ini adalah replika edukasi EvalScript (bukan Bitcoin Core): opcode hash, CScriptNum little-endian bertanda, OP_CLTV BIP 65, OP_CSV BIP 112, dan pengecekan dummy OP_0 BIP 147 berjalan nyata. OP_CHECKSIG punya dua mode yang dipilih eksplisit: Mode Edukasi memakai saklar simulasi (struktur DER dan titik kurva diperiksa, hasil ditentukan saklar), sedangkan Mode Verified ECDSA memeriksa tanda tangan DER secara kriptografis nyata terhadap hash pesan 32-byte yang Anda masukkan sendiri — bukan sighash otomatis dari sebuah transaksi. BigInt di halaman ini tetap tidak constant-time dan hanya untuk pembelajaran."
         />
 
         {/* Preset Selector */}
@@ -306,26 +360,141 @@ export function ScriptStackSimulator() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-xs">
           <div className="flex flex-wrap items-center gap-3">
             {hasSigOpcode && (
-              <label className="inline-flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={simulateValidSig}
-                  onChange={(e) => {
-                    setIsPlaying(false);
-                    setSimulateValidSig(e.target.checked);
-                  }}
-                  className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-amber-700 dark:text-amber-400 focus:ring-amber-700"
-                />
-                <span>
-                  Mode Edukasi — Anggap Tanda Tangan:{' '}
-                  <strong className={simulateValidSig ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-700 dark:text-red-400'}>
-                    {simulateValidSig ? 'Sah (True)' : 'Ditolak (False)'}
-                  </strong>
-                  <span className="block max-w-full text-[10px] font-normal text-slate-500 dark:text-slate-400 break-words">
-                    Ini simulasi saklar, bukan verifikasi ECDSA terhadap sighash transaksi.
+              <div className="w-full min-w-0 space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    Mode tanda tangan:
                   </span>
-                </span>
-              </label>
+                  <div className="flex min-w-0 flex-wrap gap-1.5" role="group" aria-label="Mode tanda tangan">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPlaying(false);
+                        setCurrentStepIdx(0);
+                        setSignatureMode('educational');
+                      }}
+                      className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer min-w-0 ${
+                        signatureMode === 'educational'
+                          ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      Mode Edukasi
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPlaying(false);
+                        setCurrentStepIdx(0);
+                        setSignatureMode('verified');
+                      }}
+                      className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer min-w-0 ${
+                        signatureMode === 'verified'
+                          ? 'border-emerald-700 bg-emerald-700 text-white'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      Mode Verified ECDSA
+                    </button>
+                  </div>
+                </div>
+
+                {signatureMode === 'educational' ? (
+                  <label className="inline-flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={simulateValidSig}
+                      onChange={(e) => {
+                        setIsPlaying(false);
+                        setSimulateValidSig(e.target.checked);
+                      }}
+                      className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-amber-700 dark:text-amber-400 focus:ring-amber-700"
+                    />
+                    <span>
+                      Mode Edukasi — Anggap Tanda Tangan:{' '}
+                      <strong className={simulateValidSig ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-700 dark:text-red-400'}>
+                        {simulateValidSig ? 'Sah (True)' : 'Ditolak (False)'}
+                      </strong>
+                      <span className="block max-w-full text-[10px] font-normal text-slate-500 dark:text-slate-400 break-words">
+                        Ini simulasi saklar, bukan verifikasi ECDSA terhadap sighash transaksi.
+                      </span>
+                    </span>
+                  </label>
+                ) : (
+                  <div className="w-full min-w-0 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 p-3 space-y-3">
+                    <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 break-words">
+                      Mode Verified memeriksa ECDSA secara nyata terhadap hash pesan 32-byte yang
+                      dimasukkan di bawah (bukan sighash otomatis). Ubah satu karakter hash atau
+                      tanda tangan, lalu OP_CHECKSIG akan menolak.
+                    </p>
+                    <div className="grid grid-cols-1 gap-3 min-w-0">
+                      <label className="block min-w-0 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                        Kunci publik (compressed hex)
+                        <input
+                          value={verifiedPubkeyHex}
+                          onChange={(e) => {
+                            setIsPlaying(false);
+                            setCurrentStepIdx(0);
+                            setVerifiedPubkeyHex(e.target.value);
+                          }}
+                          spellCheck={false}
+                          className="mt-1 w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 font-mono text-[11px] text-slate-900 dark:text-slate-100 break-all"
+                        />
+                      </label>
+                      <label className="block min-w-0 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                        Hash pesan (32 byte hex)
+                        <input
+                          value={verifiedMsgHashHex}
+                          onChange={(e) => {
+                            setIsPlaying(false);
+                            setCurrentStepIdx(0);
+                            setVerifiedMsgHashHex(e.target.value);
+                          }}
+                          spellCheck={false}
+                          className="mt-1 w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 font-mono text-[11px] text-slate-900 dark:text-slate-100 break-all"
+                        />
+                      </label>
+                      <label className="block min-w-0 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                        Tanda tangan DER (hex, boleh + byte sighash)
+                        <input
+                          value={verifiedDerHex}
+                          onChange={(e) => {
+                            setIsPlaying(false);
+                            setCurrentStepIdx(0);
+                            setVerifiedDerHex(e.target.value);
+                          }}
+                          spellCheck={false}
+                          className="mt-1 w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 font-mono text-[11px] text-slate-900 dark:text-slate-100 break-all"
+                        />
+                      </label>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsPlaying(false);
+                          setCurrentStepIdx(0);
+                          setUnlockingInput(
+                            `${verifiedDerHex.trim().toUpperCase()} ${verifiedPubkeyHex.trim().toUpperCase()}`
+                          );
+                        }}
+                        className="rounded-md border border-emerald-600 bg-emerald-50 dark:bg-emerald-950/35 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 cursor-pointer min-w-0"
+                      >
+                        Isi scriptSig contoh (DER + pubkey)
+                      </button>
+                      <span
+                        className={`text-[11px] font-medium break-words min-w-0 ${
+                          verifiedExampleStatus.ok
+                            ? 'text-emerald-800 dark:text-emerald-300'
+                            : 'text-red-700 dark:text-red-300'
+                        }`}
+                      >
+                        {verifiedExampleStatus.message}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             {hasCltvOpcode && (
@@ -417,8 +586,9 @@ export function ScriptStackSimulator() {
               <p className="mt-2 text-slate-500 dark:text-slate-400 break-words">
                 Batas yang diterapkan: stack maks {SCRIPT_LIMITS.maxStackElements} elemen, satu
                 elemen maks {SCRIPT_LIMITS.maxElementSize} byte, script gabungan maks{' '}
-                {SCRIPT_LIMITS.maxScriptSize} byte. OP_CHECKSIG/OP_CHECKMULTISIG di halaman ini
-                selalu mode edukasi (simulasi), bukan replika interpreter Bitcoin Core.
+                {SCRIPT_LIMITS.maxScriptSize} byte. OP_CHECKSIG/OP_CHECKMULTISIG dapat memakai
+                Mode Edukasi (saklar simulasi) atau Mode Verified ECDSA (verifikasi kriptografis
+                nyata terhadap hash 32-byte yang dimasukkan pengguna, bukan sighash otomatis).
               </p>
             </div>
             <div className="min-w-0">

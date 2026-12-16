@@ -10,6 +10,15 @@ import {
   secp256k1DecompressY,
 } from './secp256k1';
 
+// ============================================================================
+// CATATAN KEAMANAN (wajib dibaca):
+// Implementasi di file ini adalah replika edukasi. JavaScript BigInt TIDAK
+// constant-time: hasil operasi bocor lewat timing/cache. JANGAN PERNAH
+// memakai file ini dengan kunci privat / seed asli. Ini bukan wallet dan
+// bukan production-grade; untuk dana nyata gunakan libsecp256k1 di Bitcoin
+// Core / hardware wallet yang teraudit.
+// ============================================================================
+
 function mod(a: bigint, m: bigint): bigint {
   const r = a % m;
   return r >= 0n ? r : r + m;
@@ -131,14 +140,27 @@ export function hmacSha256(key: Uint8Array, message: Uint8Array): Uint8Array {
   return sha256(concatBytes(oKeyPad, innerHash));
 }
 
-// RFC 6979 deterministic k generation for secp256k1
+// RFC 6979 section 2.3.4 (bits2octets): interpretasikan h1 sebagai integer
+// dari bit-bit paling kiri sejumlah qlen (256 untuk secp256k1), kurangi mod q,
+// lalu keluarkan sebagai int2octets 32 byte. Tanpa langkah ini hash yang
+// kebetulan >= n akan menghasilkan nonce yang berbeda dari RFC 6979.
+export function bits2octetsRfc6979(h1: Uint8Array): Uint8Array {
+  const leftmost = h1.slice(0, 32);
+  const z2 = mod(bytesToBigInt(leftmost), SECP256K1_N);
+  return bigIntToBytes32(z2);
+}
+
+// RFC 6979 deterministic k generation for secp256k1 (HMAC-SHA256).
+// privKeyBytes32 = int2octets(x); msgHash32 = h1 (hash pesan). Di dalam,
+// h1 selalu dilewatkan bits2octets terlebih dahulu sesuai RFC 6979.
 export function generateRfc6979Nonce(privKeyBytes32: Uint8Array, msgHash32: Uint8Array): bigint {
+  const hashOctets = bits2octetsRfc6979(msgHash32);
   let v: Uint8Array = new Uint8Array(32).fill(0x01);
   let k: Uint8Array = new Uint8Array(32).fill(0x00);
 
-  k = hmacSha256(k, concatBytes(v, new Uint8Array([0x00]), privKeyBytes32, msgHash32));
+  k = hmacSha256(k, concatBytes(v, new Uint8Array([0x00]), privKeyBytes32, hashOctets));
   v = hmacSha256(k, v);
-  k = hmacSha256(k, concatBytes(v, new Uint8Array([0x01]), privKeyBytes32, msgHash32));
+  k = hmacSha256(k, concatBytes(v, new Uint8Array([0x01]), privKeyBytes32, hashOctets));
   v = hmacSha256(k, v);
 
   for (let attempt = 0; attempt < 64; attempt++) {
@@ -162,6 +184,57 @@ function encodeDerInt(val: bigint): Uint8Array {
     return concatBytes(new Uint8Array([0x00]), raw);
   }
   return raw;
+}
+
+// --- Low-S dalam konteks Bitcoin (jangan disalahartikan sebagai hukum matematika) ---
+// Pasangan (r, s) dan (r, n - s) DUA-DUANYA memenuhi persamaan verifikasi ECDSA.
+// Yang membatasinya adalah aturan Bitcoin:
+// - BIP 146 (SCRIPT_VERIFY_LOW_S) menjadikannya syarat KONSESUS untuk tanda
+//   tangan di witness SegWit v0.
+// - Untuk input legacy (pra-SegWit), tanda tangan high-S tetap diterima
+//   konsensus, tetapi node menolaknya sebagai non-standard di lapisan relay
+//   (kebijakan mempool, bukan konsensus).
+// Penanda tangan edukasi di file ini SELALU menormalisasi ke low-S, sedangkan
+// verifyEcdsaRaw di bawah adalah verifikasi matematis murni (menerima keduanya).
+export const ECDSA_LOW_S_LIMIT = SECP256K1_N >> 1n;
+
+export function isLowS(s: bigint): boolean {
+  return s >= 1n && s <= ECDSA_LOW_S_LIMIT;
+}
+
+// Parse signature DER yang ketat (satu-satunya bentuk yang diterima stack
+// Bitcoin untuk CHECKSIG). Byte sighash opsional di akhir (mis. 0x01) boleh
+// ikut dan akan dipotong. Mengembalikan null untuk encoding apa pun yang
+// tidak kanonis: panjang salah, r/s nol, integer negatif, atau padding 0x00
+// yang tidak perlu.
+export function parseDerSignature(derBytes: Uint8Array): { r: bigint; s: bigint } | null {
+  const readInt = (start: number): { value: bigint; next: number } | null => {
+    if (start + 2 > derBytes.length) return null;
+    if (derBytes[start] !== 0x02) return null;
+    const len = derBytes[start + 1];
+    if (len === 0 || start + 2 + len > derBytes.length) return null;
+    const raw = derBytes.slice(start + 2, start + 2 + len);
+    if (raw[0] & 0x80) return null; // negatif: tidak valid untuk r/s
+    if (raw[0] === 0x00) {
+      // 0x00 hanya sah bila byte berikutnya punya bit tinggi (nilai positif besar)
+      if (len === 1 || (raw[1] & 0x80) === 0) return null;
+    }
+    const value = bytesToBigInt(raw);
+    if (value === 0n) return null;
+    return { value, next: start + 2 + len };
+  };
+
+  if (derBytes.length < 8 || derBytes[0] !== 0x30) return null;
+  const bodyLen = derBytes[1];
+  const hasSighashByte = derBytes.length === bodyLen + 3;
+  if (derBytes.length !== bodyLen + 2 && !hasSighashByte) return null;
+
+  const rPart = readInt(2);
+  if (!rPart) return null;
+  const sPart = readInt(rPart.next);
+  if (!sPart) return null;
+  if (sPart.next !== 2 + bodyLen) return null;
+  return { r: rPart.value, s: sPart.value };
 }
 
 export interface EcdsaSignatureResult {
@@ -226,7 +299,7 @@ export function signAndVerifyEcdsa(
   const kInv = modInv(k, SECP256K1_N);
   const sRaw = mod(kInv * (z + r * privKeyBigInt), SECP256K1_N);
 
-  const halfN = SECP256K1_N >> 1n;
+  const halfN = ECDSA_LOW_S_LIMIT;
   const wasLowSNormApplied = sRaw > halfN;
   const sLow = wasLowSNormApplied ? SECP256K1_N - sRaw : sRaw;
 
@@ -404,12 +477,14 @@ export function signAndVerifySchnorrBip340(
   };
 }
 
+// BIP 340 mengizinkan pesan dengan panjang apa pun (termasuk 0 byte sama
+// seperti vektor uji resmi); parameter msg32 di bawah hanya nama historis.
 export function verifySchnorrBip340(
   pxBytes32: Uint8Array,
   msg32: Uint8Array,
   sig64: Uint8Array
 ): boolean {
-  if (pxBytes32.length !== 32 || msg32.length !== 32 || sig64.length !== 64) return false;
+  if (pxBytes32.length !== 32 || sig64.length !== 64) return false;
   const P = liftX(pxBytes32);
   if (!P) return false;
 
@@ -456,7 +531,7 @@ export interface SighashFieldBreakdown {
 }
 
 export interface SighashComputationResult {
-  scheme: 'bip143' | 'bip341';
+  scheme: 'legacy' | 'bip143' | 'bip341';
   sighashTypeByte: number;
   sighashLabel: string;
   preimageHex: string;
@@ -471,7 +546,10 @@ function txidToInternalBytes(displayHex: string): Uint8Array {
 }
 
 export function computeTransactionSighash(params: {
-  scheme: 'bip143' | 'bip341';
+  // 'legacy' = sighash pra-SegWit (scriptSig diganti scriptCode, serialisasi
+  // transaksi utuh). Dibedakan eksplisit dari BIP 143 dan BIP 341 karena
+  // algoritme, batasan flag, dan bug historisnya berbeda.
+  scheme: 'legacy' | 'bip143' | 'bip341';
   baseFlag: SighashBaseFlag;
   anyoneCanPay: boolean;
   version: number;
@@ -512,6 +590,132 @@ export function computeTransactionSighash(params: {
   const sighashLabel = labelParts.join(' | ');
 
   const currentIn = inputs[inputIndex] ?? inputs[0];
+
+  if (scheme === 'legacy') {
+    const isNone = baseFlag === 'NONE';
+    const isSingle = baseFlag === 'SINGLE';
+    const scriptCodeRaw = hexToBytes(scriptCodeHex).bytes ?? new Uint8Array(0);
+
+    // Bug historis SIGHASH_SINGLE legacy: bila indeks input tidak punya
+    // output pasangan, Bitcoin Core mengembalikan uint256(1) sebagai
+    // sighash (bukan hash apa pun). Perilaku ini dipertahankan konsensus.
+    if (isSingle && inputIndex >= outputs.length) {
+      const one = new Uint8Array(32);
+      one[0] = 0x01;
+      return {
+        scheme: 'legacy',
+        sighashTypeByte,
+        sighashLabel,
+        preimageHex: '',
+        preimageByteLength: 0,
+        sighashHex: bytesToHex(one),
+        fields: [
+          {
+            name: 'Bug historis SIGHASH_SINGLE',
+            byteCount: 0,
+            hex: '',
+            committed: true,
+            note: `inputIndex (${inputIndex}) >= jumlah output (${outputs.length}): sighash legacy = uint256(1). Ini bug lama yang tidak pernah diperbaiki demi kompatibilitas konsensus.`,
+          },
+        ],
+      };
+    }
+
+    const keptIndices = effectiveAnyoneCanPay
+      ? [inputIndex]
+      : inputs.map((_, i) => i);
+
+    const vinParts = keptIndices.map((i) => {
+      const inp = inputs[i];
+      const isCurrent = i === inputIndex;
+      const scriptSig = isCurrent ? scriptCodeRaw : new Uint8Array(0);
+      const sequence = isCurrent || (!isNone && !isSingle) ? inp.sequence : 0;
+      return concatBytes(
+        txidToInternalBytes(inp.txidDisplayHex),
+        writeU32LE(inp.vout),
+        writeCompactSize(scriptSig.length),
+        scriptSig,
+        writeU32LE(sequence)
+      );
+    });
+    const vinPart = concatBytes(writeCompactSize(vinParts.length), ...vinParts);
+
+    let voutPart: Uint8Array;
+    if (isNone) {
+      voutPart = writeCompactSize(0);
+    } else if (isSingle) {
+      const outs: Uint8Array[] = [];
+      for (let i = 0; i <= inputIndex; i++) {
+        if (i === inputIndex) {
+          const spk = hexToBytes(outputs[i].scriptPubKeyHex).bytes ?? new Uint8Array(0);
+          outs.push(concatBytes(writeU64LE(outputs[i].amountSat), writeCompactSize(spk.length), spk));
+        } else {
+          // Output sebelum indeks target dikosongkan (nilai 0, script kosong).
+          outs.push(concatBytes(writeU64LE(0), writeCompactSize(0)));
+        }
+      }
+      voutPart = concatBytes(writeCompactSize(outs.length), ...outs);
+    } else {
+      const outs = outputs.map((out) => {
+        const spk = hexToBytes(out.scriptPubKeyHex).bytes ?? new Uint8Array(0);
+        return concatBytes(writeU64LE(out.amountSat), writeCompactSize(spk.length), spk);
+      });
+      voutPart = concatBytes(writeCompactSize(outs.length), ...outs);
+    }
+
+    const nVersionBytes = writeU32LE(version);
+    const nLocktimeBytes = writeU32LE(locktime);
+    const sigTypeBytes = writeU32LE(sighashTypeByte);
+
+    const preimage = concatBytes(vinPart, voutPart);
+    const fullPreimage = concatBytes(nVersionBytes, preimage, nLocktimeBytes, sigTypeBytes);
+    const digest = sha256dFast(fullPreimage).digestBytes;
+
+    return {
+      scheme: 'legacy',
+      sighashTypeByte,
+      sighashLabel,
+      preimageHex: bytesToHex(fullPreimage),
+      preimageByteLength: fullPreimage.length,
+      sighashHex: bytesToHex(digest),
+      fields: [
+        {
+          name: 'nVersion',
+          byteCount: 4,
+          hex: bytesToHex(nVersionBytes),
+          committed: true,
+          note: 'Versi transaksi selalu dikunci.',
+        },
+        {
+          name: 'vin (scriptSig input ini = scriptCode, input lain kosong)',
+          byteCount: vinPart.length,
+          hex: bytesToHex(vinPart),
+          committed: !effectiveAnyoneCanPay,
+          note: effectiveAnyoneCanPay
+            ? 'ANYONECANPAY: hanya input ini yang ada di vin; input lain bebas ditambah.'
+            : 'Serialisasi transaksi legacy utuh dengan scriptCode menggantikan scriptSig input yang ditandatangani.',
+        },
+        {
+          name: 'vout',
+          byteCount: voutPart.length,
+          hex: bytesToHex(voutPart),
+          committed: !isNone,
+          note: isNone
+            ? 'SIGHASH_NONE: seluruh output dihapus — siapa pun boleh mengubah penerima.'
+            : isSingle
+            ? `SIGHASH_SINGLE: output dipotong sampai indeks #${inputIndex}; output sebelumnya dikosongkan.`
+            : 'Seluruh daftar output dikunci.',
+        },
+        {
+          name: 'nLockTime + sighashType',
+          byteCount: 8,
+          hex: bytesToHex(concatBytes(nLocktimeBytes, sigTypeBytes)),
+          committed: true,
+          note: 'Mengunci nLockTime serta 4 byte tipe sighash di akhir preimage legacy.',
+        },
+      ],
+    };
+  }
 
   if (scheme === 'bip143') {
     const zero32 = new Uint8Array(32);

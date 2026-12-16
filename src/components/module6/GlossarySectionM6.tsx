@@ -75,11 +75,11 @@ export const MODULE6_GLOSSARY: GlossaryTermM6[] = [
   {
     id: 'low-s',
     term: 'Low-S Normalization (BIP 62 / 146)',
-    shortMeaning: 'Kewajiban memilih nilai s di separuh bawah orde kurva (s <= n/2) pada ECDSA.',
+    shortMeaning: 'Penanda tangan memilih nilai s di separuh bawah orde kurva (s <= n/2) pada ECDSA agar bentuk tanda tangannya tunggal.',
     plainExplanation:
-      'Penjelasan lanjutan: Karena kurva eliptik simetris terhadap sumbu x, jika (r, s) adalah tanda tangan ECDSA yang sah, maka pasangan (r, n − s) secara matematis juga 100% sah untuk pesan dan kunci publik yang sama. Sifat ini dimanfaatkan pihak ketiga untuk mengubah TXID transaksi Legacy sebelum masuk blok.',
+      'Penjelasan lanjutan: Karena kurva eliptik simetris terhadap sumbu x, jika (r, s) adalah tanda tangan ECDSA yang sah, maka pasangan (r, n − s) secara matematis juga sah untuk pesan dan kunci publik yang sama. Sifat ini dulu bisa dimanfaatkan pihak ketiga untuk mengubah TXID transaksi legacy sebelum masuk blok (malleability), sehingga bentuk low-S dijadikan bentuk kanonik.',
     bitcoinRole:
-      'Bitcoin Core menolak tanda tangan High-S (s > n/2) melalui aturan SCRIPT_VERIFY_LOW_S (BIP 146) guna menghilangkan malleability pada komponen s.',
+      'BIP 146 menjadikan low-S syarat konsensus (SCRIPT_VERIFY_LOW_S) untuk spend witness SegWit v0. Pada input legacy, high-S tetap valid secara konsensus tetapi non-standard di relay sesuai kebijakan mempool — jadi penolakannya di legacy bersifat kebijakan, bukan konsensus.',
     specReference: 'BIP 62 & BIP 146 (LOW_S) · secp256k1_ecdsa_sig_sign',
     example:
       'libsecp256k1 otomatis memeriksa apakah s > n/2; jika ya, ia menggantinya menjadi n − s sebelum mengembalikan tanda tangan.',

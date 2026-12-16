@@ -65,8 +65,9 @@ export const MODULE6_CALCULATOR: CalculatorDefinition = {
       options: [
         { value: 'bip341', label: 'Taproot — BIP 341 (Schnorr)' },
         { value: 'bip143', label: 'SegWit v0 — BIP 143 (ECDSA)' },
+        { value: 'legacy', label: 'Legacy pra-SegWit (ECDSA + scriptSig)' },
       ],
-      hint: 'BIP 341 dipakai untuk input Taproot; BIP 143 untuk input P2WPKH.',
+      hint: 'BIP 341 untuk input Taproot; BIP 143 untuk P2WPKH; legacy adalah skema pra-SegWit (P2PKH) dengan preimage serialisasi transaksi utuh.',
     },
     {
       id: 'baseFlag',
@@ -174,7 +175,8 @@ export const MODULE6_CALCULATOR: CalculatorDefinition = {
   compute(values) {
     const fieldErrors: Record<string, string> = {};
 
-    const scheme: 'bip341' | 'bip143' = values.scheme === 'bip143' ? 'bip143' : 'bip341';
+    const scheme: 'bip341' | 'bip143' | 'legacy' =
+      values.scheme === 'bip143' ? 'bip143' : values.scheme === 'legacy' ? 'legacy' : 'bip341';
 
     const rawFlag = values.baseFlag;
     const requestedFlag: SighashBaseFlag =
@@ -182,8 +184,8 @@ export const MODULE6_CALCULATOR: CalculatorDefinition = {
         ? rawFlag
         : 'DEFAULT';
     const baseFlag: SighashBaseFlag =
-      scheme === 'bip143' && requestedFlag === 'DEFAULT' ? 'ALL' : requestedFlag;
-    const flagWasMapped = scheme === 'bip143' && requestedFlag === 'DEFAULT';
+      scheme !== 'bip341' && requestedFlag === 'DEFAULT' ? 'ALL' : requestedFlag;
+    const flagWasMapped = scheme !== 'bip341' && requestedFlag === 'DEFAULT';
 
     const requestedAcp = values.anyoneCanPay === 'yes';
     const anyoneCanPay =
@@ -304,16 +306,16 @@ export const MODULE6_CALCULATOR: CalculatorDefinition = {
     const uncommittedFields = sighash.fields.filter((field) => !field.committed);
 
     const componentHashFormula =
-      scheme === 'bip143'
-        ? 'hashPrevouts = SHA256d(outpoint input) · hashSequence = SHA256d(sequence input) · hashOutputs = SHA256d(output)'
-        : 'sha_prevouts · sha_amounts · sha_scriptpubkeys · sha_sequences · sha_outputs (SHA-256 tunggal, BIP 341)';
+      scheme === 'legacy'
+        ? 'Tidak ada hash komponen terpisah: seluruh transaksi diserialisasi (scriptSig hanya diisi pada input yang ditandatangani)'
+        : scheme === 'bip143'
+          ? 'hashPrevouts = SHA256d(outpoint input) · hashSequence = SHA256d(sequence input) · hashOutputs = SHA256d(output)'
+          : 'sha_prevouts · sha_amounts · sha_scriptpubkeys · sha_sequences · sha_outputs (SHA-256 tunggal, BIP 341)';
     const digestFormula =
-      scheme === 'bip143'
-        ? 'sighash = SHA256(SHA256(preimage))'
-        : 'sighash = SHA-256(preimage)';
+      scheme === 'bip341' ? 'sighash = SHA-256(preimage)' : 'sighash = SHA256(SHA256(preimage))';
     const effectiveTypeHex = '0x' + sighash.sighashTypeByte.toString(16).padStart(2, '0');
     const flagMappingNote = flagWasMapped
-      ? 'DEFAULT tidak dikenal di BIP 143 sehingga dipetakan ke ALL'
+      ? `DEFAULT tidak dikenal di skema ${scheme === 'legacy' ? 'legacy' : 'BIP 143'} sehingga dipetakan ke ALL`
       : `baseFlag=${baseFlag}`;
     const acpNote = anyoneCanPay ? 'aktif' : 'tidak aktif';
     const acpForcedNote =
@@ -361,9 +363,11 @@ export const MODULE6_CALCULATOR: CalculatorDefinition = {
       {
         title: 'Susun preimage sesuai BIP',
         formula:
-          scheme === 'bip143'
-            ? 'preimage = version || hashPrevouts || hashSequence || outpoint || scriptCode || amount || sequence || hashOutputs || locktime || sighashType'
-            : 'preimage = hash_type || version || locktime || sha_prevouts || sha_amounts || sha_scriptpubkeys || sha_sequences || sha_outputs || spend_type || input_index || [tapleaf || key_version || codesep_pos]',
+          scheme === 'legacy'
+            ? 'preimage = version || vin(scriptCode pada input berjalan, kosong lainnya) || vout || locktime || sighashType (4 byte LE di akhir)'
+            : scheme === 'bip143'
+              ? 'preimage = version || hashPrevouts || hashSequence || outpoint || scriptCode || amount || sequence || hashOutputs || locktime || sighashType'
+              : 'preimage = hash_type || version || locktime || sha_prevouts || sha_amounts || sha_scriptpubkeys || sha_sequences || sha_outputs || spend_type || input_index || [tapleaf || key_version || codesep_pos]',
         substitution: `scriptCode P2WPKH 25 byte (${sighash.preimageByteLength} byte total preimage)`,
         result: previewHex(sighash.preimageHex),
       },

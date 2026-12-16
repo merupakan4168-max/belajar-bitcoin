@@ -33,7 +33,7 @@ export function SignatureSimulator() {
   const [activeTab, setActiveTab] = useState<SimulatorTab>('sign-compare');
 
   // --- Tab 1: Sighash state ---
-  const [scheme, setScheme] = useState<'bip341' | 'bip143'>('bip341');
+  const [scheme, setScheme] = useState<'bip341' | 'bip143' | 'legacy'>('bip341');
   const [baseFlag, setBaseFlag] = useState<SighashBaseFlag>('DEFAULT');
   const [anyoneCanPay, setAnyoneCanPay] = useState<boolean>(false);
   const [out1Amount, setOut1Amount] = useState<number>(450000);
@@ -42,7 +42,7 @@ export function SignatureSimulator() {
 
   const sighashResult = useMemo(() => {
     const effectiveFlag: SighashBaseFlag =
-      scheme === 'bip143' && baseFlag === 'DEFAULT' ? 'ALL' : baseFlag;
+      (scheme === 'bip143' || scheme === 'legacy') && baseFlag === 'DEFAULT' ? 'ALL' : baseFlag;
     return computeTransactionSighash({
       scheme,
       baseFlag: effectiveFlag,
@@ -226,7 +226,7 @@ export function SignatureSimulator() {
                   {
                     id: 'm6-sh-preimage',
                     title: 'Langkah 1 · Menyusun Preimage Transaksi Sesuai Flag',
-                    spokenText: `Anda sedang memakai skema ${scheme === 'bip341' ? 'Taproot BIP 341' : 'SegWit v0 BIP 143'} dengan flag ${sighashResult.sighashLabel}. Sistem menyusun preimage sepanjang ${sighashResult.preimageByteLength} byte yang menentukan bagian mana dari transaksi yang ikut dikunci.`,
+                    spokenText: `Anda sedang memakai skema ${scheme === 'bip341' ? 'Taproot BIP 341' : scheme === 'legacy' ? 'Legacy pra-SegWit' : 'SegWit v0 BIP 143'} dengan flag ${sighashResult.sighashLabel}. Sistem menyusun preimage sepanjang ${sighashResult.preimageByteLength} byte yang menentukan bagian mana dari transaksi yang ikut dikunci.`,
                   },
                   {
                     id: 'm6-sh-lock',
@@ -284,7 +284,7 @@ export function SignatureSimulator() {
                   },
                 ]
           }
-          bitcoinComparison="Semua matematika kurva 256-bit di modul ini—termasuk RFC 6979, normalisasi Low-S, penyusunan ASN.1 DER, BIP 340 Schnorr yang cocok 100 persen dengan Vektor Uji nomor nol resmi, serta kalkulasi TapSighash BIP 341—identik secara matematis dengan pustaka libsecp256k1 dan Bitcoin Core. Bedanya, libsecp256k1 bahasa C ditulis secara constant-time untuk melindungi dompet nyata dari serangan analisis waktu prosesor."
+          bitcoinComparison="Matematika kurva 256-bit di modul ini adalah replika edukasi: RFC 6979 (dengan bits2octets yang benar), normalisasi Low-S, penyusunan ASN.1 DER, BIP 340 Schnorr, serta kalkulasi sighash legacy/BIP 143/BIP 341. Implementasi ini diuji cocok dengan vektor uji resmi BIP 340 dalam suite test repo, tetapi ditulis dengan BigInt JavaScript yang tidak constant-time — bukan libsecp256k1 dan bukan untuk kunci privat asli."
         />
 
         {/* Tab Selector */}
@@ -520,12 +520,15 @@ export function SignatureSimulator() {
                       </div>
                       <div>
                         <div className="text-slate-500 dark:text-slate-400 font-medium">
-                          Normalisasi Low-S (BIP 146)
+                          Normalisasi Low-S — penanda tangan selalu memilih s ≤ n/2
                         </div>
                         <div className="mt-0.5 font-mono text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-slate-950 rounded p-2 border border-slate-200 dark:border-slate-800">
                           {ecdsaResult.wasLowSNormApplied
-                            ? 'Diubah menjadi n − s (High-S ditolak)'
+                            ? 'Diubah menjadi n − s (signer selalu low-S)'
                             : 'Sudah Low-S (s <= n/2)'}
+                          <span className="block mt-1 font-sans text-[11px] text-slate-500 dark:text-slate-400 break-words">
+                            Kedua bentuk (r,s) dan (r,n−s) sah secara matematis; BIP 146 mewajibkan low-S sebagai aturan konsensus untuk witness SegWit v0, sedangkan high-S pada input legacy tetap valid konsensus tetapi non-standard di relay (kebijakan mempool).
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -691,7 +694,7 @@ export function SignatureSimulator() {
                   <span className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
                     Skema Sighash Protokol
                   </span>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col min-w-0 gap-2 sm:flex-row">
                     <button
                       type="button"
                       onClick={() => setScheme('bip341')}
@@ -717,6 +720,20 @@ export function SignatureSimulator() {
                     >
                       SegWit v0 (BIP 143)
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScheme('legacy');
+                        if (baseFlag === 'DEFAULT') setBaseFlag('ALL');
+                      }}
+                      className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer min-w-0 ${
+                        scheme === 'legacy'
+                          ? 'border-slate-900 bg-slate-900 dark:bg-slate-950 text-white'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      Legacy (pra-SegWit)
+                    </button>
                   </div>
                 </div>
 
@@ -726,7 +743,7 @@ export function SignatureSimulator() {
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {(['DEFAULT', 'ALL', 'NONE', 'SINGLE'] as SighashBaseFlag[]).map((flag) => {
-                      if (flag === 'DEFAULT' && scheme === 'bip143') return null;
+                      if (flag === 'DEFAULT' && scheme !== 'bip341') return null;
                       const active = baseFlag === flag;
                       return (
                         <button
@@ -865,7 +882,9 @@ export function SignatureSimulator() {
                   <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     {scheme === 'bip341'
                       ? 'Dihitung dengan tagged hash "TapSighash" atas seluruh preimage BIP 341.'
-                      : 'Dihitung dengan double-SHA256 (CHash256) atas preimage BIP 143.'}
+                      : scheme === 'legacy'
+                        ? 'Dihitung dengan double-SHA256 atas serialisasi transaksi legacy (scriptSig hanya diisi pada input yang sedang ditandatangani).'
+                        : 'Dihitung dengan double-SHA256 (CHash256) atas preimage BIP 143.'}
                   </p>
                   <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 p-3.5 font-mono text-xs text-amber-200 break-all">
                     {sighashResult.sighashHex}

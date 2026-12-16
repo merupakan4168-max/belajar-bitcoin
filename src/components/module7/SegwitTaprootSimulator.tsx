@@ -13,6 +13,7 @@ import { encodeSegwitAddress, taprootKeyPathTweak } from '../../crypto/address';
 import {
   buildComparisonTransaction,
   computeTaprootScriptPath,
+  verifyTaprootControlBlock,
   type ComparisonTxResult,
   type WitnessMode,
 } from '../../crypto/segwitTaproot';
@@ -105,6 +106,7 @@ export function SegwitTaprootSimulator() {
   const [feeAmount, setFeeAmount] = useState('2000');
   const [txidHex, setTxidHex] = useState(DEFAULT_TXID);
   const [vout, setVout] = useState('0');
+  const [chosenLeafIndex, setChosenLeafIndex] = useState(0);
 
   const recipient = useMemo(
     () => encodeSegwitAddress('bc', 0, hexToBytes(RECIPIENT_PROGRAM).bytes!).address,
@@ -124,10 +126,29 @@ export function SegwitTaprootSimulator() {
     [scripts]
   );
 
-  const scriptPath = useMemo(
-    () => computeTaprootScriptPath(internalX.trim(), scriptList),
-    [internalX, scriptList]
+  const effectiveChosenLeafIndex = Math.min(
+    Math.max(0, chosenLeafIndex),
+    Math.max(0, scriptList.length - 1)
   );
+
+  const scriptPath = useMemo(
+    () =>
+      computeTaprootScriptPath(internalX.trim(), scriptList, {
+        chosenLeafIndex: effectiveChosenLeafIndex,
+      }),
+    [internalX, scriptList, effectiveChosenLeafIndex]
+  );
+
+  const controlBlockCheck = useMemo(() => {
+    if (!scriptPath.valid) return null;
+    const leaf = scriptPath.leaves[scriptPath.chosenLeafIndex];
+    if (!leaf) return null;
+    return verifyTaprootControlBlock({
+      leafHashHex: leaf.leafHashHex,
+      controlBlockHex: scriptPath.controlBlockHex,
+      outputKeyXOnlyHex: scriptPath.tweakedPubkeyXOnlyHex,
+    });
+  }, [scriptPath]);
 
   const keyPath = useMemo(
     () => taprootKeyPathTweak(internalX.trim()),
@@ -151,8 +172,9 @@ export function SegwitTaprootSimulator() {
       changeAddress,
       internalPubkeyXOnlyHex: internalX.trim(),
       scriptsHex: scriptList,
+      chosenLeafIndex: effectiveChosenLeafIndex,
     }),
-    [mode, txidHex, vout, inputAmount, sendAmount, feeAmount, recipient, changeAddress, internalX, scriptList]
+    [mode, txidHex, vout, inputAmount, sendAmount, feeAmount, recipient, changeAddress, internalX, scriptList, effectiveChosenLeafIndex]
   );
 
   const result: ComparisonTxResult = useMemo(
@@ -331,6 +353,13 @@ export function SegwitTaprootSimulator() {
                       <span>Witness stack</span>
                     </div>
                     <p className="text-slate-300">{result.witnessStackSummary}</p>
+                    {result.demoWitness && (
+                      <p className="rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-[11px] leading-relaxed text-amber-200">
+                        Label DEMO: byte tanda tangan di stack ini contoh buatan untuk
+                        menghitung ukuran witness — bukan Schnorr/ECDSA valid atas
+                        transaksi ini.
+                      </p>
+                    )}
                     {result.witnessItems.length > 0 && (
                       <div className="space-y-2">
                         {result.witnessItems.map((item, idx) => (
@@ -416,9 +445,47 @@ export function SegwitTaprootSimulator() {
                 <>
                   <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                     <div className="text-xs font-semibold text-amber-300">TapLeaf &amp; Merkle root</div>
+                    {scriptPath.leaves.length > 1 && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] text-slate-400">
+                          Leaf yang dibuka (script-path):
+                        </span>
+                        {scriptPath.leaves.map((_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setChosenLeafIndex(idx)}
+                            className={`rounded-md border px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
+                              scriptPath.chosenLeafIndex === idx
+                                ? 'border-amber-500 bg-amber-950/50 text-amber-200 font-semibold'
+                                : 'border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800'
+                            }`}
+                          >
+                            Leaf #{idx + 1}
+                          </button>
+                        ))}
+                        <span className="text-[10px] text-slate-500">
+                          Alamat tetap sama; hanya control block yang berubah.
+                        </span>
+                      </div>
+                    )}
                     {scriptPath.leaves.map((leaf, idx) => (
-                      <div key={idx} className="rounded-lg border border-slate-700 bg-slate-950 p-3">
-                        <div className="text-[11px] text-slate-400">Leaf #{idx + 1}</div>
+                      <div
+                        key={idx}
+                        className={`rounded-lg border bg-slate-950 p-3 ${
+                          scriptPath.chosenLeafIndex === idx
+                            ? 'border-amber-600'
+                            : 'border-slate-700'
+                        }`}
+                      >
+                        <div className="text-[11px] text-slate-400">
+                          Leaf #{idx + 1}
+                          {scriptPath.chosenLeafIndex === idx && (
+                            <span className="ml-2 font-semibold text-amber-300">
+                              (dibuka sekarang)
+                            </span>
+                          )}
+                        </div>
                         <div className="mt-1 [overflow-wrap:anywhere] font-mono text-[11px] text-slate-200">
                           {leaf.scriptHex}
                         </div>
@@ -435,6 +502,25 @@ export function SegwitTaprootSimulator() {
                   <div className="rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 sm:p-5 space-y-3">
                     <div className="text-xs font-semibold text-amber-300">Control block</div>
                     <p className="text-[11px] text-slate-300">{scriptPath.spendingPathSummary}</p>
+                    {controlBlockCheck &&
+                      (controlBlockCheck.valid ? (
+                        <p className="rounded-lg border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-[11px] text-emerald-200">
+                          Verifikasi control block: valid. Merkle root hasil lipatan
+                          jalur = {controlBlockCheck.merkleRootHex?.slice(0, 16)}… dan
+                          kunci keluaran (Q) cocok dengan alamat di atas.
+                        </p>
+                      ) : (
+                        <p className="rounded-lg border border-red-900 bg-red-950/40 px-3 py-2 text-[11px] text-red-200">
+                          Verifikasi control block: tidak valid —{' '}
+                          {controlBlockCheck.error ?? 'periksa leaf dan control block.'}
+                        </p>
+                      ))}
+                    {scriptPath.witnessSignatureIsDemo && (
+                      <p className="text-[10px] leading-relaxed text-amber-300/90">
+                        Catatan: item tanda tangan pada witness contoh bersifat DEMO,
+                        bukan Schnorr BIP 340 sungguhan atas pesan ini.
+                      </p>
+                    )}
                     {scriptPath.controlBlockItems.map((item, idx) => (
                       <div key={idx} className="rounded-lg bg-slate-950 p-3">
                         <div className="text-[10px] text-slate-400">
@@ -525,6 +611,9 @@ export function SegwitTaprootSimulator() {
             </div>
 
             <div className="break-all rounded-xl border border-slate-700 bg-slate-900 dark:bg-slate-950 p-4 font-mono text-[11px] text-slate-300">
+              <span className="font-sans font-semibold text-amber-300">
+                DEMO (bukan tanda tangan valid):
+              </span>{' '}
               demoSchnorrSig ={' '}
               {bytesToHex(sha256(utf8ToBytes('taproot-demo-sig-a')))}
               {bytesToHex(sha256(utf8ToBytes('taproot-demo-sig-b')))}

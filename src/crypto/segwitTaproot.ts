@@ -61,9 +61,13 @@ export interface TaprootScriptPathResult {
   witnessScriptHex: string;
   witnessStackHex: string[];
   spendingPathSummary: string;
+  chosenLeafIndex: number;
+  // Item tanda tangan pada witnessStackHex adalah contoh buatan (hash dari
+  // string demo), BUKAN Schnorr BIP 340 yang valid atas pesan apa pun.
+  witnessSignatureIsDemo: true;
 }
 
-function computeTapLeaf(scriptHex: string): TapLeafInfo | null {
+export function computeTapLeaf(scriptHex: string): TapLeafInfo | null {
   const script = hexToBytes(scriptHex).bytes;
   if (!script || script.length === 0) return null;
   const preimage = concatBytes(
@@ -81,8 +85,10 @@ function computeTapLeaf(scriptHex: string): TapLeafInfo | null {
 
 export function computeTaprootScriptPath(
   internalPubkeyXOnlyHex: string,
-  scriptsHex: string[]
+  scriptsHex: string[],
+  options?: { chosenLeafIndex?: number }
 ): TaprootScriptPathResult {
+  const chosenLeafIndex = options?.chosenLeafIndex ?? 0;
   const internal = internalPubkeyXOnlyHex.trim().toLowerCase();
   const base: TaprootScriptPathResult = {
     valid: false,
@@ -99,6 +105,8 @@ export function computeTaprootScriptPath(
     witnessScriptHex: '',
     witnessStackHex: [],
     spendingPathSummary: '',
+    chosenLeafIndex,
+    witnessSignatureIsDemo: true,
   };
 
   if (!/^[0-9a-f]{64}$/.test(internal)) {
@@ -108,13 +116,18 @@ export function computeTaprootScriptPath(
   if (!decomp.valid) {
     return { ...base, error: 'Koordinat x kunci internal tidak berada di atas kurva secp256k1.' };
   }
-  const internalPoint: ECPoint = {
-    x: BigInt('0x' + internal),
-    y: BigInt('0x' + decomp.yHex),
-  };
-
   if (scriptsHex.length === 0) {
     return { ...base, error: 'Tambahkan minimal satu script alternatif (MAST leaf).' };
+  }
+  if (
+    !Number.isInteger(chosenLeafIndex) ||
+    chosenLeafIndex < 0 ||
+    chosenLeafIndex >= scriptsHex.length
+  ) {
+    return {
+      ...base,
+      error: `Indeks leaf yang dipilih (${chosenLeafIndex}) di luar rentang 0..${scriptsHex.length - 1}.`,
+    };
   }
 
   const leaves: TapLeafInfo[] = [];
@@ -124,45 +137,54 @@ export function computeTaprootScriptPath(
     leaves.push(leaf);
   }
 
-  // MAST: gabungkan pasangan TapLeaf dengan TapBranch yang sudah diurutkan.
-  let level = leaves.map((leaf) => leaf.leafHashBytes);
+  // MAST: bangun pohon Taproot DINAMIS dari daftar TapLeaf aktual.
+  // Mengikuti BIP 341, script tree adalah pohon biner: daftar leaf dipecah
+  // rekursif di tengah (subtree kiri berdiri dari separuh pertama, subtree
+  // kanan dari sisanya) dan tiap node dalam memakai TapBranch terurut.
+  // Contoh 5 leaf A B C D E: root = Branch( Branch(A,B), Branch(C, Branch(D,E)) ).
+  // (Bukan level-order dengan leaf ganjil dipromosikan; bentuk pohon inilah
+  // yang cocok dengan vektor uji resmi BIP 341.)
+  const leafHashes = leaves.map((leaf) => leaf.leafHashBytes);
+  const tapBranch = (a: Uint8Array, b: Uint8Array): Uint8Array => {
+    const sorted = bytesToHex(a) < bytesToHex(b) ? [a, b] : [b, a];
+    return taggedHash('TapBranch', concatBytes(...sorted));
+  };
+  const buildRange = (lo: number, hi: number): Uint8Array => {
+    if (hi - lo === 1) return leafHashes[lo];
+    const mid = lo + Math.floor((hi - lo) / 2);
+    return tapBranch(buildRange(lo, mid), buildRange(mid, hi));
+  };
+  const merkleRoot = buildRange(0, leafHashes.length);
+
+  // Jalur Merkle untuk leaf terpilih: sibling pada tiap level rekursif.
   const merklePath: Uint8Array[] = [];
-  const chosenIndex = 0;
-  while (level.length > 1) {
-    const next: Uint8Array[] = [];
-    const siblingAtLevel = level[chosenIndex ^ 1] ?? level[level.length - 1];
-    if (level.length % 2 === 1 && chosenIndex === level.length - 1) {
-      // BIP 341: leaf ganjil terakhir dipromosikan ke level berikutnya.
-      next.push(level[level.length - 1]);
+  const collectPath = (lo: number, hi: number, target: number): void => {
+    if (hi - lo === 1) return;
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (target < mid) {
+      collectPath(lo, mid, target);
+      merklePath.push(buildRange(mid, hi));
+    } else {
+      collectPath(mid, hi, target);
+      merklePath.push(buildRange(lo, mid));
     }
-    for (let i = 0; i + 1 < level.length; i += 2) {
-      const left = level[i];
-      const right = level[i + 1];
-      const sorted = bytesToHex(left) < bytesToHex(right) ? [left, right] : [right, left];
-      const branch = taggedHash('TapBranch', concatBytes(...sorted));
-      if (i >> 1 === chosenIndex >> 1) merklePath.push(siblingAtLevel);
-      next.push(branch);
-    }
-    level = next;
-  }
+  };
+  collectPath(0, leafHashes.length, chosenLeafIndex);
 
-  const merkleRoot = level[0];
   const internalBytes = hexToBytes(internal).bytes!;
-  const tweakBytes = taggedHash('TapTweak', concatBytes(internalBytes, merkleRoot));
-  const tweakHex = bytesToHex(tweakBytes);
-  const t = BigInt('0x' + tweakHex);
-  if (t >= SECP256K1_N) {
-    return { ...base, leaves, merkleRootHex: bytesToHex(merkleRoot), tweakHex, error: 'Nilai tweak melebihi orde kurva n.' };
+  const outKey = computeTaprootOutputKey(internal, bytesToHex(merkleRoot));
+  if (!outKey.valid) {
+    return {
+      ...base,
+      leaves,
+      merkleRootHex: bytesToHex(merkleRoot),
+      tweakHex: outKey.tweakHex ?? '',
+      error: outKey.error ?? 'Gagal menghitung kunci keluaran Taproot.',
+    };
   }
-
-  const tG = scalarMultAnyPoint(t, SECP256K1_G);
-  const outputPoint = pointAdd(internalPoint, tG, SECP256K1_P);
-  if (!outputPoint) {
-    return { ...base, leaves, merkleRootHex: bytesToHex(merkleRoot), tweakHex, error: 'Titik kunci keluaran berada di tak terhingga.' };
-  }
-
-  const outputX = bigIntToHex32(outputPoint.x);
-  const parity = (outputPoint.y & 1n) === 1n ? 1 : 0;
+  const tweakHex = outKey.tweakHex!;
+  const outputX = outKey.outputKeyXOnlyHex;
+  const parity = outKey.outputKeyParity;
   const controlBytes = concatBytes(
     new Uint8Array([0xc0 | parity]),
     internalBytes,
@@ -189,7 +211,7 @@ export function computeTaprootScriptPath(
   const sig64Hex =
     bytesToHex(sha256(utf8ToBytes('bctaproot-demo-sig-half-1'))) +
     bytesToHex(sha256(utf8ToBytes('bctaproot-demo-sig-half-2')));
-  const witnessStackHex = [sig64Hex, leaves[chosenIndex].scriptHex, controlBlockHex];
+  const witnessStackHex = [sig64Hex, leaves[chosenLeafIndex].scriptHex, controlBlockHex];
 
   return {
     valid: true,
@@ -203,13 +225,147 @@ export function computeTaprootScriptPath(
     outputScriptHex: '5120' + outputX,
     controlBlockHex,
     controlBlockItems,
-    witnessScriptHex: leaves[chosenIndex].scriptHex,
+    witnessScriptHex: leaves[chosenLeafIndex].scriptHex,
     witnessStackHex,
     spendingPathSummary:
       leaves.length === 1
-        ? 'Satu daun MAST: merkle root = TapLeaf, control block = 1 + 32 byte.'
-        : `${leaves.length} daun MAST: root = TapBranch(leaf terurut), control block menyimpan 1 sibling hash (33 byte).`,
+        ? 'Satu daun MAST: merkle root = TapLeaf itu sendiri, control block = 33 byte (byte versi/paritas + internal key).'
+        : `${leaves.length} daun MAST (pohon biner rekursif BIP 341: daftar dipecah di tengah); leaf #${chosenLeafIndex + 1} dipilih: control block menyimpan ${merklePath.length} sibling hash (${33 + merklePath.length * 32} byte). Alamat sama untuk leaf mana pun.`,
+    chosenLeafIndex,
+    witnessSignatureIsDemo: true,
   };
+}
+
+export interface TaprootOutputKeyResult {
+  valid: boolean;
+  error?: string;
+  tweakHex: string;
+  outputKeyXOnlyHex: string;
+  outputKeyParity: 0 | 1;
+}
+
+// Q = P + TapTweak(P || root) * G (BIP 341). merkleRootHex null = tanpa
+// script tree (key-path only): tweak hanya atas internal key x-only.
+export function computeTaprootOutputKey(
+  internalPubkeyXOnlyHex: string,
+  merkleRootHex: string | null
+): TaprootOutputKeyResult {
+  const fail = (error: string, tweakHex = ''): TaprootOutputKeyResult => ({
+    valid: false,
+    error,
+    tweakHex,
+    outputKeyXOnlyHex: '',
+    outputKeyParity: 0,
+  });
+
+  const internal = internalPubkeyXOnlyHex.trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(internal)) {
+    return fail('Kunci internal x-only harus tepat 32 byte (64 karakter hex).');
+  }
+  const decomp = secp256k1DecompressY(internal, false);
+  if (!decomp.valid) {
+    return fail('Koordinat x kunci internal tidak berada di atas kurva secp256k1.');
+  }
+
+  const internalBytes = hexToBytes(internal).bytes!;
+  const tweakInput = merkleRootHex
+    ? concatBytes(internalBytes, hexToBytes(merkleRootHex).bytes ?? new Uint8Array(0))
+    : internalBytes;
+  const tweakBytes = taggedHash('TapTweak', tweakInput);
+  const tweakHex = bytesToHex(tweakBytes);
+  const t = BigInt('0x' + tweakHex);
+  if (t >= SECP256K1_N) {
+    return fail('Nilai TapTweak >= orde kurva n; kombinasi kunci/root ini tidak dapat dipakai (probabilitas sangat kecil).', tweakHex);
+  }
+
+  const internalPoint: ECPoint = { x: BigInt('0x' + internal), y: BigInt('0x' + decomp.yHex) };
+  const outputPoint = pointAdd(internalPoint, scalarMultAnyPoint(t, SECP256K1_G), SECP256K1_P);
+  if (!outputPoint) {
+    return fail('Titik kunci keluaran berada di tak terhingga.', tweakHex);
+  }
+  return {
+    valid: true,
+    tweakHex,
+    outputKeyXOnlyHex: bigIntToHex32(outputPoint.x),
+    outputKeyParity: ((outputPoint.y & 1n) === 1n ? 1 : 0) as 0 | 1,
+  };
+}
+
+export interface TaprootControlBlockVerifyResult {
+  valid: boolean;
+  error?: string;
+  merkleRootHex?: string;
+  outputKeyParity?: 0 | 1;
+  pathLength?: number;
+}
+
+// Verifikasi control block script-path terhadap kunci keluaran (BIP 341):
+// lipat TapLeaf terpilih dengan sibling-sibling di control block memakai
+// TapBranch terurut untuk memperoleh root, hitung ulang Q dari internal
+// key di control block, lalu cocokkan x-only dan bit paritasnya.
+export function verifyTaprootControlBlock(params: {
+  leafHashHex: string;
+  controlBlockHex: string;
+  outputKeyXOnlyHex: string;
+}): TaprootControlBlockVerifyResult {
+  const leafHash = hexToBytes(params.leafHashHex.trim()).bytes;
+  if (!leafHash || leafHash.length !== 32) {
+    return { valid: false, error: 'TapLeaf hash harus tepat 32 byte.' };
+  }
+  const cb = hexToBytes(params.controlBlockHex.trim()).bytes;
+  if (!cb) return { valid: false, error: 'Control block bukan hex yang valid.' };
+  if (cb.length < 33 || (cb.length - 33) % 32 !== 0) {
+    return { valid: false, error: 'Panjang control block harus 33 + 32*k byte.' };
+  }
+  if ((cb[0] & 0xfe) !== 0xc0) {
+    return { valid: false, error: 'Byte pertama control block bukan leaf version 0xc0 (dengan bit paritas).' };
+  }
+  const parityBit = (cb[0] & 1) as 0 | 1;
+  const internalHex = bytesToHex(cb.slice(1, 33));
+  const path: Uint8Array[] = [];
+  for (let i = 33; i < cb.length; i += 32) path.push(cb.slice(i, i + 32));
+
+  let h = leafHash;
+  for (const sibling of path) {
+    const sorted = bytesToHex(h) < bytesToHex(sibling) ? [h, sibling] : [sibling, h];
+    h = taggedHash('TapBranch', concatBytes(...sorted));
+  }
+  const merkleRootHex = bytesToHex(h);
+
+  const outKey = computeTaprootOutputKey(internalHex, merkleRootHex);
+  if (!outKey.valid) {
+    return { valid: false, error: outKey.error, merkleRootHex, outputKeyParity: parityBit, pathLength: path.length };
+  }
+
+  const expectedX = params.outputKeyXOnlyHex.trim().toLowerCase();
+  if (outKey.outputKeyXOnlyHex !== expectedX) {
+    return {
+      valid: false,
+      error: 'Kunci keluaran hasil hitung ulang tidak cocok dengan output key yang diberikan.',
+      merkleRootHex,
+      outputKeyParity: outKey.outputKeyParity,
+      pathLength: path.length,
+    };
+  }
+  if (outKey.outputKeyParity !== parityBit) {
+    return {
+      valid: false,
+      error: 'Bit paritas pada control block tidak cocok dengan paritas kunci keluaran.',
+      merkleRootHex,
+      outputKeyParity: outKey.outputKeyParity,
+      pathLength: path.length,
+    };
+  }
+  return { valid: true, merkleRootHex, outputKeyParity: outKey.outputKeyParity, pathLength: path.length };
+}
+
+// Annex (BIP 341): annex hadir bila item witness TERAKHIR diawali byte 0x50.
+// Simulator ini sengaja TIDAK mendukung annex; spend yang dibangun selalu
+// tanpa annex (spend_type key-path 0x00 / script-path 0x01 dan 0x02).
+export function hasTaprootAnnex(witnessItemsHex: string[]): boolean {
+  if (witnessItemsHex.length === 0) return false;
+  const last = witnessItemsHex[witnessItemsHex.length - 1].trim().toLowerCase();
+  return last.length >= 2 && last.slice(0, 2) === '50';
 }
 
 export type WitnessMode = 'p2tr-script' | 'p2tr-key' | 'p2wpkh' | 'legacy';
@@ -227,6 +383,7 @@ export interface ComparisonTxParams {
   locktime?: number;
   internalPubkeyXOnlyHex: string;
   scriptsHex: string[];
+  chosenLeafIndex?: number;
   tamperWitness?: boolean;
 }
 
@@ -248,6 +405,10 @@ export interface ComparisonTxResult {
   outputScriptHex: string;
   controlBlockHex: string;
   changeSat: bigint;
+  // Semua byte tanda tangan pada witness/scriptSig transaksi perbandingan
+  // adalah DEMO (hash dari string tetap / pola tetap), bukan tanda tangan
+  // kriptografis yang valid atas digest transaksi ini.
+  demoWitness: boolean;
 }
 
 const DEMO_DER_SIG_71_HEX =
@@ -289,6 +450,7 @@ export function buildComparisonTransaction(
     outputScriptHex: '',
     controlBlockHex: '',
     changeSat: 0n,
+    demoWitness: false,
   };
 
   const total = params.inputAmountSat;
@@ -319,7 +481,8 @@ export function buildComparisonTransaction(
   if (params.mode === 'p2tr-key' || params.mode === 'p2tr-script') {
     const scriptPath = computeTaprootScriptPath(
       params.internalPubkeyXOnlyHex,
-      params.scriptsHex
+      params.scriptsHex,
+      { chosenLeafIndex: params.chosenLeafIndex ?? 0 }
     );
     if (!scriptPath.valid) {
       return { ...empty, error: scriptPath.error ?? 'Gagal menyusun alamat Taproot.' };
@@ -414,5 +577,6 @@ export function buildComparisonTransaction(
     outputScriptHex: bytesToHex(recip.script),
     controlBlockHex,
     changeSat,
+    demoWitness: true,
   };
 }
