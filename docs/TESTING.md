@@ -1,0 +1,61 @@
+# Testing
+
+Seluruh test kripto berjalan dengan Vitest di lingkungan Node (tanpa DOM). Test hanya berada di `tests/crypto/` dan fixture resmi di `tests/fixtures/`.
+
+## Prasyarat
+
+Node.js 20+ (disarankan 20.19+). Node 18 tidak didukung Vite 8/Vitest 4 dan akan gagal.
+
+## Install
+
+```bash
+npm install --legacy-peer-deps --no-package-lock
+```
+
+Lockfile proyek adalah `bun.lock`; alternatifnya `bun install`. Perintah di bawah memakai npm.
+
+## Perintah
+
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run lint` | Typecheck TypeScript penuh (`tsc --noEmit`). |
+| `npm run typecheck` | Sama dengan `lint`. |
+| `npm test` | Jalankan semua test (`vitest run`). Saat ini 12 file, 236 test. |
+| `npm run test:watch` | Vitest mode watch untuk pengembangan. |
+| `npm run build` | Build produksi (juga memastikan tidak ada error bundling). |
+
+Menjalankan test tertentu:
+
+```bash
+npx vitest run tests/crypto/hash.test.ts          # satu file
+npx vitest run tests/crypto/signatures.test.ts -t "BIP340"   # filter nama test
+```
+
+## Cakupan saat ini
+
+| File test | Isi utama |
+| --- | --- |
+| `hash.test.ts` | SHA-256/SHA-256d/HASH160, vektor standar, padding, cross-check `node:crypto`, fast vs trace, header Genesis. |
+| `secp256k1.test.ts` | Validasi scalar 1 ≤ k < n, k=1/2/n−1, poin off-curve, parse kunci publik, decompress. |
+| `address.test.ts` | Base58Check, Bech32/Bech32m, klasifikasi jaringan mainnet/testnet/regtest/signet, BIP 173 vektor, round-trip buffer alamat. |
+| `tx.test.ts` | Parser transaksi legacy/SegWit, TXID/WTXID, weight, CompactSize kanonis, `validateTransactionStructure`, ambang dust kebijakan. |
+| `script.test.ts` | Interpreter stack, CLTV/CSV, ScriptNum minimal, batas stack/script, mode edukasi vs verified ECDSA (terhubung ke `signatures.ts` hanya di test). |
+| `signatures.test.ts` | RFC 6979 (bits2octets benar), ECDSA + low-S, parse DER strict, BIP 340 (19 vektor resmi dari `tests/fixtures/bip340-test-vectors.csv`), sighash legacy/BIP 143/BIP 341 + bug SINGLE. |
+| `segwitTaproot.test.ts` | Pohon Taproot rekursif BIP 341, vektor wallet resmi (`tests/fixtures/bip341-wallet-test-vectors.json`), verifikasi control block, tamper ditolak. |
+| `mempool.test.ts` | RBF opt-in vs full-RBF (Rule 1–6), CPFP multi-parent/child, batas ancestor/descendant. |
+| `pow.test.ts` | Genesis `meetsTarget` mode mainnet-limit, nonce+1 gagal, `validateNbits`, retarget clamp, halving. |
+| `consensus.test.ts` | Model 3 tahap, `consensusValidated === false`, bukti computed vs fixture, reject codes. |
+| `p2p.test.ts` | SipHash-2-4 vektor resmi, Short ID BIP 152 terpin (Genesis), framing v1, AddrMan model. |
+| `lightning.test.ts` | BOLT #3 Appendix D/E (generate_from_seed, derivasi kunci), model output, breach, HTLC outcome, reserve. |
+
+## Cara menambah test vector
+
+1. Ambil nilai dari **sumber primer** (BIP/BOLT/RFC, kode Bitcoin Core, atau fixture resmi yang sudah disimpan di `tests/fixtures/`). Jangan menyalin dari blog/artikel sekunder.
+2. Jika ada kemungkinan salah transkripsi, verifikasi silang dengan implementasi independen (mis. skrip Python kecil di `/tmp`) sebelum di-pin di test.
+3. Pin nilai lengkap (input + output) dalam test, bukan hanya potongan awalan — potongan mudah lolos padahal salah total.
+4. Sertakan kasus invalid/edge: input di luar rentang, panjang salah, checksum rusak, batas atas/bawah (0, n−1, n untuk scalar).
+5. Jalankan `npm run lint && npm test && npm run build` sebelum commit.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan lint, test, dan build pada setiap push dan pull request ke `main` dengan Node 20.
