@@ -20,7 +20,7 @@ Lockfile proyek adalah `bun.lock`; instalasi persis mengikuti lockfile (sama sep
 | --- | --- |
 | `npm run lint` | Typecheck TypeScript penuh (`tsc --noEmit`). |
 | `npm run typecheck` | Sama dengan `lint`. |
-| `npm test` | Jalankan semua test (`vitest run`). Saat ini 18 file, 321 test. |
+| `npm test` | Jalankan semua test (`vitest run`). Saat ini 19 file, 333 test. |
 | `npm run test:watch` | Vitest mode watch untuk pengembangan. |
 | `npm run build` | Build produksi (juga memastikan tidak ada error bundling). |
 
@@ -41,6 +41,7 @@ npx vitest run tests/crypto/signatures.test.ts -t "BIP340"   # filter nama test
 | `address-format-model.test.ts` | Model diagram format alamat Modul 3 (Fase 2.1 Slice 3): segmen alamat menyatu persis, scriptPubKey per jenis, roundtrip decode × jaringan. |
 | `witness-structure-model.test.ts` | Model struktur witness Modul 7 (Fase 2.1 Slice 4): isi stack per mode, bedah + verifikasi control block, pohon MAST rekursif sama dengan kripto, TXID antar-mode SegWit. |
 | `preimage-map-model.test.ts` | Model peta byte preimage Modul 6 (Fase 2.1 Slice 5): segmen atomik BIP 143/BIP 341 menyatu persis ke preimage kripto untuk semua kombinasi flag×ANYONECANPAY, komponen hash tunggal BIP 341, pengaruh mutasi field, nonce RFC 6979 vs BIP 340, ekstensi BIP 342. |
+| `validation-pipeline-model.test.ts` | Model peta gerbang validasi blok Modul 10 (Fase 2.1 Slice 6): verdict identik `validateBlockConsensus` existing (kecuali skenario skrip fixture), status gerbang short-circuit, timeline UTXO before/spent/added/discarded, referensi alur Bitcoin Core v28.0. |
 | `secp256k1.test.ts` | Validasi scalar 1 ≤ k < n, k=1/2/n−1, poin off-curve, parse kunci publik, decompress. |
 | `address.test.ts` | Base58Check, Bech32/Bech32m, klasifikasi jaringan mainnet/testnet/regtest/signet, BIP 173 vektor, round-trip buffer alamat. |
 | `tx.test.ts` | Parser transaksi legacy/SegWit, TXID/WTXID, weight, CompactSize kanonis, `validateTransactionStructure`, ambang dust kebijakan. |

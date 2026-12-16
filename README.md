@@ -64,7 +64,7 @@ Detail arsitektur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Daftar modul 
 ## Test
 
 ```bash
-npm test                    # semua test (18 file, 321 test)
+npm test                    # semua test (19 file, 333 test)
 npx vitest run tests/crypto/hash.test.ts   # satu file saja
 ```
 

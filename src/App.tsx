@@ -140,6 +140,7 @@ const QuizSectionM9 = lazy(() => import('./components/module9/QuizSectionM9').th
 const ConceptSectionM10 = lazy(() => import('./components/module10/ConceptSectionM10').then((m) => ({ default: m.ConceptSectionM10 })));
 const BlockConsensusSimulator = lazy(() => import('./components/module10/BlockConsensusSimulator').then((m) => ({ default: m.BlockConsensusSimulator })));
 const CalculatorSectionM10 = lazy(() => import('./components/module10/CalculatorSectionM10').then((m) => ({ default: m.CalculatorSectionM10 })));
+const BlockValidationPipeline = lazy(() => import('./components/module10/BlockValidationPipeline').then((m) => ({ default: m.BlockValidationPipeline })));
 const CodeComparisonM10 = lazy(() => import('./components/module10/CodeComparisonM10').then((m) => ({ default: m.CodeComparisonM10 })));
 const QuizSectionM10 = lazy(() => import('./components/module10/QuizSectionM10').then((m) => ({ default: m.QuizSectionM10 })));
 const ConceptSectionM11 = lazy(() => import('./components/module11/ConceptSectionM11').then((m) => ({ default: m.ConceptSectionM11 })));
@@ -898,6 +899,7 @@ export default function App() {
               </StageSection>
               <StageSection stage={4} stageLabel="Eksperimen">
               <BlockConsensusSimulator />
+              <BlockValidationPipeline />
               <CalculatorSectionM10 />
               </StageSection>
               <GlossarySectionM10

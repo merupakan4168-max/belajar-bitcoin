@@ -44,7 +44,7 @@ const AUDIO_STEPS: AudioGuideStep[] = [
   },
 ];
 
-const DEFAULT_VALID_BLOCK: SimulatedBlockValidationInput = {
+export const DEFAULT_VALID_BLOCK: SimulatedBlockValidationInput = {
   height: 840005,
   headerPowValid: true,
   blockWeight: 3_880_000,
